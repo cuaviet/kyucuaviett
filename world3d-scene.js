@@ -1,10 +1,12 @@
 /* CHẠM CỬA VIỆT — Sa bàn 3D Cửa Việt: thế giới 3D phía sau toàn trang.
  *
  * - Mọi hình khối được dựng bằng mã, không tải mô hình ngoài. Vị trí và tỉ lệ mang tính minh họa.
- * - Camera bay quanh sa bàn theo từng phần của trang khi cuộn; nắng đi từ buổi sáng
- *   (mặt trời mọc phía biển) tới hoàng hôn (mặt trời lặn phía đất liền).
- * - Ở phần "Bản đồ ký ức", sa bàn nằm gọn trong khung bản đồ. Nhãn của 5 cột mốc là nút HTML
- *   mang data-action="open-point", nên mở đúng nội dung Chạm y như bản đồ 2D.
+ * - Lần đầu cuộn tới "Bản đồ ký ức": sa bàn được dựng lên trước mắt người xem (đất trồi lên, nước dâng,
+ *   cây và nhà mọc lan ra từ cửa biển, cột mốc Chạm rơi xuống).
+ * - Camera bay quanh sa bàn theo từng phần của trang; nắng đi từ buổi sáng (mặt trời mọc phía biển)
+ *   tới hoàng hôn: cửa sổ nhà, đèn đường, đèn thuyền sáng dần, mặt trời lặn sau sa bàn.
+ * - Nhãn của 5 cột mốc là nút HTML; bấm vào thì camera bay tới cột mốc rồi mở đúng nội dung Chạm
+ *   (qua nút Chạm sẵn có của bản đồ 2D, nên mọi chức năng cũ giữ nguyên).
  * - Tệp này do world3d.js nạp khi cần; three.js được lưu sẵn trong vendor/three (không dùng CDN).
  */
 import * as THREE from './vendor/three/three.module.min.js';
@@ -12,11 +14,19 @@ import * as THREE from './vendor/three/three.module.min.js';
 /* ------------------------------------------------------------------ Tiện ích */
 const PI = Math.PI;
 const FOV = 30;
+const INTRO_MS = 3400;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const wrapAngle = a => { a %= 2 * PI; if (a > PI) a -= 2 * PI; if (a < -PI) a += 2 * PI; return a; };
 const two = n => String(n).padStart(2, '0');
+const easeOutBounce = t => {
+  const n = 7.5625, d = 2.75;
+  if (t < 1 / d) return n * t * t;
+  if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75;
+  if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375;
+  return n * (t -= 2.625 / d) * t + 0.984375;
+};
 const idle = () => new Promise(resolve => ('requestIdleCallback' in window
   ? requestIdleCallback(() => resolve(), { timeout: 120 })
   : setTimeout(resolve, 16)));
@@ -95,6 +105,32 @@ function canvasTexture(w, h, draw) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+/* Lưới ô vuông để tìm nhanh vật ở gần một điểm */
+function spatialGrid(cell) {
+  const map = new Map();
+  const key = (i, j) => i * 4096 + j;
+  return {
+    add(x, z, r = 0) {
+      const k = key(Math.floor(x / cell), Math.floor(z / cell));
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(x, z, r);
+    },
+    near(x, z, fn) {
+      const ci = Math.floor(x / cell), cj = Math.floor(z / cell);
+      for (let i = ci - 1; i <= ci + 1; i++) {
+        for (let j = cj - 1; j <= cj + 1; j++) {
+          const list = map.get(key(i, j));
+          if (list) for (let k = 0; k < list.length; k += 3) fn(list[k], list[k + 1], list[k + 2]);
+        }
+      }
+    },
+    clear(x, z, d) {
+      let ok = true;
+      this.near(x, z, (px, pz) => { if ((px - x) ** 2 + (pz - z) ** 2 < d * d) ok = false; });
+      return ok;
+    },
+  };
+}
 
 /* ------------------------------------------------------------------ Địa hình (minh họa) */
 // Trục x: Tây → Đông (biển ở phía Đông). Trục z: Bắc → Nam. Mặt nước ở y = 0.
@@ -125,6 +161,8 @@ function heightAt(x, z) {
   }
   return Math.max(h, bump(x, z, SPIT), bump(x, z, ISLET));
 }
+const nearRiver = (x, z, pad) => Math.abs(z - riverZ(x)) < riverHalf(x) * 1.2 + pad;
+const inPort = (x, z) => x > -1.7 && x < 4.8 && z > -2.8 && z < -0.6;
 
 const col = hex => new THREE.Color(hex);
 const PAL = {
@@ -133,7 +171,7 @@ const PAL = {
   forest: col('#d3cd9d'), grass1: col('#bfd197'), grass2: col('#a7c389'),
   field1: col('#cfdc93'), field2: col('#b6d07e'), field3: col('#dadfa2'), fieldWet: col('#abd1a3'),
 };
-const WATER = { shallow: col('#a9e7de'), mid: col('#61c4d0'), deep: col('#3090b2'), river: col('#70c2b9'), foam: col('#ffffff') };
+const WATER = { shallow: col('#a9e7de'), mid: col('#61c4d0'), deep: col('#2d8db0'), river: col('#70c2b9') };
 
 function landColor(x, z, h, out) {
   if (h < 0.015) return out.copy(PAL.shoal).lerp(PAL.seabed, smooth(-0.02, -0.5, h));
@@ -166,7 +204,7 @@ const ROADS = [
 
 /* ------------------------------------------------------------------ Cảnh quay theo từng phần trang */
 // az: góc nhìn quanh sa bàn (0 = nhìn từ phía Nam, dương = từ phía Đông/biển).
-// el: độ cao góc nhìn. span: số đơn vị sa bàn trải ngang màn hình. fit: sa bàn chiếm tỉ lệ màn hình.
+// el: độ cao góc nhìn. span: số đơn vị sa bàn trải ngang màn hình. fit: sa bàn chiếm tỉ lệ khung.
 // anchor: vị trí điểm nhìn trên màn hình. tod: giờ trong ngày (0 sáng → 1 hoàng hôn). veil: lớp mờ cho chữ dễ đọc.
 const SHOTS = [
   // Đầu trang: sa bàn đã nằm sẵn trong khung bản đồ (phía dưới), nhìn từ trên cao và xoay lệch;
@@ -180,7 +218,8 @@ const SHOTS = [
   { sel: '#community-board', target: [3.8, 0.2, -3.4], az: 0.95, el: 0.52, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.58, veil: 0.38 },
   { sel: '#passport', target: [0.3, -0.2, 0], az: 0.2, el: 1.05, fit: 0.86, mFit: 1.25, anchor: [0.5, 0.5], tod: 0.68, veil: 0.32 },
   { sel: '#about', target: [-3.8, 0.4, 0.7], az: -0.95, el: 0.44, span: 14, mSpan: 9, anchor: [0.5, 0.5], tod: 0.8, veil: 0.38 },
-  { sel: '.closing', stage: '.w3d-stage', target: [0.6, -0.3, 0.2], az: 0.55, el: 0.5, fit: 0.96, tod: 1, veil: 0, show: 1 },
+  // Kết: nhìn từ phía biển về đất liền, mặt trời lặn sau sa bàn, đèn làng sáng
+  { sel: '.closing', stage: '.w3d-stage', target: [0.6, -0.25, 0.1], az: 0.85, el: 0.4, fit: 0.98, tod: 1, veil: 0, show: 1 },
 ];
 const CAM_KEYS = ['tx', 'ty', 'tz', 'az', 'el', 'dist', 'ax', 'ay', 'tod', 'veil', 'markers', 'show'];
 const CAM_EPS = { tx: 0.002, ty: 0.002, tz: 0.002, az: 0.0006, el: 0.0006, dist: 0.004, ax: 0.35, ay: 0.35, tod: 0.001, veil: 0.002, markers: 0.003, show: 0.01 };
@@ -201,14 +240,25 @@ function pickQuality() {
     shadows: !low,
     shadowSize: mobile || low ? 1024 : 2048,
     terrainSeg: mobile ? [112, 78] : [156, 108],
-    waterSeg: mobile ? [72, 50] : [108, 74],
+    waterSeg: mobile ? [84, 58] : [124, 86],
     trees: low ? 200 : mobile ? 270 : 430,
+    roundTrees: low ? 50 : mobile ? 80 : 130,
     houses: low ? 70 : mobile ? 95 : 135,
+    bushes: low ? 120 : mobile ? 190 : 330,
     clouds: mobile ? 5 : 8,
     ambient: !low,
     ambientFps: mobile ? 30 : 40,
   };
 }
+
+/* Shader dùng chung: nhiễu mịn (cho vệt sóng, ánh nắng lấp lánh trên mặt nước) */
+const GLSL_NOISE = `
+float w3dHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float w3dNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(w3dHash(i), w3dHash(i + vec2(1.0, 0.0)), u.x), mix(w3dHash(i + vec2(0.0, 1.0)), w3dHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+`;
 
 /* ================================================================== Dựng thế giới */
 export async function createWorld(opts = {}) {
@@ -238,14 +288,105 @@ export async function createWorld(opts = {}) {
   document.body.prepend(host);
 
   const scene = new THREE.Scene();
+  const FOG_DAY = col('#e8f4f9'), FOG_DUSK = col('#f6dcd0');
+  scene.fog = new THREE.Fog(FOG_DAY.clone(), 40, 120);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 400);
-  const uniforms = { uTime: { value: 0 } };
+  const uniforms = {
+    uTime: { value: 0 },
+    uGrow: { value: reduceMotion.matches ? 1 : 0 },   // 0 → 1: sa bàn được dựng lên
+    uNight: { value: 0 },                              // 0 → 1: đèn sáng dần lúc hoàng hôn
+    uGlint: { value: col('#fff6e2') },
+  };
   const island = new THREE.Group();
   scene.add(island);
 
-  /* --- Ánh sáng --- */
-  const hemi = new THREE.HemisphereLight(0xe3f3ff, 0xe8dcc0, 1.45);
-  const sun = new THREE.DirectionalLight(0xfff3e2, 2.7);
+  /* --- Thêm hiệu ứng vào shader có sẵn của three.js --- */
+  // grow: 'land' (trồi lên cùng mặt đất) | 'water' | 'late' (công trình, sau mặt đất) | 'instance' (mọc lan từ cửa biển)
+  //       | 'scale' (lớn dần quanh gốc của chính vật). Các hiệu ứng khác: sway (cây đung đưa), water (sóng, bọt, lấp lánh),
+  //       windows (cửa sổ nhà, sáng đèn lúc tối), flag (cờ bay).
+  function patch(material, key, fx = {}) {
+    const base = BASE_Y.toFixed(3);
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uTime = uniforms.uTime;
+      shader.uniforms.uGrow = uniforms.uGrow;
+      shader.uniforms.uNight = uniforms.uNight;
+      shader.uniforms.uGlint = uniforms.uGlint;
+      let head = 'uniform float uTime;\nuniform float uGrow;\nuniform float uNight;\n';
+      let body = '';
+      if (fx.sway) {
+        body += `#ifdef USE_INSTANCING
+          float swayPhase = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z * 0.45;
+          float swayAmt = max(position.y - 0.12, 0.0);
+          transformed.x += sin(uTime * 1.5 + swayPhase) * 0.035 * swayAmt;
+          transformed.z += cos(uTime * 1.2 + swayPhase) * 0.018 * swayAmt;
+        #endif\n`;
+      }
+      if (fx.flag) {
+        body += `transformed.z += sin(position.x * 11.0 - uTime * 6.0) * 0.032 * position.x / 0.48;
+          transformed.y += sin(position.x * 7.0 - uTime * 4.0) * 0.01 * position.x / 0.48;\n`;
+      }
+      if (fx.water) {
+        head += 'attribute float aSea;\nattribute float aDepth;\nvarying float vSea;\nvarying float vDepth;\nvarying vec2 vWorld;\n';
+        body += `float wv = sin(position.x * 1.9 + uTime * 1.4) * 0.5 + sin(position.z * 2.6 - uTime * 1.1) * 0.3
+            + sin((position.x * 0.7 + position.z) * 4.3 + uTime * 2.3) * 0.2;
+          transformed.y += wv * (0.012 + 0.05 * aSea);
+          vSea = aSea; vDepth = aDepth;\n`;
+      }
+      if (fx.windows) {
+        head += 'attribute float aLit;\nvarying float vLit;\nvarying vec3 vBox;\n';
+        body += 'vLit = aLit; vBox = position;\n';
+      }
+      if (fx.grow === 'land') body += `transformed.y = mix(${base}, transformed.y, smoothstep(0.0, 0.4, uGrow));\n`;
+      else if (fx.grow === 'water') body += `transformed.y = mix(${base}, transformed.y, smoothstep(0.12, 0.5, uGrow));\n`;
+      else if (fx.grow === 'late') body += `transformed.y = mix(${base}, transformed.y, smoothstep(0.42, 0.72, uGrow));\n`;
+      else if (fx.grow === 'scale') body += 'transformed *= smoothstep(0.5, 0.78, uGrow);\n';
+      else if (fx.grow === 'instance') {
+        body += `#ifdef USE_INSTANCING
+          float growDelay = clamp(length(instanceMatrix[3].xz - vec2(4.5, 0.0)) / 17.0, 0.0, 1.0) * 0.48;
+          transformed *= smoothstep(0.34 + growDelay, 0.5 + growDelay, uGrow);
+        #endif\n`;
+      }
+      if (fx.water) body += 'vWorld = (modelMatrix * vec4(transformed, 1.0)).xz;\n';
+      shader.vertexShader = head + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + body);
+      if (fx.water) {
+        shader.fragmentShader = 'uniform float uTime;\nuniform float uNight;\nuniform vec3 uGlint;\nvarying float vSea;\nvarying float vDepth;\nvarying vec2 vWorld;\n'
+          + GLSL_NOISE + shader.fragmentShader
+            .replace('#include <color_fragment>', `#include <color_fragment>
+              // Vệt sóng bạc đầu chạy vào bờ và viền bọt sát mép nước
+              float shore = 1.0 - smoothstep(0.0, 0.3, vDepth);
+              float crest = smoothstep(0.6, 1.0, sin(vDepth * 44.0 + uTime * 2.3 + w3dNoise(vWorld * 1.7) * 2.6));
+              float rim = 1.0 - smoothstep(0.0, 0.045, vDepth);
+              float foam = clamp(shore * crest * (0.3 + 0.7 * vSea) + rim * 0.75, 0.0, 1.0);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), foam * 0.85);
+              diffuseColor.a = max(diffuseColor.a, foam * 0.95);`)
+            .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+              // Nắng lấp lánh trên mặt biển
+              float glint = w3dNoise(vWorld * 7.0 + vec2(uTime * 0.9, -uTime * 0.6)) * w3dNoise(vWorld * 12.0 - vec2(uTime * 0.7, uTime * 0.45));
+              glint = pow(glint, 6.5) * 3.0 * (0.2 + 0.8 * vSea) * (1.0 - foam);
+              totalEmissiveRadiance += uGlint * glint;`);
+      }
+      if (fx.windows) {
+        shader.fragmentShader = 'uniform float uNight;\nvarying float vLit;\nvarying vec3 vBox;\n' + shader.fragmentShader
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            // Hai ô cửa sổ trên mỗi mặt tường
+            float wallSide = step(0.485, max(abs(vBox.x), abs(vBox.z)));
+            float along = abs(vBox.x) > abs(vBox.z) ? vBox.z : vBox.x;
+            float cell = fract(along * 2.0 + 0.5);
+            float winMask = wallSide * step(0.34, vBox.y) * step(vBox.y, 0.68) * step(0.42, cell) * step(cell, 0.86);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.4, 0.47), winMask * 0.78);`)
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+            totalEmissiveRadiance += vec3(1.0, 0.74, 0.4) * winMask * vLit * uNight * 2.6;`);
+      }
+    };
+    material.customProgramCacheKey = () => 'w3d-' + key;
+    return material;
+  }
+  const lambert = (key, fx, params = {}) => patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, ...params }), key, fx);
+
+  /* --- Ánh sáng: nắng, trời, và một lớp ánh xanh lấp vào vùng tối --- */
+  const hemi = new THREE.HemisphereLight(0xe3f3ff, 0xe8dcc0, 1.2);
+  const sun = new THREE.DirectionalLight(0xfff3e2, 2.9);
+  const fill = new THREE.DirectionalLight(0xbfe3ff, 0.45);
   sun.castShadow = Q.shadows;
   if (Q.shadows) {
     sun.shadow.mapSize.set(Q.shadowSize, Q.shadowSize);
@@ -254,8 +395,18 @@ export async function createWorld(opts = {}) {
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.03;
   }
-  scene.add(hemi, sun, sun.target);
-  const lampMat = new THREE.MeshLambertMaterial({ color: '#fff1cf', emissive: '#ffd27a', emissiveIntensity: 0 });
+  scene.add(hemi, sun, sun.target, fill, fill.target);
+  const lampWorldMat = patch(new THREE.MeshLambertMaterial({ color: '#fff1cf', emissive: '#ffcf73', emissiveIntensity: 0 }), 'lamp-world', { grow: 'late' });
+  const lampInstMat = patch(new THREE.MeshLambertMaterial({ color: '#fff1cf', emissive: '#ffcf73', emissiveIntensity: 0 }), 'lamp-inst', { grow: 'instance' });
+  const glowTex = canvasTexture(128, 128, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.35, 'rgba(255,255,255,0.4)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  });
+  const lightSpots = [];          // vị trí các ngọn đèn (đường, cầu, thuyền) để vẽ quầng sáng lúc tối
+  const occluders = spatialGrid(0.5);   // cây, nhà, bụi: để đổ bóng mềm xuống mặt đất
+  const houseSpots = spatialGrid(0.5);
+  let terrainGeo = null;
 
   /* ------------------------------------------------ Bệ sa bàn */
   function roundedRect(w, d, r) {
@@ -279,7 +430,7 @@ export async function createWorld(opts = {}) {
   function buildPlinth() {
     island.add(slab(2 * HALF_W + 1.0, 2 * HALF_D + 1.0, 0.85, 0.3, '#f6f1e6', BASE_Y - 0.34));
     island.add(slab(2 * HALF_W + 0.7, 2 * HALF_D + 0.7, 0.75, 0.22, '#2b6c72', BASE_Y - 0.64));
-    // Biển tên bằng đồng ở mặt trước bệ
+    // Biển tên ở mặt trước bệ
     const plaque = canvasTexture(1024, 64, (ctx, w, h) => {
       ctx.fillStyle = '#1f5a60'; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#ecd8ab';
@@ -297,7 +448,7 @@ export async function createWorld(opts = {}) {
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     });
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF_W + 9, 2 * HALF_D + 9),
-      new THREE.MeshBasicMaterial({ map: shade, color: '#1c4a58', transparent: true, depthWrite: false, opacity: 0.55 }));
+      new THREE.MeshBasicMaterial({ map: shade, color: '#1c4a58', transparent: true, depthWrite: false, opacity: 0.55, fog: false }));
     shadow.rotation.x = -PI / 2;
     shadow.position.y = BASE_Y - 0.95;
     island.add(shadow);
@@ -318,7 +469,8 @@ export async function createWorld(opts = {}) {
     }
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    terrainGeo = g;
+    const m = new THREE.Mesh(g, lambert('terrain', { grow: 'land' }));
     m.receiveShadow = true;
     island.add(m);
   }
@@ -357,18 +509,18 @@ export async function createWorld(opts = {}) {
     earth.setAttribute('position', new THREE.Float32BufferAttribute(earthPos, 3));
     earth.setAttribute('color', new THREE.Float32BufferAttribute(earthCol, 3));
     earth.computeVertexNormals();
-    island.add(new THREE.Mesh(earth, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })));
+    island.add(new THREE.Mesh(earth, lambert('skirt', { grow: 'land' }, { side: THREE.DoubleSide })));
     const wg = new THREE.BufferGeometry();
     wg.setAttribute('position', new THREE.Float32BufferAttribute(waterPos, 3));
     wg.computeVertexNormals();
-    const wm = new THREE.Mesh(wg, new THREE.MeshPhongMaterial({
+    const wm = new THREE.Mesh(wg, patch(new THREE.MeshPhongMaterial({
       color: '#4fb6c9', transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false, shininess: 60,
-    }));
+    }), 'water-side', { grow: 'water' }));
     wm.renderOrder = 3;
     island.add(wm);
   }
 
-  /* ------------------------------------------------ Mặt nước: sông và biển có sóng */
+  /* ------------------------------------------------ Mặt nước: sông và biển có sóng, bọt, nắng lấp lánh */
   function buildWater() {
     const [nx, nz] = Q.waterSeg;
     const g = new THREE.PlaneGeometry(2 * HALF_W, 2 * HALF_D, nx, nz);
@@ -382,9 +534,8 @@ export async function createWorld(opts = {}) {
       sea[i] = s;
       c.copy(WATER.shallow).lerp(WATER.mid, smooth(0.04, 0.3, depth)).lerp(WATER.deep, smooth(0.3, 0.72, depth));
       c.lerp(WATER.river, (1 - s) * 0.35);
-      c.lerp(WATER.foam, (1 - smooth(0, 0.05, depth)) * 0.6);
       colors[i * 4] = c.r; colors[i * 4 + 1] = c.g; colors[i * 4 + 2] = c.b;
-      colors[i * 4 + 3] = depth < -0.02 ? 0 : lerp(0.52, 0.9, smooth(0, 0.5, depth));
+      colors[i * 4 + 3] = depth < -0.02 ? 0 : lerp(0.55, 0.9, smooth(0, 0.5, depth));
     }
     const index = g.index.array, keep = [];
     for (let t = 0; t < index.length; t += 3) {
@@ -394,19 +545,10 @@ export async function createWorld(opts = {}) {
     g.setIndex(keep);
     g.setAttribute('color', new THREE.BufferAttribute(colors, 4));
     g.setAttribute('aSea', new THREE.BufferAttribute(sea, 1));
-    const mat = new THREE.MeshPhongMaterial({
-      vertexColors: true, flatShading: true, transparent: true, shininess: 70, specular: 0xffffff, depthWrite: false,
-    });
-    mat.onBeforeCompile = shader => {
-      shader.uniforms.uTime = uniforms.uTime;
-      shader.vertexShader = 'uniform float uTime;\nattribute float aSea;\n' + shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        float wv = sin(position.x * 1.9 + uTime * 1.4) * 0.5 + sin(position.z * 2.6 - uTime * 1.1) * 0.3
-          + sin((position.x * 0.7 + position.z) * 4.3 + uTime * 2.3) * 0.2;
-        transformed.y += wv * (0.012 + 0.05 * aSea);`);
-    };
-    mat.customProgramCacheKey = () => 'w3d-water';
+    g.setAttribute('aDepth', new THREE.BufferAttribute(depthOf, 1));
+    const mat = patch(new THREE.MeshPhongMaterial({
+      vertexColors: true, flatShading: true, transparent: true, shininess: 80, specular: 0xffffff, depthWrite: false,
+    }), 'water', { water: true, grow: 'water' });
     const m = new THREE.Mesh(g, mat);
     m.renderOrder = 2;
     m.receiveShadow = true;
@@ -435,6 +577,7 @@ export async function createWorld(opts = {}) {
     const deckY = z => Math.max(heightAt(BRIDGE_X, z) + 0.05, 0.6 - 0.5 * clamp((Math.abs(z - rz) - span) / ramp, 0, 1));
     return { rz, span, ramp, z0: rz - span - ramp, z1: rz + span + ramp, deckY };
   })();
+  const lampSpots = [];
   function buildRoads() {
     const pos = [], c = col('#ece6d9'), colors = [];
     for (const raw of ROADS) {
@@ -457,13 +600,18 @@ export async function createWorld(opts = {}) {
           for (let k = 0; k < 6; k++) colors.push(c.r, c.g, c.b);
         }
         prevL = L; prevR = R;
+        // Đèn đường: mỗi ~1,2 đơn vị một ngọn, đổi bên đường
+        if (i % 8 === 4) {
+          const side = (i / 8) % 2 < 1 ? 1.5 : -1.5, lx = x + ox * side, lz = z + oz * side, lh = heightAt(lx, lz);
+          if (lh > 0.1 && !nearRiver(lx, lz, 0.1)) lampSpots.push([lx, lh, lz]);
+        }
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(g, lambert('roads', { grow: 'land' }, { side: THREE.DoubleSide }));
     m.receiveShadow = true;
     island.add(m);
   }
@@ -492,37 +640,33 @@ export async function createWorld(opts = {}) {
         const y = bridge.deckY(z);
         parts.push(paint(new THREE.CylinderGeometry(0.008, 0.01, 0.2, 5).translate(BRIDGE_X + side, y + 0.1, z), '#5b6c70'));
         lamps.push(new THREE.SphereGeometry(0.022, 8, 6).translate(BRIDGE_X + side, y + 0.21, z));
+        lightSpots.push([BRIDGE_X + side, y + 0.22, z]);
       }
     }
-    const mesh = new THREE.Mesh(merge(parts), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    const mesh = new THREE.Mesh(merge(parts), lambert('bridge', { grow: 'late' }));
     mesh.castShadow = true; mesh.receiveShadow = true;
     island.add(mesh);
-    for (const g of lamps) island.add(new THREE.Mesh(g, lampMat));
+    for (const g of lamps) island.add(new THREE.Mesh(g, lampWorldMat));
   }
 
-  /* ------------------------------------------------ Rừng phi lao ven biển */
+  /* ------------------------------------------------ Rừng phi lao ven biển và cây trong làng */
   function treeGeometry() {
     const parts = [paint(new THREE.CylinderGeometry(0.014, 0.026, 0.46, 5).translate(0, 0.23, 0), '#7a5a44')];
     const tiers = [[0.15, 0.3, 0.36, '#4a7657'], [0.13, 0.3, 0.52, '#517d5c'], [0.1, 0.28, 0.68, '#5a8662'], [0.065, 0.24, 0.83, '#669167']];
     for (const [r, h, y, c] of tiers) parts.push(paint(new THREE.ConeGeometry(r, h, 7).translate(0, y, 0), c));
     return merge(parts);
   }
+  function roundTreeGeometry() {
+    return merge([
+      paint(new THREE.CylinderGeometry(0.016, 0.024, 0.26, 5).translate(0, 0.13, 0), '#7d5e45'),
+      paint(new THREE.IcosahedronGeometry(0.17, 0).scale(1, 0.85, 1).translate(0, 0.38, 0), '#6f9a58'),
+      paint(new THREE.IcosahedronGeometry(0.11, 0).translate(0.08, 0.48, 0.04), '#80aa64'),
+      paint(new THREE.IcosahedronGeometry(0.1, 0).translate(-0.08, 0.44, -0.05), '#76a15e'),
+    ]);
+  }
+  const treeMat = lambert('tree', { sway: true, grow: 'instance' });
   function buildForest() {
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-    mat.onBeforeCompile = shader => {
-      shader.uniforms.uTime = uniforms.uTime;
-      shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        #ifdef USE_INSTANCING
-          float swayPhase = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z * 0.45;
-          float swayAmt = max(position.y - 0.12, 0.0);
-          transformed.x += sin(uTime * 1.5 + swayPhase) * 0.035 * swayAmt;
-          transformed.z += cos(uTime * 1.2 + swayPhase) * 0.018 * swayAmt;
-        #endif`);
-    };
-    mat.customProgramCacheKey = () => 'w3d-tree';
-    const mesh = new THREE.InstancedMesh(treeGeometry(), mat, Q.trees);
+    const mesh = new THREE.InstancedMesh(treeGeometry(), treeMat, Q.trees);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'ZYX');
     const s = new THREE.Vector3(), p = new THREE.Vector3(), color = new THREE.Color();
     let count = 0, tries = 0;
@@ -530,7 +674,7 @@ export async function createWorld(opts = {}) {
       const x = lerp(-HALF_W + 0.3, HALF_W - 0.3, rand()), z = lerp(-HALF_D + 0.3, HALF_D - 0.3, rand());
       const toCoast = coastX(z) - x, h = heightAt(x, z);
       if (h < 0.14) continue;
-      if (Math.abs(z - riverZ(x)) < riverHalf(x) * 1.2 + 0.55) continue;
+      if (nearRiver(x, z, 0.55)) continue;
       const belt = toCoast > 1.25 && toCoast < 3.95;
       const grove = !belt && toCoast > 4 && vnoise(x * 0.55 + 20, z * 0.55 - 8) > 0.72 && rand() < 0.5;
       if (!belt && !grove) continue;
@@ -545,6 +689,7 @@ export async function createWorld(opts = {}) {
       mesh.setMatrixAt(count, m4.compose(p, q, s));
       const k = 0.86 + rand() * 0.22;
       mesh.setColorAt(count, color.setRGB(k, k * (0.97 + rand() * 0.06), k * (0.93 + rand() * 0.06)));
+      occluders.add(x, z, 0.24 * sc);
       count++;
     }
     mesh.count = count;
@@ -553,27 +698,21 @@ export async function createWorld(opts = {}) {
     island.add(mesh);
   }
 
-  /* ------------------------------------------------ Làng hai bờ */
+  /* ------------------------------------------------ Làng hai bờ: nhà có cửa sổ, tối đến thì sáng đèn */
   function buildVillage() {
     const n = Q.houses;
-    const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ flatShading: true }), n);
-    const roofs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.74, 1, 4).rotateY(PI / 4).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ flatShading: true }), n);
+    const wallGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+    const lit = new Float32Array(n);
+    wallGeo.setAttribute('aLit', new THREE.InstancedBufferAttribute(lit, 1));
+    const walls = new THREE.InstancedMesh(wallGeo, patch(new THREE.MeshLambertMaterial({ flatShading: true }), 'walls', { grow: 'instance', windows: true }), n);
+    const roofs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.74, 1, 4).rotateY(PI / 4).translate(0, 0.5, 0),
+      patch(new THREE.MeshLambertMaterial({ flatShading: true }), 'roofs', { grow: 'instance' }), n);
     const wallColors = ['#fbf7ee', '#f4ecda', '#f6e8c3', '#e2eef2', '#eef3e5'].map(col);
     const roofColors = ['#b9634a', '#c97d5c', '#a65b43', '#6f93a8', '#58858a', '#d39b5a', '#b9634a'].map(col);
     const zones = [
       [-3.7, 2.4, -7.9, -2.2, 0.42], [-3.7, 2.3, 2.0, 7.5, 0.36], [-5.8, -3.2, -8.7, -5.8, 0.08],
       [-5.8, -3.2, 5.8, 8.7, 0.07], [-10.5, -5.8, -3.7, -1.9, 0.07],
     ];
-    const placed = new Map();
-    const tooClose = (x, z) => {
-      for (let i = Math.floor(x / 0.5) - 1; i <= Math.floor(x / 0.5) + 1; i++) {
-        for (let j = Math.floor(z / 0.5) - 1; j <= Math.floor(z / 0.5) + 1; j++) {
-          const list = placed.get(i * 1000 + j);
-          if (list) for (let k = 0; k < list.length; k += 2) if ((list[k] - x) ** 2 + (list[k + 1] - z) ** 2 < 0.17) return true;
-        }
-      }
-      return false;
-    };
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3();
     let count = 0, tries = 0;
     while (count < n && tries++ < n * 80) {
@@ -581,15 +720,13 @@ export async function createWorld(opts = {}) {
       for (const zz of zones) { if (r < zz[4]) { zone = zz; break; } r -= zz[4]; }
       const x = lerp(zone[0], zone[1], rand()), z = lerp(zone[2], zone[3], rand()), h = heightAt(x, z);
       if (h < 0.18 || coastX(z) - x < 4.05) continue;
-      if (Math.abs(z - riverZ(x)) < riverHalf(x) * 1.2 + 0.5) continue;
+      if (nearRiver(x, z, 0.5)) continue;
       if (Math.hypot(x - MON.x, z - MON.z) < 1.0) continue;
-      if (x > -1.7 && x < 4.8 && z > -2.7 && z < -0.6) continue;      // khu cảng
+      if (inPort(x, z)) continue;
       const road = roadInfo(x, z);
       if (road.dist < 0.23 || (road.dist > 1.4 && rand() > 0.15)) continue;
-      if (tooClose(x, z)) continue;
-      const key = Math.floor(x / 0.5) * 1000 + Math.floor(z / 0.5);
-      if (!placed.has(key)) placed.set(key, []);
-      placed.get(key).push(x, z);
+      if (!houseSpots.clear(x, z, 0.41)) continue;
+      houseSpots.add(x, z);
       const yaw = (road.dist < 1.4 ? road.angle : rand() * PI) + (rand() < 0.5 ? 0 : PI / 2) + (rand() - 0.5) * 0.15;
       const w = 0.24 + rand() * 0.12, d = 0.2 + rand() * 0.1, tall = rand() < 0.12;
       const hh = tall ? 0.32 + rand() * 0.08 : 0.15 + rand() * 0.1, rh = 0.12 + rand() * 0.06;
@@ -598,10 +735,64 @@ export async function createWorld(opts = {}) {
       roofs.setMatrixAt(count, m4.compose(p.set(x, h - 0.03 + hh, z), q, s.set(w, rh, d)));
       walls.setColorAt(count, wallColors[Math.floor(rand() * wallColors.length)]);
       roofs.setColorAt(count, roofColors[Math.floor(rand() * roofColors.length)]);
+      lit[count] = rand() < 0.68 ? 1 : 0;
+      occluders.add(x, z, Math.max(w, d) * 0.8);
       count++;
     }
     walls.count = roofs.count = count;
     for (const m of [walls, roofs]) { m.castShadow = true; m.receiveShadow = true; island.add(m); }
+  }
+  function buildRoundTrees() {
+    const mesh = new THREE.InstancedMesh(roundTreeGeometry(), treeMat, Q.roundTrees);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), p = new THREE.Vector3(), color = new THREE.Color();
+    let count = 0, tries = 0;
+    while (count < Q.roundTrees && tries++ < Q.roundTrees * 80) {
+      const x = lerp(-HALF_W + 0.4, HALF_W - 0.4, rand()), z = lerp(-HALF_D + 0.4, HALF_D - 0.4, rand()), h = heightAt(x, z);
+      if (h < 0.18 || coastX(z) - x < 4.1 || nearRiver(x, z, 0.4) || inPort(x, z)) continue;
+      if (Math.hypot(x - MON.x, z - MON.z) < 0.9 || roadInfo(x, z).dist < 0.2) continue;
+      let nearHouse = false;
+      houseSpots.near(x, z, (hx, hz) => { if ((hx - x) ** 2 + (hz - z) ** 2 < 0.8) nearHouse = true; });
+      if (!houseSpots.clear(x, z, 0.3)) continue;
+      if (!nearHouse && rand() > 0.12) continue;
+      const sc = 0.75 + rand() * 0.45;
+      q.setFromAxisAngle(up, rand() * PI * 2);
+      mesh.setMatrixAt(count, m4.compose(p.set(x, h - 0.02, z), q, s.set(sc, sc * (0.9 + rand() * 0.25), sc)));
+      const k = 0.88 + rand() * 0.2;
+      mesh.setColorAt(count, color.setRGB(k, k, k * 0.95));
+      occluders.add(x, z, 0.3 * sc);
+      count++;
+    }
+    mesh.count = count;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    island.add(mesh);
+  }
+  function buildBushes() {
+    const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), patch(new THREE.MeshLambertMaterial({ flatShading: true }), 'bush', { grow: 'instance' }), Q.bushes);
+    const greens = ['#6f9a5c', '#88aa66', '#5f8d58', '#97b571', '#7a9f5f'].map(col);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    let count = 0, tries = 0;
+    while (count < Q.bushes && tries++ < Q.bushes * 60) {
+      const x = lerp(-HALF_W + 0.2, HALF_W - 0.2, rand()), z = lerp(-HALF_D + 0.2, HALF_D - 0.2, rand()), h = heightAt(x, z);
+      if (h < 0.15 || nearRiver(x, z, 0.15) || inPort(x, z) || Math.hypot(x - MON.x, z - MON.z) < 0.8) continue;
+      const toCoast = coastX(z) - x, road = roadInfo(x, z).dist;
+      if (toCoast < 1.6 || road < 0.15) continue;
+      let nearHouse = false;
+      houseSpots.near(x, z, (hx, hz) => { if ((hx - x) ** 2 + (hz - z) ** 2 < 0.5) nearHouse = true; });
+      if (!houseSpots.clear(x, z, 0.2)) continue;
+      const bank = nearRiver(x, z, 0.9) && x < 1;
+      if (!(nearHouse || bank || road < 0.45 || (toCoast < 4.4 && rand() < 0.4))) continue;
+      const r = 0.055 + rand() * 0.07;
+      e.set(rand(), rand() * PI, rand());
+      mesh.setMatrixAt(count, m4.compose(p.set(x, h + r * 0.35, z), q.setFromEuler(e), s.set(r, r * 0.75, r)));
+      mesh.setColorAt(count, greens[Math.floor(rand() * greens.length)]);
+      occluders.add(x, z, r * 1.7);
+      count++;
+    }
+    mesh.count = count;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    island.add(mesh);
   }
 
   /* ------------------------------------------------ Thuyền đánh cá */
@@ -628,7 +819,9 @@ export async function createWorld(opts = {}) {
       paint(new THREE.BoxGeometry(0.055, 0.034, 0.004).translate(0.088, deckY + 0.215, 0), '#d8342c'),
     ]);
   }
-  const boatMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const boatInstMat = lambert('boat-inst', { grow: 'instance' });
+  const boatMat = lambert('boat', {});
+  const shipMat = lambert('ship', { grow: 'late' });
   const boatGeos = [boatGeometry('#2f6ea5', '#c8453a'), boatGeometry('#2a7f86', '#e0b13f'), boatGeometry('#3c5f9e', '#f2efe6')];
   const moored = [];        // { mesh, index, x, z, yaw, phase }
   const sailing = [];       // { mesh, curve, speed, offset }
@@ -651,7 +844,7 @@ export async function createWorld(opts = {}) {
     const fish = quayBox(1.55, 4.25, 0.34, '#d9d4c8');
     parts.push(fish.geo);
     port.x = (fish.xa + fish.xb) / 2; port.z = (fish.za + fish.zb) / 2; port.yaw = fish.yaw;
-    const meshes = boatGeos.map(g => new THREE.InstancedMesh(g, boatMat, 8));
+    const meshes = boatGeos.map(g => new THREE.InstancedMesh(g, boatInstMat, 8));
     meshes.forEach(m => { m.count = 0; m.receiveShadow = true; island.add(m); });
     for (let i = 0; i < 12; i++) {
       const t = 0.06 + (i / 11) * 0.88;
@@ -659,6 +852,7 @@ export async function createWorld(opts = {}) {
       const x = qx + Math.sin(fish.yaw) * 0.43, z = qz + Math.cos(fish.yaw) * 0.43;   // phía lòng sông
       const mesh = meshes[i % 3];
       moored.push({ mesh, index: mesh.count++, x, z, yaw: fish.yaw - PI / 2 + (rand() - 0.5) * 0.12, phase: rand() * 6 });
+      if (i % 2 === 0) lightSpots.push([x, 0.3, z]);   // đèn thuyền
     }
     // Chợ cá: mái xanh rộng cạnh kè
     const hx = 3.1, hz = bankZNorth(3.1) - 0.55, hy = heightAt(hx, hz);
@@ -672,6 +866,7 @@ export async function createWorld(opts = {}) {
       parts.push(paint(new THREE.BoxGeometry(0.09, 0.82, 0.09).translate(cx, base + 0.41, cz), '#e2b244'));
       parts.push(paint(new THREE.BoxGeometry(0.06, 0.05, 0.8).translate(cx, base + 0.8, cz + 0.3), '#e2b244'));
       parts.push(paint(new THREE.BoxGeometry(0.14, 0.1, 0.12).translate(cx, base + 0.72, cz - 0.08), '#f3efe5'));
+      lightSpots.push([cx, base + 0.86, cz]);
     }
     const boxColors = ['#b8634a', '#3f7fa6', '#5f8f6f', '#d8a64a', '#7a6aa0', '#3f7fa6'];
     for (let i = 0; i < 6; i++) {
@@ -690,10 +885,11 @@ export async function createWorld(opts = {}) {
     const shipGeo = merge(ship);
     shipGeo.rotateY(cargo.yaw);
     shipGeo.translate(sx, 0, sz);
-    const shipMesh = new THREE.Mesh(shipGeo, boatMat);
+    const shipMesh = new THREE.Mesh(shipGeo, shipMat);
     shipMesh.castShadow = true;
     island.add(shipMesh);
-    const mesh = new THREE.Mesh(merge(parts), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    lightSpots.push([sx - 0.5, 0.55, sz]);
+    const mesh = new THREE.Mesh(merge(parts), lambert('port', { grow: 'late' }));
     mesh.castShadow = true; mesh.receiveShadow = true;
     island.add(mesh);
   }
@@ -710,8 +906,12 @@ export async function createWorld(opts = {}) {
       const curve = new THREE.CatmullRomCurve3(path.pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
       const mesh = new THREE.Mesh(boatGeos[i % 3], boatMat);
       mesh.add(new THREE.Mesh(wakeGeo, wakeMat));
+      const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffc46a', transparent: true, depthWrite: false, opacity: 0 }));
+      lamp.position.set(0.06, 0.34, 0);
+      lamp.scale.setScalar(0.5);
+      mesh.add(lamp);
       island.add(mesh);
-      sailing.push({ mesh, curve, speed: path.speed, offset: i * 0.37 });
+      sailing.push({ mesh, curve, speed: path.speed, offset: i * 0.37, lamp });
     });
   }
 
@@ -719,7 +919,7 @@ export async function createWorld(opts = {}) {
   function buildBaskets() {
     const count = Q.mobile ? 10 : 16;
     const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 9, 4, 0, PI * 2, PI / 2, PI / 2).scale(1, 0.6, 1),
-      new THREE.MeshLambertMaterial({ color: '#3c5966', flatShading: true, side: THREE.DoubleSide }), count);
+      patch(new THREE.MeshLambertMaterial({ color: '#3c5966', flatShading: true, side: THREE.DoubleSide }), 'basket', { grow: 'instance' }), count);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
     let placed = 0, tries = 0;
     while (placed < count && tries++ < 3000) {
@@ -735,9 +935,10 @@ export async function createWorld(opts = {}) {
     island.add(mesh);
   }
 
-  /* ------------------------------------------------ Đài tưởng niệm (minh họa) */
+  /* ------------------------------------------------ Đài tưởng niệm (minh họa) và lá cờ bay */
   function buildMonument() {
     const h = heightAt(MON.x, MON.z);
+    const pole = [MON.x - 0.42, MON.z - 0.36];
     const g = merge([
       paint(new THREE.CylinderGeometry(0.62, 0.66, 0.08, 22).translate(0, h + 0.0, 0), '#ebe4d4'),
       paint(new THREE.BoxGeometry(0.56, 0.08, 0.56).translate(0, h + 0.08, 0), '#e0d8c7'),
@@ -745,9 +946,10 @@ export async function createWorld(opts = {}) {
       paint(new THREE.CylinderGeometry(0.045, 0.1, 1.15, 4).rotateY(PI / 4).translate(0, h + 0.775, 0), '#f8f6f0'),
       paint(new THREE.BoxGeometry(0.42, 0.2, 0.06).rotateY(0.25).translate(-0.42, h + 0.12, 0.14), '#d6ccb9'),
       paint(new THREE.BoxGeometry(0.42, 0.2, 0.06).rotateY(-0.25).translate(0.42, h + 0.12, 0.14), '#d6ccb9'),
+      paint(new THREE.CylinderGeometry(0.009, 0.012, 1.3, 6).translate(pole[0] - MON.x, h + 0.65, pole[1] - MON.z), '#d9d6cf'),
     ]);
     g.translate(MON.x, 0, MON.z);
-    const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    const mesh = new THREE.Mesh(g, lambert('monument', { grow: 'late' }));
     mesh.castShadow = true; mesh.receiveShadow = true;
     island.add(mesh);
     const star = new THREE.Shape();
@@ -756,21 +958,66 @@ export async function createWorld(opts = {}) {
       if (i) star.lineTo(Math.cos(a) * r, Math.sin(a) * r); else star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
     }
     const starGeo = new THREE.ExtrudeGeometry(star, { depth: 0.02, bevelEnabled: false }).translate(MON.x, h + 1.44, MON.z - 0.01);
-    island.add(new THREE.Mesh(starGeo, new THREE.MeshPhongMaterial({ color: '#e3b04b', emissive: '#e3a43a', emissiveIntensity: 0.35, shininess: 90 })));
+    island.add(new THREE.Mesh(starGeo, patch(new THREE.MeshPhongMaterial({ color: '#e3b04b', emissive: '#e3a43a', emissiveIntensity: 0.35, shininess: 90 }), 'star', { grow: 'late' })));
+    // Cờ đỏ sao vàng bay trên cột cờ cạnh đài
+    const flagTex = canvasTexture(192, 128, (ctx, w, hh) => {
+      ctx.fillStyle = '#da251d'; ctx.fillRect(0, 0, w, hh);
+      ctx.fillStyle = '#ffcd00';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? hh * 0.15 : hh * 0.38, a = -PI / 2 + (i * PI) / 5;
+        ctx.lineTo(w / 2 + Math.cos(a) * r, hh / 2 + 4 + Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+    });
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.32, 16, 4).translate(0.24, 0, 0),
+      patch(new THREE.MeshLambertMaterial({ map: flagTex, side: THREE.DoubleSide }), 'flag', { flag: true, grow: 'scale' }));
+    flag.position.set(pole[0] + 0.006, h + 1.3 - 0.17, pole[1]);
+    flag.rotation.y = -0.35;
+    island.add(flag);
   }
 
-  /* ------------------------------------------------ Mây và hải âu */
+  /* ------------------------------------------------ Đèn đường */
+  function buildLamps() {
+    const spots = lampSpots.slice(0, Q.mobile ? 50 : 90);
+    if (!spots.length) return;
+    const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.007, 0.009, 0.24, 5).translate(0, 0.12, 0),
+      patch(new THREE.MeshLambertMaterial({ color: '#5b6c70', flatShading: true }), 'lamp-pole', { grow: 'instance' }), spots.length);
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.02, 8, 6).translate(0, 0.25, 0), lampInstMat, spots.length);
+    const m4 = new THREE.Matrix4();
+    spots.forEach(([x, y, z], i) => {
+      m4.makeTranslation(x, y - 0.01, z);
+      poles.setMatrixAt(i, m4);
+      bulbs.setMatrixAt(i, m4);
+      lightSpots.push([x, y + 0.25, z]);
+    });
+    poles.castShadow = true;
+    island.add(poles, bulbs);
+  }
+  /* Quầng sáng của mọi ngọn đèn, chỉ hiện lúc chiều tối */
+  let glowPoints = null;
+  function buildGlows() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(lightSpots.flat(), 3));
+    glowPoints = new THREE.Points(g, new THREE.PointsMaterial({
+      map: glowTex, color: '#ffd27a', size: 2.4, sizeAttenuation: true, transparent: true, depthWrite: false, opacity: 0, fog: false,
+    }));
+    glowPoints.visible = false;
+    island.add(glowPoints);
+  }
+
+  /* ------------------------------------------------ Mây, hải âu, mặt trời lúc hoàng hôn */
   const clouds = [];
   const cloudMat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.42, flatShading: true, transparent: true, opacity: 0.92, depthWrite: false });
   function buildClouds() {
-    const mat = cloudMat;
     for (let i = 0; i < Q.clouds; i++) {
-      const puffs = 4 + Math.floor(rand() * 3), list = [];
+      const puffs = 5 + Math.floor(rand() * 3), list = [];
       for (let k = 0; k < puffs; k++) {
-        const r = 0.45 + rand() * 0.5;
-        list.push(paint(new THREE.IcosahedronGeometry(r, 0).scale(1, 0.7, 1).translate((k - puffs / 2) * 0.55 + rand() * 0.2, rand() * 0.25, (rand() - 0.5) * 0.5), '#ffffff'));
+        const r = 0.42 + rand() * 0.5;
+        list.push(paint(new THREE.IcosahedronGeometry(r, 1).scale(1, 0.68, 1).translate((k - puffs / 2) * 0.5 + rand() * 0.2, rand() * 0.28 - (k % 2) * 0.08, (rand() - 0.5) * 0.55), '#ffffff'));
       }
-      const mesh = new THREE.Mesh(merge(list), mat);
+      const mesh = new THREE.Mesh(merge(list), cloudMat);
       const ang = (i / Q.clouds) * PI * 2 + rand() * 0.5, rad = 16 + rand() * 5, y = 2.8 + rand() * 2.4;
       mesh.userData = { ang, rad, y, speed: 0.006 + rand() * 0.006 };
       clouds.push(mesh);
@@ -794,12 +1041,25 @@ export async function createWorld(opts = {}) {
       island.add(bird);
     }
   }
+  let sunDisk = null;
+  function buildSunDisk() {
+    const tex = canvasTexture(256, 256, (ctx, w, h) => {
+      const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      g.addColorStop(0, 'rgba(255,252,240,1)'); g.addColorStop(0.12, 'rgba(255,236,190,1)'); g.addColorStop(0.2, 'rgba(255,205,140,0.75)');
+      g.addColorStop(0.45, 'rgba(255,170,120,0.28)'); g.addColorStop(1, 'rgba(255,150,120,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+    sunDisk = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: 0 }));
+    sunDisk.visible = false;
+    sunDisk.renderOrder = -1;
+    scene.add(sunDisk);
+  }
 
-  /* ------------------------------------------------ Cột mốc 5 Chạm */
+  /* ------------------------------------------------ Cột mốc 5 Chạm: cột, đầu tròn, cột sáng, vòng sóng */
   const markers = [];
-  const glowTex = canvasTexture(128, 128, (ctx, w, h) => {
-    const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.35, 'rgba(255,255,255,0.4)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  const beamTex = canvasTexture(8, 128, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.65, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0.9)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   });
   function readPoints() {
@@ -809,7 +1069,10 @@ export async function createWorld(opts = {}) {
       const pin = document.querySelector(`#map-pins .map-pin[data-id="${id}"]`);
       const title = pin?.querySelector('.stop-copy strong')?.textContent.trim() || fallback[id][0];
       const color = pin?.style.getPropertyValue('--pin-color').trim() || fallback[id][1];
-      out[id] = { title, color };
+      const sub = pin?.querySelector('.stop-copy em')?.textContent.trim() || '';
+      const img = pin?.querySelector('img');
+      const thumb = img?.getAttribute('srcset')?.split(',')[0].trim().split(/\s+/)[0];   // ảnh thu nhỏ của chấm bản đồ
+      out[id] = { title, color, sub, img: img ? (thumb || img.getAttribute('src') || '') : '' };
     }
     return out;
   }
@@ -823,7 +1086,7 @@ export async function createWorld(opts = {}) {
       1: [SPIT.x + 0.05, SPIT.z + 0.62],                // mũi doi cát nơi sông gặp biển
       2: [MON.x + 0.62, MON.z + 0.25],                  // cạnh đài tưởng niệm
       3: [BRIDGE_X, bridge.rz],                         // giữa cầu, nối đôi bờ
-      4: [port.x - 0.55, port.z - 0.05],                 // kè cảng cá
+      4: [port.x - 0.55, port.z - 0.05],                // kè cảng cá
       5: [coastX(-6.2) - 0.8, -6.2],                    // bãi biển, rừng phi lao
     };
     const poleGeo = new THREE.CylinderGeometry(0.02, 0.02, HEAD_Y - 0.08, 6).translate(0, (HEAD_Y - 0.08) / 2, 0);
@@ -832,6 +1095,7 @@ export async function createWorld(opts = {}) {
     const ringGeo = new THREE.TorusGeometry(0.23, 0.02, 8, 40).rotateX(PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
     const pulseGeo = new THREE.RingGeometry(0.12, 0.2, 36).rotateX(-PI / 2);
+    const beamGeo = new THREE.CylinderGeometry(0.1, 0.2, 2.4, 24, 1, true).translate(0, 1.2, 0);
     const hitGeo = new THREE.SphereGeometry(0.42, 8, 6);
     for (const id of [1, 2, 3, 4, 5]) {
       const [x, z] = spots[id];
@@ -844,25 +1108,48 @@ export async function createWorld(opts = {}) {
       const ring = new THREE.Mesh(ringGeo, ringMat);
       const pulse = new THREE.Mesh(pulseGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, depthWrite: false }));
       pulse.position.y = 0.03;
+      const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
+        color: color.clone().lerp(col('#ffffff'), 0.35), map: beamTex, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, fog: false,
+      }));
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, opacity: 0.55 }));
       const hit = new THREE.Mesh(hitGeo, poleMat);
       hit.visible = false;
       hit.position.y = HEAD_Y - 0.1;
-      group.add(new THREE.Mesh(poleGeo, poleMat), head, ring, pulse, glow, hit);
+      group.add(beam, new THREE.Mesh(poleGeo, poleMat), head, ring, pulse, glow, hit);
       island.add(group);
       const m = {
-        id, x, y, z, group, head, ring, pulse, glow, hit, headMat, color, baseColor: color.clone(),
-        title: info[id].title, short: shortTitle(info[id].title), scale: 1, hover: false, active: false, stamped: false, filtered: false,
-        sx: 0, sy: 0, onScreen: false,
+        id, x, y, z, group, head, ring, pulse, beam, glow, hit, headMat, color, baseColor: color.clone(),
+        title: info[id].title, short: shortTitle(info[id].title), sub: info[id].sub, img: info[id].img,
+        scale: 1, hover: false, active: false, stamped: false, filtered: false, sx: 0, sy: 0, onScreen: false,
       };
       hit.userData.marker = m;
       markers.push(m);
     }
   }
 
+  /* ------------------------------------------------ Bóng mềm dưới chân cây, nhà, bụi (tô sẵn vào màu mặt đất) */
+  function bakeOcclusion() {
+    if (!terrainGeo) return;
+    const p = terrainGeo.attributes.position, c = terrainGeo.attributes.color;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      let o = 0;
+      occluders.near(x, z, (ox, oz, r) => {
+        const d = Math.hypot(ox - x, oz - z);
+        if (d < r) o += (1 - d / r) ** 2;
+      });
+      if (o > 0) {
+        const f = 1 - 0.3 * Math.min(1, o);
+        c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f);
+      }
+    }
+    c.needsUpdate = true;
+  }
+
   /* ------------------------------------------------ Dựng lần lượt, nhường máy giữa các bước */
   const builders = [buildPlinth, buildTerrain, buildSkirt, buildWater, buildRoads, buildBridge, buildForest,
-    buildVillage, buildPort, buildSailing, buildBaskets, buildMonument, buildClouds, buildBirds, buildMarkers];
+    buildVillage, buildRoundTrees, buildBushes, buildPort, buildSailing, buildBaskets, buildMonument, buildLamps,
+    buildGlows, buildClouds, buildBirds, buildSunDisk, buildMarkers, bakeOcclusion];
   try {
     if (document.fonts?.load) await document.fonts.load('600 30px "Be Vietnam Pro"').catch(() => {});
     for (const build of builders) { build(); await idle(); }
@@ -871,6 +1158,15 @@ export async function createWorld(opts = {}) {
     host.remove();
     throw error;
   }
+  const casters = [];
+  island.traverse(o => { if (o.castShadow) casters.push(o); });
+  function setCasting(on) {
+    for (const o of casters) o.castShadow = on;
+    if (Q.shadows) renderer.shadowMap.needsUpdate = true;
+  }
+  // Màn dựng sa bàn: chờ tới khi khung bản đồ hiện ra
+  const intro = { state: uniforms.uGrow.value < 1 ? 'waiting' : 'done', start: 0 };
+  if (intro.state === 'waiting') setCasting(false);
 
   /* ================================================================ Giao diện: nhãn cột mốc, điều khiển */
   // "Sân khấu" trống ở phần kết (chỉ hiện khi bật 3D): sa bàn hoàng hôn nằm ở đây, không đè lên chữ
@@ -886,21 +1182,32 @@ export async function createWorld(opts = {}) {
   const ui = document.createElement('div');
   ui.className = 'world3d-ui';
   ui.id = 'world3d-ui';
+  const hoverCards = matchMedia('(hover: hover)').matches;
   for (const m of markers) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'world-chip';
-    b.dataset.action = 'open-point';
     b.dataset.id = String(m.id);
     b.style.setProperty('--pin-color', `#${m.baseColor.getHexString()}`);
     b.setAttribute('aria-label', `Mở Chạm ${two(m.id)}: ${m.title}`);
-    b.innerHTML = `<b aria-hidden="true">${two(m.id)}</b><span></span>`;
-    b.querySelector('span').textContent = m.short;
-    b.addEventListener('pointerenter', () => { m.hover = true; wake(); });
+    b.innerHTML = `<span class="chip-card" aria-hidden="true"><span class="chip-photo"></span><span class="chip-sub"></span><span class="chip-go">Mở Chạm ${two(m.id)} →</span></span>`
+      + `<span class="chip-row"><b aria-hidden="true">${two(m.id)}</b><span class="chip-title"></span></span>`;
+    b.querySelector('.chip-title').textContent = m.short;
+    b.querySelector('.chip-sub').textContent = m.sub || m.title;
+    // Ảnh nền CSS (không dùng thẻ img) để phần ghi nguồn ảnh của trang không gắn chú thích vào thẻ nhỏ này
+    const photo = b.querySelector('.chip-photo');
+    const loadImg = () => {
+      if (!hoverCards || !m.img || photo.dataset.loaded) return;
+      photo.dataset.loaded = '1';
+      photo.style.backgroundImage = `url("${m.img.replace(/"/g, '%22')}")`;
+    };
+    b.addEventListener('pointerenter', () => { loadImg(); m.hover = true; wake(); });
     b.addEventListener('pointerleave', () => { m.hover = false; wake(); });
-    b.addEventListener('focus', () => { m.hover = true; wake(); });
+    b.addEventListener('focus', () => { loadImg(); m.hover = true; wake(); });
     b.addEventListener('blur', () => { m.hover = false; wake(); });
+    b.addEventListener('click', () => openWithFlight(m));
     m.chip = b;
+    m.loadImg = loadImg;
     ui.append(b);
   }
   (mapSection || document.body).append(ui);
@@ -935,6 +1242,28 @@ export async function createWorld(opts = {}) {
     });
   }
   function markUsed() { hint?.classList.add('is-used'); }
+
+  /* Bấm một Chạm: camera bay tới cột mốc rồi mới mở nội dung (qua nút Chạm của bản đồ 2D, giữ nguyên mọi chức năng cũ) */
+  let flightTimer = 0;
+  function clickPin(id) {
+    const pin = document.querySelector(`#map-pins .map-pin[data-id="${id}"]`);
+    if (pin) { pin.click(); return; }
+    const temp = document.createElement('button');   // dự phòng nếu bản đồ 2D chưa vẽ nút
+    temp.dataset.action = 'open-point';
+    temp.dataset.id = String(id);
+    temp.hidden = true;
+    document.body.append(temp);
+    temp.click();
+    temp.remove();
+  }
+  function openWithFlight(m) {
+    clearTimeout(flightTimer);
+    if (!state.enabled || reduceMotion.matches) { clickPin(m.id); return; }
+    fly.id = m.id;
+    fly.goal = 1;
+    wake();
+    flightTimer = setTimeout(() => clickPin(m.id), 560);
+  }
 
   /* ================================================================ Camera và cảnh quay */
   const view = { w: 1, h: 1, userAz: 0, userEl: 0, px: 0, py: 0 };
@@ -1061,7 +1390,7 @@ export async function createWorld(opts = {}) {
     }
   }
   function approach(dt) {
-    fly.weight += (fly.goal - fly.weight) * (1 - Math.exp(-dt * 3));
+    fly.weight += (fly.goal - fly.weight) * (1 - Math.exp(-dt * 3.4));
     if (firstFrame) { Object.assign(cur, goal); firstFrame = false; return true; }
     const k = 1 - Math.exp(-dt * (reduceMotion.matches ? 30 : 6));
     let moving = Math.abs(fly.goal - fly.weight) > 0.002;
@@ -1078,42 +1407,77 @@ export async function createWorld(opts = {}) {
     camera.lookAt(cur.tx, cur.ty, cur.tz);
     camera.setViewOffset(view.w, view.h, view.w / 2 - cur.ax, view.h / 2 - cur.ay, view.w, view.h);
     camera.updateMatrixWorld();
+    // Sương xa theo khoảng cách camera: phần sa bàn ở xa nhạt dần vào nền trang
+    scene.fog.near = cur.dist * 0.92;
+    scene.fog.far = cur.dist * 2.3;
   }
 
   /* ---------------- Giờ trong ngày */
   const SUN_DAY = col('#fff4e3'), SUN_DUSK = col('#ffb27c'), SKY_DAY = col('#e4f4ff'), SKY_DUSK = col('#ffd7c4');
-  const GROUND_DAY = col('#eadfc4'), GROUND_DUSK = col('#d4b08f');
+  const GROUND_DAY = col('#eadfc4'), GROUND_DUSK = col('#d4b08f'), FILL_DAY = col('#bfe3ff'), FILL_DUSK = col('#c9c3ff');
+  const GLINT_DAY = col('#fff6e2'), GLINT_DUSK = col('#ffc27a');
   let lastTod = -1, shadowDirty = true, lastShadow = 0, lastVeil = -1, lastDusk = -1;
   function applyTimeOfDay(tod) {
     if (Math.abs(tod - lastTod) < 0.002) return;
     lastTod = tod;
-    const dusk = smooth(0.55, 1, tod);
+    const dusk = smooth(0.55, 1, tod), night = smooth(0.72, 1, tod);
     sun.color.copy(SUN_DAY).lerp(SUN_DUSK, dusk);
-    sun.intensity = lerp(2.7, 2.45, dusk);
+    sun.intensity = lerp(2.9, 2.45, dusk);
     hemi.color.copy(SKY_DAY).lerp(SKY_DUSK, dusk);
     hemi.groundColor.copy(GROUND_DAY).lerp(GROUND_DUSK, dusk);
-    hemi.intensity = lerp(1.45, 1.42, dusk);
+    hemi.intensity = lerp(1.2, 1.6, dusk);
+    fill.color.copy(FILL_DAY).lerp(FILL_DUSK, dusk);
+    fill.intensity = lerp(0.45, 0.6, dusk);
+    // Sáng: mặt trời mọc phía biển (Đông). Chiều: lặn phía đất liền (Tây Nam, như hoàng hôn mùa đông ở Quảng Trị)
     const theta = lerp(0.3 * PI, 0.9 * PI, tod);
-    sun.position.set(Math.cos(theta) * 30, Math.max(0.25, Math.sin(theta)) * 24 + 3, 14);
-    lampMat.emissiveIntensity = smooth(0.7, 1, tod) * 1.6;
+    sun.position.set(Math.cos(theta) * 30, Math.max(0.25, Math.sin(theta)) * 24 + 3, lerp(14, 9, dusk));
+    fill.position.set(-sun.position.x, 12, -sun.position.z);
+    uniforms.uNight.value = night;
+    uniforms.uGlint.value.copy(GLINT_DAY).lerp(GLINT_DUSK, dusk);
+    lampWorldMat.emissiveIntensity = lampInstMat.emissiveIntensity = night * 2.4;
+    if (glowPoints) { glowPoints.material.opacity = night; glowPoints.visible = night > 0.02; }
+    for (const s of sailing) { s.lamp.material.opacity = night * 0.9; s.lamp.visible = night > 0.02; }
+    scene.fog.color.copy(FOG_DAY).lerp(FOG_DUSK, dusk);
     shadowDirty = true;
     const d = Math.round(dusk * 0.85 * 1000) / 1000;
     if (d !== lastDusk) { lastDusk = d; host.style.setProperty('--w3d-dusk', String(d)); }
+  }
+  /* Mặt trời lúc hoàng hôn: đặt phía sau sa bàn theo hướng nhìn, thấp sát mép xa (như đang lặn sau sa bàn) */
+  const sunDir = new THREE.Vector3(), sunRay = new THREE.Vector3();
+  function placeSunDisk() {
+    if (!sunDisk) return;
+    const o = smooth(0.82, 1, cur.tod) * (1 - smooth(0.2, 0.6, cur.markers));
+    sunDisk.visible = o > 0.01;
+    if (!sunDisk.visible) return;
+    sunDisk.material.opacity = o;
+    // Tìm mép xa của sa bàn trên màn hình, đặt tâm mặt trời ngay phía trên mép đó và ở xa hơn sa bàn:
+    // sa bàn che nửa dưới, như mặt trời đang lặn sau sa bàn.
+    sunDir.set(cur.tx - camera.position.x, 0, cur.tz - camera.position.z).normalize();
+    tmp.set(cur.tx + sunDir.x * 10.5, 0.9, cur.tz + sunDir.z * 10.5).project(camera);
+    const edgeY = tmp.y;
+    tmp.set(cur.tx, cur.ty, cur.tz).project(camera);
+    sunRay.set(tmp.x - 0.1, edgeY + 0.035, 0.5).unproject(camera).sub(camera.position).normalize();
+    sunDisk.position.copy(camera.position).addScaledVector(sunRay, cur.dist * 1.9);
+    sunDisk.scale.setScalar(cur.dist * 0.55);
   }
 
   /* ---------------- Chuyển động */
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), v4 = new THREE.Vector3(), s4 = new THREE.Vector3(1, 1, 1);
   const tangent = new THREE.Vector3();
   function animate(t) {
-    const mw = cur.markers ?? 1;
+    const mw = cur.markers ?? 1, grow = uniforms.uGrow.value;
+    const drop = easeOutBounce(smooth(0.74, 0.97, grow));   // cột mốc rơi xuống sau khi sa bàn dựng xong
     for (const m of markers) {
-      m.group.visible = mw > 0.02;
+      const shown = smooth(0, 1, mw) * (grow < 1 ? smooth(0.72, 0.8, grow) : 1);
+      m.group.visible = mw > 0.02 && shown > 0.01;
       m.group.scale.setScalar(Math.max(0.001, smooth(0, 1, mw)));
+      m.group.position.y = m.y + (1 - drop) * 3.2;
       const bob = Math.sin(t * 1.8 + m.id) * 0.04;
       m.head.position.y = m.ring.position.y = m.glow.position.y = HEAD_Y + bob;
       const k = (t * 0.55 + m.id * 0.21) % 1;
       m.pulse.scale.setScalar(1 + k * 2.4);
       m.pulse.material.opacity = (1 - k) * (m.filtered ? 0.1 : 0.5);
+      m.beam.material.opacity = (m.filtered ? 0.06 : m.hover ? 0.55 : 0.26 + Math.sin(t * 2 + m.id) * 0.05) * drop;
       const target = m.hover ? 1.32 : m.active ? 1.15 : 1;
       m.scale += (target - m.scale) * 0.25;
       m.head.scale.setScalar(m.scale);
@@ -1130,12 +1494,15 @@ export async function createWorld(opts = {}) {
       touched.add(b.mesh);
     }
     for (const mesh of touched) mesh.instanceMatrix.needsUpdate = true;
+    const sail = smooth(0.55, 0.85, grow);
     for (const s of sailing) {
       const u = (t * s.speed + s.offset) % 1;
       s.curve.getPointAt(u, v4);
       s.curve.getTangentAt(u, tangent);
       s.mesh.position.set(v4.x, Math.sin(t * 1.6 + s.offset * 9) * 0.012, v4.z);
       s.mesh.rotation.set(Math.sin(t * 1.2 + s.offset) * 0.05, Math.atan2(-tangent.z, tangent.x), 0, 'YXZ');
+      s.mesh.scale.setScalar(Math.max(0.001, sail));
+      s.mesh.visible = sail > 0.01;
     }
     for (const b of birds) {
       const d = b.userData, a = t * d.speed + d.phase;
@@ -1143,6 +1510,7 @@ export async function createWorld(opts = {}) {
       b.rotation.y = -a + (d.speed > 0 ? PI : 0);
       const flap = Math.sin(t * 9 + d.phase * 3) * 0.55;
       d.left.rotation.z = flap; d.right.rotation.z = -flap;
+      b.visible = grow > 0.85;
     }
     for (const c of clouds) {
       const d = c.userData, a = d.ang + t * d.speed;
@@ -1167,11 +1535,11 @@ export async function createWorld(opts = {}) {
     for (const m of markers) { m.cw = m.chip.offsetWidth || 120; m.ch = m.chip.offsetHeight || 32; }
   }
   function updateChips() {
-    const show = state.enabled && mapWeight > 0.6 && fly.weight < 0.3 && mapRect &&
+    const show = state.enabled && mapWeight > 0.6 && fly.weight < 0.3 && uniforms.uGrow.value > 0.9 && mapRect &&
       mapRect.bottom > 60 && mapRect.top < innerHeight - 60;
     const placed = [];
     for (const m of markers) {
-      tmp.set(m.x, m.y + m.head.position.y + 0.24, m.z).project(camera);
+      tmp.set(m.x, m.group.position.y + m.head.position.y + 0.24, m.z).project(camera);
       m.sx = (tmp.x + 1) / 2 * view.w;
       m.sy = (1 - tmp.y) / 2 * view.h;
       m.onScreen = tmp.z < 1 && (!mapRect || (m.sx > mapRect.left - 20 && m.sx < mapRect.right + 20 && m.sy > mapRect.top - 10 && m.sy < mapRect.bottom + 10));
@@ -1207,8 +1575,8 @@ export async function createWorld(opts = {}) {
     }
     const open = document.querySelector('#experience-dialog[open]');
     const active = markers.find(m => m.active);
-    fly.goal = open && active && !reduceMotion.matches ? 1 : 0;
-    if (open && active) fly.id = active.id;
+    if (open && active) { fly.id = active.id; fly.goal = reduceMotion.matches ? 0 : 1; }
+    else if (!open) { fly.goal = 0; }
     modalOpen = !!document.querySelector('dialog[open]');
     wake();
   }
@@ -1226,9 +1594,9 @@ export async function createWorld(opts = {}) {
   let drag = null, hovered = null;
   function setHover(m) {
     if (hovered === m) return;
-    if (hovered) hovered.hover = false;
+    if (hovered) { hovered.hover = false; hovered.chip.classList.remove('is-hover'); }
     hovered = m;
-    if (m) m.hover = true;
+    if (m) { m.hover = true; m.loadImg(); m.chip.classList.add('is-hover'); }
     if (mapCard) mapCard.style.cursor = m ? 'pointer' : '';
     wake();
   }
@@ -1267,7 +1635,7 @@ export async function createWorld(opts = {}) {
     mapCard.addEventListener('click', e => {
       if (!state.enabled || suppressClick || e.target.closest('button, a')) return;
       const m = pick(e.clientX, e.clientY);
-      if (m) m.chip.click();
+      if (m) openWithFlight(m);
     });
   }
 
@@ -1290,6 +1658,17 @@ export async function createWorld(opts = {}) {
       rafId = requestAnimationFrame(frame);
     }
   }
+  function runIntro(now) {
+    if (intro.state === 'waiting' && mapRect && mapRect.top < innerHeight * 0.9) {
+      intro.state = 'playing';
+      intro.start = now;
+    }
+    if (intro.state !== 'playing') return false;
+    const g = clamp((now - intro.start) / INTRO_MS, 0, 1);
+    uniforms.uGrow.value = g;
+    if (g >= 1) { intro.state = 'done'; setCasting(true); }
+    return true;
+  }
   function frame(now) {
     rafId = 0;
     if (!state.enabled) return;
@@ -1297,7 +1676,8 @@ export async function createWorld(opts = {}) {
     last = now;
     computeGoal();
     if (!activeShots.length) return;
-    const moving = approach(dt);
+    let moving = approach(dt);
+    if (runIntro(now)) moving = true;
     const ambient = ambientActive(now);
     const interval = moving ? 0 : ambient ? 1000 / Q.ambientFps - 3 : Infinity;
     if (now - lastRender >= interval || firstRender) {
@@ -1319,9 +1699,12 @@ export async function createWorld(opts = {}) {
     cloudMat.opacity = 0.92 * (1 - smooth(0.2, 0.8, mapWeight));
     hideCloudsNearView();
     applyTimeOfDay(cur.tod);
+    placeSunDisk();
     const v = Math.round(cur.veil * 1000) / 1000;
     if (v !== lastVeil) { lastVeil = v; host.style.setProperty('--w3d-veil', String(v)); }
-    if (Q.shadows && shadowDirty && now - lastShadow > 200) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; lastShadow = now; }
+    if (Q.shadows && shadowDirty && now - lastShadow > 200 && intro.state !== 'playing') {
+      renderer.shadowMap.needsUpdate = true; shadowDirty = false; lastShadow = now;
+    }
     renderer.render(scene, camera);
     updateChips();
     lastRender = now;
@@ -1390,10 +1773,11 @@ export async function createWorld(opts = {}) {
     },
     disable() {
       state.enabled = false;
+      clearTimeout(flightTimer);
       root.classList.remove('world-3d');
       cancelAnimationFrame(rafId);
       rafId = 0;
-      for (const m of markers) { m.chipShown = false; m.chip.classList.remove('is-shown'); }
+      for (const m of markers) { m.chipShown = false; m.chip.classList.remove('is-shown', 'is-hover'); }
       if (mapCard) mapCard.style.cursor = '';
       setGlassBusy(false);
     },
