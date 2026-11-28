@@ -1669,9 +1669,10 @@ export async function createWorld(opts = {}) {
     if (g >= 1) { intro.state = 'done'; setCasting(true); }
     return true;
   }
-  function frame(now) {
+  function frame() {
     rafId = 0;
     if (!state.enabled) return;
+    const now = performance.now();   // cùng đồng hồ với wake() và màn dựng sa bàn
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     computeGoal();
