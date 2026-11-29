@@ -6,6 +6,6 @@
  * Các mã này vốn nằm công khai trong trang; giới hạn theo tên miền để người khác không dùng ké được.
  */
 window.CHAM_CUA_VIET_MAP = Object.freeze({
-  cesiumIonToken: '',
+  cesiumIonToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkI3aWRQSkZ2dkp3dnNsbXAiLCJqdGkiOiIzNzU5ODFkZC1kZjFmLTQxZDgtYjY0Yy04YjQ2YjVjMTcyYjgiLCJpZCI6NTU5MDM2LCJzdWIiOiJoYmlldSIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJjaGFtY3VhdmlldCIsImlhdCI6MTc5NTkyMDUxMH0.HtIrQ0AiN-6auncqwsrQHAMmxi4OVeYmzq4BS0Kn-3I',
   googleMapsKey: ''
 });

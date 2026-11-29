@@ -83,15 +83,16 @@ const CSS = `
 .real-map gmp-map-3d,.real-map-cesium{display:block;width:100%;height:100%}
 .real-map-cesium .cesium-viewer,.real-map-cesium .cesium-widget{width:100%;height:100%}
 .real-map-cesium .cesium-widget-credits{font-size:10px;line-height:1.3}
+.real-map img{display:inline;width:auto;height:auto;max-width:none;object-fit:initial}   /* trang đặt img{width:100%}: giữ logo ghi nguồn đúng cỡ */
 .real-map-loading{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;text-align:center;color:#e7f3f1;font-size:14px;letter-spacing:.2px;
   background:radial-gradient(ellipse at 50% 40%,#1f5d6a,#0f3a46 70%);transition:opacity .8s ease,visibility 0s linear .8s;pointer-events:none}
 .real-map.is-ready .real-map-loading{opacity:0;visibility:hidden}
 .real-map-shield{position:absolute;inset:0;z-index:2;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .real-map-shield[hidden],.real-map-done[hidden],.real-map-tip[hidden]{display:none!important}
-.real-map-shield span,.real-map-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:44px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;
+.real-map-shield span,.real-map-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;
   background:rgb(13 52 62/.78);color:#fff;font-size:12px;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgb(0 0 0/.18)}
 .real-map-tip{z-index:5;bottom:auto;top:50%;transform:translate(-50%,-50%);white-space:normal}
-.real-map-done{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:40px;border:0;border-radius:999px;padding:10px 22px;
+.real-map-done{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:70px;border:0;border-radius:999px;padding:10px 22px;
   background:#14505c;color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 8px 20px rgb(13 52 62/.3)}
 .map-mode{position:absolute;z-index:7;top:16px;right:16px;display:flex;align-items:center;gap:8px}
 .map-mode-switch{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgb(255 255 255/.9);
@@ -274,6 +275,7 @@ async function createCesiumMap({ box, fail, isFailed }) {
   });
   viewer.resolutionScale = Math.min(1, (coarse ? 1.5 : 1.75) / (window.devicePixelRatio || 1));
   viewer.cesiumWidget.showErrorPanel = (title, message, error) => fail(`${title} ${error?.message || message || ''}`);
+  box.__viewer = viewer;   // để kiểm thử tự động tìm vị trí ghim trên màn hình
   const scene = viewer.scene;
   const controller = scene.screenSpaceCameraController;
   controller.minimumZoomDistance = 120;
@@ -301,6 +303,8 @@ async function createCesiumMap({ box, fail, isFailed }) {
     offset: offset(p.heading, p.tilt, p.range), duration: reduceMotion.matches ? 0 : seconds, complete, cancel: () => {},
   });
   const heading = () => C.Math.toDegrees(viewer.camera.heading);
+  // Khung hẹp (điện thoại): lùi xa hơn và lệch tâm sang Đông để tên Chạm (nằm bên phải ghim) không bị cắt mép
+  const overview = () => (box.clientWidth < 600 ? { ...OVERVIEW, lng: OVERVIEW.lng + 0.0022, range: 3900 } : OVERVIEW);
   viewer.camera.flyToBoundingSphere(sphereAt(START.lat, START.lng), { offset: offset(START.heading, START.tilt, START.range), duration: 0 });
 
   // Bay từ trên cao xuống toàn cảnh khi lớp ảnh đầu tiên đã tải xong
@@ -309,7 +313,7 @@ async function createCesiumMap({ box, fail, isFailed }) {
     box.classList.add('is-ready');
     if (introDone) return;
     introDone = true;
-    flyTo(OVERVIEW, 4.2);
+    flyTo(overview(), 4.2);
   };
   tileset.initialTilesLoaded.addEventListener(intro);
   setTimeout(intro, 8000);
@@ -328,7 +332,8 @@ async function createCesiumMap({ box, fail, isFailed }) {
       label: {
         text: shortTitle(title), font: '600 26px "Be Vietnam Pro", system-ui, sans-serif', scale: 0.5,
         fillColor: C.Color.WHITE, showBackground: true, backgroundColor: C.Color.fromCssColorString('rgba(14,52,63,0.84)'),
-        backgroundPadding: new C.Cartesian2(16, 10), pixelOffset: new C.Cartesian2(0, -64), verticalOrigin: C.VerticalOrigin.BOTTOM,
+        backgroundPadding: new C.Cartesian2(16, 10), pixelOffset: new C.Cartesian2(24, -36),
+        horizontalOrigin: C.HorizontalOrigin.LEFT, verticalOrigin: C.VerticalOrigin.CENTER,
         heightReference: C.HeightReference.CLAMP_TO_3D_TILE, disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
     });
@@ -357,7 +362,7 @@ async function createCesiumMap({ box, fail, isFailed }) {
       requestAnimationFrame(() => { hoverQueued = false; holder.style.cursor = hoverPos && stationAt(hoverPos.x, hoverPos.y, 5) ? 'pointer' : ''; });
     }, C.ScreenSpaceEventType.MOUSE_MOVE);
   }
-  onDialogClose(() => { if (!box.hidden) flyTo({ ...OVERVIEW, heading: heading() }, 2.6); });
+  onDialogClose(() => { if (!box.hidden) flyTo({ ...overview(), heading: heading() }, 2.6); });
 
   // Lăn chuột trên bản đồ vẫn cuộn trang; giữ Ctrl (hoặc ⌘) để phóng to/thu nhỏ
   const tip = document.createElement('p');
@@ -396,7 +401,7 @@ async function createCesiumMap({ box, fail, isFailed }) {
   }
 
   return {
-    home: () => flyTo({ ...OVERVIEW, heading: heading() }, 2.2),
+    home: () => flyTo({ ...overview(), heading: heading() }, 2.2),
     relax: lock,
     resume: () => scene.requestRender(),
   };

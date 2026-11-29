@@ -27,7 +27,8 @@
     const src = img.getAttribute('src');
     if (!src || processed.get(img) === src || /^(data:|blob:)/i.test(src)) return;
     processed.set(img, src);
-    if (img.closest('.creative-photo-preview,.creative-photo-card,.svg-library')) return;
+    // .real-map: logo ghi nguồn (Cesium ion, Google) trong bản đồ thật, đã có ghi nguồn riêng
+    if (img.closest('.creative-photo-preview,.creative-photo-card,.svg-library,.real-map')) return;
     if (img.classList.contains('hero-fg')) return; // lớp cây tách từ ảnh nền, đã ghi nguồn ở ảnh nền
     const photo = findPhoto(src) || unknown;
     const caption = photo.caption || img.alt;
