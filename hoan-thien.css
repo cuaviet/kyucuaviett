@@ -289,3 +289,23 @@ html:not(.world-3d) .map-canvas .map-pin:is(:hover, .active) {
   outline: 3px solid rgb(8 121 115);
   outline-offset: 3px;
 }
+
+/* 12. Màn hình thấp (điện thoại xoay ngang): ảnh tiêu đề của Chạm thấp lại
+       để thấy ngay nội dung bước thay vì chỉ thấy ảnh (trước đây ảnh chiếm ~2/3 màn hình) */
+@media (max-height: 520px) {
+  .experience-head {
+    min-height: 0;
+    padding: 58px 22px 16px;
+  }
+
+  .experience-head h2 {
+    font-size: clamp(22px, 4vh + 10px, 30px);
+  }
+}
+
+/* 13. Chế độ 3D: tiêu đề và dòng giới thiệu nằm thẳng trên sa bàn (không có tấm kính phía sau)
+       có quầng sáng mờ quanh chữ để luôn đọc rõ trên cây, mái nhà của sa bàn */
+html.world-3d :is(.section-heading h2, .section-intro, .result-count, .points-collapse > p,
+    .closing h2, .map-footnote, .map-search-status) {
+  text-shadow: 0 0 2px rgb(246 252 254 / .9), 0 0 10px rgb(246 252 254 / .95), 0 0 22px rgb(246 252 254 / .7);
+}
