@@ -318,26 +318,44 @@ async function createCesiumMap({ box, fail, isFailed }) {
   tileset.initialTilesLoaded.addEventListener(intro);
   setTimeout(intro, 8000);
 
-  // 5 Chạm
+  // 5 Chạm. Ghim đặt ở độ cao cố định đo từ mặt đất 3D (không bám động theo ô ảnh: khi bay gần rồi bay xa,
+  // ô ảnh tải lại làm ghim bám sai độ cao và biến mất)
+  const pins = [];
   for (const s of STATIONS) {
     const { title, color } = stationInfo(s.id);
-    viewer.entities.add({
+    pins.push(viewer.entities.add({
       id: `cham-${s.id}`,
       name: `Chạm ${two(s.id)}: ${title}`,
       position: C.Cartesian3.fromDegrees(s.lng, s.lat, 0),
       billboard: {
         image: pinCanvas(two(s.id), color), scale: 0.5, verticalOrigin: C.VerticalOrigin.BOTTOM,
-        heightReference: C.HeightReference.CLAMP_TO_3D_TILE, disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
       label: {
         text: shortTitle(title), font: '600 26px "Be Vietnam Pro", system-ui, sans-serif', scale: 0.5,
         fillColor: C.Color.WHITE, showBackground: true, backgroundColor: C.Color.fromCssColorString('rgba(14,52,63,0.84)'),
         backgroundPadding: new C.Cartesian2(16, 10), pixelOffset: new C.Cartesian2(24, -36),
         horizontalOrigin: C.HorizontalOrigin.LEFT, verticalOrigin: C.VerticalOrigin.CENTER,
-        heightReference: C.HeightReference.CLAMP_TO_3D_TILE, disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
-    });
+    }));
   }
+  // Đo lại độ cao mặt đất tại 5 Chạm mỗi khi các ô ảnh của góc nhìn hiện tại đã tải xong (rẻ: 5 lần đo)
+  const measured = new Map();
+  const placePins = () => {
+    if (!scene.sampleHeightSupported) return;
+    let moved = false;
+    STATIONS.forEach((s, i) => {
+      let h;
+      try { h = scene.sampleHeight(C.Cartographic.fromDegrees(s.lng, s.lat), pins); } catch { h = undefined; }
+      if (!Number.isFinite(h) || Math.abs(h - (measured.get(s.id) ?? Infinity)) < 0.5) return;
+      measured.set(s.id, h);
+      pins[i].position = C.Cartesian3.fromDegrees(s.lng, s.lat, h);
+      moved = true;
+    });
+    if (moved) scene.requestRender();
+  };
+  tileset.allTilesLoaded.addEventListener(() => setTimeout(placePins, 0));   // đo ngoài vòng vẽ
   const syncFilters = () => {
     for (const s of STATIONS) { const e = viewer.entities.getById(`cham-${s.id}`); if (e) e.show = !isFiltered(s.id); }
     scene.requestRender();
