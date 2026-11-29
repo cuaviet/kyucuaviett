@@ -45,8 +45,11 @@ const FALLBACK = {
 };
 // Góc nhìn (độ): tilt 0 = nhìn thẳng xuống; heading 0 = nhìn về hướng Bắc.
 // Toàn cảnh: nhìn từ phía Nam lên, sông Thạch Hãn chảy ngang ra biển Đông bên phải (giống góc nhìn sa bàn).
-const CENTER = { lat: 16.9056, lng: 107.1902 };
-const OVERVIEW = { ...CENTER, range: 3400, tilt: 58, heading: 0 };
+// Tâm cụm 5 Chạm. Máy tính (khung rộng): nhìn từ đất liền ra biển (hướng Đông) để chiều Bắc–Nam dài nhất của cụm
+// trải ngang khung; điện thoại (khung dọc): nhìn lên hướng Bắc, nghiêng ít để các ghim không dồn vào nhau.
+const CENTER = { lat: 16.9057, lng: 107.1880 };
+const OVERVIEW = { ...CENTER, range: 2050, tilt: 52, heading: 90 };
+const OVERVIEW_NARROW = { ...CENTER, lng: 107.1893, range: 2900, tilt: 42, heading: 0 };
 const START = { ...CENTER, range: 16000, tilt: 10, heading: -35 };
 const CLOSE = { range: 760, tilt: 62 };
 const BOUNDS = { north: 17.0, south: 16.81, east: 107.31, west: 107.07 };
@@ -311,7 +314,7 @@ async function createCesiumMap({ box, fail, isFailed }) {
   });
   const heading = () => C.Math.toDegrees(viewer.camera.heading);
   // Khung hẹp (điện thoại): lùi xa hơn và lệch tâm sang Đông để tên Chạm (nằm bên phải ghim) không bị cắt mép
-  const overview = () => (box.clientWidth < 600 ? { ...OVERVIEW, lng: OVERVIEW.lng + 0.005, range: 4300 } : OVERVIEW);
+  const overview = () => (box.clientWidth < 600 ? OVERVIEW_NARROW : OVERVIEW);
   viewer.camera.flyToBoundingSphere(sphereAt(START.lat, START.lng), { offset: offset(START.heading, START.tilt, START.range), duration: 0 });
 
   // Bay từ trên cao xuống toàn cảnh khi lớp ảnh đầu tiên đã tải xong
@@ -362,7 +365,48 @@ async function createCesiumMap({ box, fail, isFailed }) {
     });
     if (moved) scene.requestRender();
   };
-  tileset.allTilesLoaded.addEventListener(() => setTimeout(placePins, 0));   // đo ngoài vòng vẽ
+  tileset.allTilesLoaded.addEventListener(() => setTimeout(() => { placePins(); arrangeLabels(); }, 0));   // đo ngoài vòng vẽ
+
+  // Tên Chạm: ưu tiên bên phải ghim; không vừa khung thì bên trái; vẫn chồng tên khác thì xuống dưới ghim
+  const toWindow = (C.SceneTransforms.worldToWindowCoordinates || C.SceneTransforms.wgs84ToWindowCoordinates).bind(C.SceneTransforms);
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
+  const SPOTS = {
+    right: { h: 'LEFT', v: 'CENTER', off: [24, -36], box: (x, y, w) => [x + 16, y - 50, x + 32 + w, y - 22] },
+    left: { h: 'RIGHT', v: 'CENTER', off: [-24, -36], box: (x, y, w) => [x - 32 - w, y - 50, x - 16, y - 22] },
+    below: { h: 'CENTER', v: 'TOP', off: [0, 8], box: (x, y, w) => [x - w / 2 - 8, y + 4, x + w / 2 + 8, y + 32] },
+    belowLeft: { h: 'RIGHT', v: 'TOP', off: [16, 8], box: (x, y, w) => [x + 16 - w, y + 4, x + 16, y + 32] },
+    belowRight: { h: 'LEFT', v: 'TOP', off: [-16, 8], box: (x, y, w) => [x - 16, y + 4, x - 16 + w, y + 32] },
+  };
+  const ORDER = ['right', 'left', 'below', 'belowLeft', 'belowRight'];
+  function arrangeLabels() {
+    const W = scene.canvas.clientWidth, H = scene.canvas.clientHeight, now = C.JulianDate.now();
+    const placed = [], items = [];
+    for (const e of pins) {
+      if (!e.show) continue;
+      const pos = toWindow(scene, e.position.getValue(now));
+      if (!pos) continue;
+      items.push({ e, x: pos.x, y: pos.y, w: measure.measureText(e.label.text.getValue(now)).width + 16 });
+      placed.push([pos.x - 14, pos.y - 58, pos.x + 14, pos.y]);   // chính các ghim
+    }
+    const hits = b => placed.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    let changed = false;
+    for (const it of items.sort((a, b) => a.x - b.x)) {
+      const fits = b => b[0] >= 4 && b[2] <= W - 4 && b[1] >= 0 && b[3] <= H;
+      const choice = ORDER.find(k => { const b = SPOTS[k].box(it.x, it.y, it.w); return fits(b) && !hits(b); })
+        || ORDER.find(k => fits(SPOTS[k].box(it.x, it.y, it.w))) || 'right';
+      placed.push(SPOTS[choice].box(it.x, it.y, it.w));
+      if (it.e.__spot === choice) continue;
+      it.e.__spot = choice;
+      const sp = SPOTS[choice];
+      it.e.label.horizontalOrigin = C.HorizontalOrigin[sp.h];
+      it.e.label.verticalOrigin = C.VerticalOrigin[sp.v];
+      it.e.label.pixelOffset = new C.Cartesian2(sp.off[0], sp.off[1]);
+      changed = true;
+    }
+    if (changed) scene.requestRender();
+  }
+  viewer.camera.moveEnd.addEventListener(arrangeLabels);
   const syncFilters = () => {
     for (const s of STATIONS) { const e = viewer.entities.getById(`cham-${s.id}`); if (e) e.show = !isFiltered(s.id); }
     scene.requestRender();
@@ -414,7 +458,7 @@ async function createCesiumMap({ box, fail, isFailed }) {
   doneButton.addEventListener('click', lock);
 
   return {
-    home: () => flyTo({ ...overview(), heading: heading() }, 2.2),
+    home: () => flyTo(overview(), 2.2),   // về đúng góc nhìn toàn cảnh ban đầu
     relax: lock,
     resume: () => scene.requestRender(),
     // khuất khỏi màn hình: dừng hẳn vòng vẽ của bản đồ
