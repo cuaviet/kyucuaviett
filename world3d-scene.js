@@ -1415,11 +1415,12 @@ export async function createWorld(opts = {}) {
     fly.weight += (fly.goal - fly.weight) * (1 - Math.exp(-dt * 3.4));
     if (firstFrame) { Object.assign(cur, goal); firstFrame = false; return true; }
     const k = 1 - Math.exp(-dt * (reduceMotion.matches ? 30 : 6));
+    const kTurn = drag?.moved ? 1 - Math.exp(-dt * 16) : k;   // đang kéo xoay: sa bàn bám tay, không trễ
     let moving = Math.abs(fly.goal - fly.weight) > 0.002;
     for (const key of CAM_KEYS) {
       const d = key === 'az' ? wrapAngle(goal.az - cur.az) : goal[key] - cur[key];
       if (Math.abs(d) > CAM_EPS[key]) moving = true;
-      cur[key] += d * k;
+      cur[key] += d * (key === 'az' || key === 'el' ? kTurn : k);
     }
     return moving;
   }
@@ -1438,7 +1439,19 @@ export async function createWorld(opts = {}) {
   const SUN_DAY = col('#fff4e3'), SUN_DUSK = col('#ffb27c'), SKY_DAY = col('#e4f4ff'), SKY_DUSK = col('#ffd7c4');
   const GROUND_DAY = col('#eadfc4'), GROUND_DUSK = col('#d4b08f'), FILL_DAY = col('#bfe3ff'), FILL_DUSK = col('#c9c3ff');
   const GLINT_DAY = col('#fff6e2'), GLINT_DUSK = col('#ffc27a');
-  let lastTod = -1, shadowDirty = true, lastShadow = 0, lastVeil = -1, lastDusk = -1;
+  const sunGoal = new THREE.Vector3();
+  let sunMoved = true;
+  let lastTod = -1, lastShadow = -1e9, lastVeil = -1, lastDusk = -1;
+  // Đặt mặt trời và vẽ lại bóng đổ. Vẽ bóng đổ tốn kém: lúc máy quay đang lướt thì tối đa 1,5 giây một lần
+  // (trước đây 0,2 giây một lần — gây giật nhẹ đều đặn khi cuộn), dừng lại thì cập nhật ngay.
+  function placeSun(now, moving) {
+    if (!sunMoved || intro.state === 'playing') return;
+    if (Q.shadows && moving && now - lastShadow < 1500) return;
+    sunMoved = false;
+    sun.position.copy(sunGoal);
+    fill.position.set(-sunGoal.x, 12, -sunGoal.z);
+    if (Q.shadows) { renderer.shadowMap.needsUpdate = true; lastShadow = now; }
+  }
   function applyTimeOfDay(tod) {
     if (Math.abs(tod - lastTod) < 0.002) return;
     lastTod = tod;
@@ -1452,15 +1465,14 @@ export async function createWorld(opts = {}) {
     fill.intensity = lerp(0.45, 0.6, dusk);
     // Sáng: mặt trời mọc phía biển (Đông). Chiều: lặn phía đất liền (Tây Nam, như hoàng hôn mùa đông ở Quảng Trị)
     const theta = lerp(0.3 * PI, 0.9 * PI, tod);
-    sun.position.set(Math.cos(theta) * 30, Math.max(0.25, Math.sin(theta)) * 24 + 3, lerp(14, 9, dusk));
-    fill.position.set(-sun.position.x, 12, -sun.position.z);
+    sunGoal.set(Math.cos(theta) * 30, Math.max(0.25, Math.sin(theta)) * 24 + 3, lerp(14, 9, dusk));
+    if (!Q.shadows || sunGoal.distanceToSquared(sun.position) > 0.36 || sun.position.lengthSq() < 1) sunMoved = true;
     uniforms.uNight.value = night;
     uniforms.uGlint.value.copy(GLINT_DAY).lerp(GLINT_DUSK, dusk);
     lampWorldMat.emissiveIntensity = lampInstMat.emissiveIntensity = night * 2.4;
     if (glowPoints) { glowPoints.material.opacity = night; glowPoints.visible = night > 0.02; }
     for (const s of sailing) { s.lamp.material.opacity = night * 0.9; s.lamp.visible = night > 0.02; }
     scene.fog.color.copy(FOG_DAY).lerp(FOG_DUSK, dusk);
-    shadowDirty = true;
     const d = Math.round(dusk * 0.85 * 1000) / 1000;
     if (d !== lastDusk) { lastDusk = d; host.style.setProperty('--w3d-dusk', String(d)); }
   }
@@ -1543,6 +1555,7 @@ export async function createWorld(opts = {}) {
   const islandCorners = [];
   for (const x of [ISLAND_BOX[0], ISLAND_BOX[1]]) for (const y of [ISLAND_BOX[2], ISLAND_BOX[3]]) for (const z of [ISLAND_BOX[4], ISLAND_BOX[5]]) islandCorners.push(new THREE.Vector3(x, y, z));
   function hideCloudsNearView() {
+    if (cloudMat.opacity < 0.02) { for (const c of clouds) c.visible = false; return; }
     // Mây bay phía trước sa bàn mà chồng lên hình sa bàn trên màn hình thì thu nhỏ dần cho khỏi che làng, biển
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const v of islandCorners) {
@@ -1702,24 +1715,27 @@ export async function createWorld(opts = {}) {
   // ban-do-thuc.js báo khi khung bản đồ thật đang nằm trên màn hình
   let bgPaused = false;
   document.addEventListener('cv:mapvisible', e => { bgPaused = Boolean(e.detail?.visible); if (!bgPaused) { last = performance.now(); wake(); } });
-  function frame() {
+  function frame(ts) {
     rafId = 0;
     if (!state.enabled) return;
-    const now = performance.now();   // cùng đồng hồ với wake() và màn dựng sa bàn
+    // Mốc thời gian của khung hình (rAF) đều hơn performance.now() đo giữa chừng → máy quay trôi đều, không rung
+    const now = Number.isFinite(ts) ? Math.max(ts, last) : performance.now();
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     computeGoal();
     if (!activeShots.length) return;
     let moving = approach(dt);
     if (runIntro(now)) moving = true;
+    if (!moving && pendingDegrade && !compiling) degrade();
+    if (compiling) { rafId = requestAnimationFrame(frame); return; }   // đang chuẩn bị shader mới (máy yếu tắt bóng đổ)
     // Bản đồ thật đang hiện: sa bàn nền thôi chuyển động sóng/mây (vẫn vẽ khi máy quay còn đang di chuyển,
     // để kịp lùi khỏi khung bản đồ và ẩn nhãn — dừng sớm làm nhãn, sa bàn đứng chồng lên trang)
     const ambient = !bgPaused && ambientActive(now);
     const interval = moving ? 0 : ambient ? 1000 / Q.ambientFps - 3 : Infinity;
     if (now - lastRender >= interval || firstRender) {
       if (ambient || moving) time += Math.min(0.1, (now - (lastRender || now)) / 1000);
-      render(now);
-      if (moving) watchSpeed(now);
+      render(now, moving);
+      if (moving) watchSpeed(now); else prevRenderAt = 0;
     }
     setGlassBusy(ambient || moving);
     if (moving || ambient) { idleFrames = 0; rafId = requestAnimationFrame(frame); }
@@ -1727,7 +1743,7 @@ export async function createWorld(opts = {}) {
     else setGlassBusy(false);
   }
   let firstRender = true, prevRenderAt = 0;
-  function render(now) {
+  function render(now, moving = false) {
     firstRender = false;
     uniforms.uTime.value = time;
     animate(time);
@@ -1738,27 +1754,37 @@ export async function createWorld(opts = {}) {
     placeSunDisk();
     const v = Math.round(cur.veil * 1000) / 1000;
     if (v !== lastVeil) { lastVeil = v; host.style.setProperty('--w3d-veil', String(v)); }
-    if (Q.shadows && shadowDirty && now - lastShadow > 200 && intro.state !== 'playing') {
-      renderer.shadowMap.needsUpdate = true; shadowDirty = false; lastShadow = now;
-    }
+    placeSun(now, moving);
     renderer.render(scene, camera);
     updateChips();
     lastRender = now;
   }
+  let pendingDegrade = false, compiling = false;
   function watchSpeed(now) {
-    // Máy chậm (dưới ~25 khung hình/giây khi cuộn): giảm độ phân giải, tắt bóng đổ
-    const gap = now - prevRenderAt;
+    // Đo nhịp khung hình lúc máy quay đang lướt. Máy không theo kịp (~dưới 40 khung hình/giây) thì hạ chất lượng
+    // từng bậc — nhưng chỉ đổi lúc máy quay đứng yên, để không khựng giữa lúc đang cuộn.
+    const gap = prevRenderAt ? now - prevRenderAt : 0;
     prevRenderAt = now;
-    if (gap > 0 && gap < 500) { frameCount++; if (gap > 34) slowFrames++; }
-    if (frameCount >= 30) {
-      if (slowFrames > 18 && degraded < 2) {
-        degraded++;
-        renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() * 0.72));
-        renderer.setSize(view.w, view.h, false);
-        if (degraded === 2 && Q.shadows) { Q.shadows = false; renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
-      }
+    if (gap > 0 && gap < 400) { frameCount++; if (gap > 27) slowFrames++; }
+    if (frameCount >= 40) {
+      if (slowFrames > 22 && degraded < 3) pendingDegrade = true;
       frameCount = 0; slowFrames = 0;
     }
+  }
+  function degrade() {
+    pendingDegrade = false;
+    degraded++;
+    if (degraded === 2 && Q.shadows) {
+      // Tắt bóng đổ: shader phải biên dịch lại — biên dịch ngầm (không đứng hình), xong mới vẽ tiếp
+      Q.shadows = false; renderer.shadowMap.enabled = false; sun.castShadow = false;
+      scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+      compiling = true;
+      Promise.resolve(renderer.compileAsync(scene, camera)).catch(() => {}).finally(() => { compiling = false; firstRender = true; wake(); });
+      return;
+    }
+    renderer.setPixelRatio(Math.max(0.7, renderer.getPixelRatio() * 0.8));
+    renderer.setSize(view.w, view.h, false);
+    firstRender = true;
   }
 
   /* ---------------- Sự kiện trang */
@@ -1790,6 +1816,7 @@ export async function createWorld(opts = {}) {
   firstFrame = false;
   applyCamera();
   applyTimeOfDay(cur.tod);
+  placeSun(performance.now(), false);
   if (Q.shadows) renderer.shadowMap.needsUpdate = true;
   try { await renderer.compileAsync(scene, camera); } catch { /* trình duyệt cũ: biên dịch khi vẽ */ }
   renderer.render(scene, camera);
