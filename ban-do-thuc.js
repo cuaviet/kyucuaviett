@@ -304,7 +304,7 @@ async function createCesiumMap({ box, fail, isFailed }) {
   });
   const heading = () => C.Math.toDegrees(viewer.camera.heading);
   // Khung hẹp (điện thoại): lùi xa hơn và lệch tâm sang Đông để tên Chạm (nằm bên phải ghim) không bị cắt mép
-  const overview = () => (box.clientWidth < 600 ? { ...OVERVIEW, lng: OVERVIEW.lng + 0.0022, range: 3900 } : OVERVIEW);
+  const overview = () => (box.clientWidth < 600 ? { ...OVERVIEW, lng: OVERVIEW.lng + 0.005, range: 4300 } : OVERVIEW);
   viewer.camera.flyToBoundingSphere(sphereAt(START.lat, START.lng), { offset: offset(START.heading, START.tilt, START.range), duration: 0 });
 
   // Bay từ trên cao xuống toàn cảnh khi lớp ảnh đầu tiên đã tải xong
