@@ -221,6 +221,11 @@ const SHOTS = [
   // Kết: nhìn từ phía biển về đất liền, mặt trời lặn sau sa bàn, đèn làng sáng
   { sel: '.closing', stage: '.w3d-stage', target: [0.6, -0.25, 0.1], az: 0.85, el: 0.4, fit: 0.98, tod: 1, veil: 0, show: 1 },
 ];
+// Khi khung bản đồ hiện bản đồ thật (Google 3D) thay cho sa bàn: đầu trang và phần bản đồ dùng góc nhìn nền mờ
+const REAL_MAP_SHOTS = {
+  '#home': { sel: '#home', target: [2.2, 0, 0], az: -0.95, el: 0.62, span: 24, mSpan: 15, anchor: [0.5, 0.6], tod: 0, veil: 0.46 },
+  '#memory-map': { sel: '#memory-map', target: [2.2, 0, 0], az: -0.78, el: 0.56, span: 23, mSpan: 15, anchor: [0.5, 0.58], tod: 0.07, veil: 0.58 },
+};
 const CAM_KEYS = ['tx', 'ty', 'tz', 'az', 'el', 'dist', 'ax', 'ay', 'tod', 'veil', 'markers', 'show'];
 const CAM_EPS = { tx: 0.002, ty: 0.002, tz: 0.002, az: 0.0006, el: 0.0006, dist: 0.004, ax: 0.35, ay: 0.35, tod: 0.001, veil: 0.002, markers: 0.003, show: 0.01 };
 const ISLAND_BOX = [-13.6, 13.6, -1.55, 0.95, -9.6, 9.6];
@@ -1293,11 +1298,19 @@ export async function createWorld(opts = {}) {
     layoutDirty = true;
     measureChips();
   }
+  // Khung bản đồ đang hiện "Bản đồ thật" (Google 3D, ban-do-thuc.js): sa bàn lùi ra làm nền mờ như các phần khác
+  let realMap = document.documentElement.classList.contains('real-map-on');
+  document.addEventListener('cv:mapmode', event => {
+    realMap = Boolean(event.detail?.real);
+    layoutDirty = true;
+    wake();
+  });
   function layoutShots() {
     layoutDirty = false;
     const vh = innerHeight, sy = scrollY;
     activeShots = [];
-    for (const s of SHOTS) {
+    for (const shot of SHOTS) {
+      const s = (realMap && REAL_MAP_SHOTS[shot.sel]) || shot;
       const el = document.querySelector(s.sel);
       if (!el) continue;
       const r = el.getBoundingClientRect();
