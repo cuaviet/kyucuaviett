@@ -240,10 +240,10 @@ function pickQuality() {
   const low = mem <= 2 || cores <= 3;
   return {
     mobile, low,
-    dpr: Math.min(dpr, mobile ? 2 : 1.75) * (low ? 0.8 : 1),   // máy chậm sẽ tự hạ thêm (watchSpeed)
+    dpr: Math.min(dpr, mobile ? 1.6 : 1.5) * (low ? 0.8 : 1),   // máy chậm sẽ tự hạ thêm (watchSpeed)
     antialias: dpr < 1.5,
     shadows: !low,
-    shadowSize: mobile || low ? 1024 : 2048,
+    shadowSize: mobile || low ? 1024 : 1536,
     terrainSeg: mobile ? [112, 78] : [156, 108],
     waterSeg: mobile ? [84, 58] : [124, 86],
     trees: low ? 200 : mobile ? 270 : 430,
@@ -252,7 +252,7 @@ function pickQuality() {
     bushes: low ? 120 : mobile ? 190 : 330,
     clouds: mobile ? 5 : 8,
     ambient: !low,
-    ambientFps: mobile ? 30 : 40,
+    ambientFps: mobile ? 24 : 30,
   };
 }
 
@@ -1673,7 +1673,7 @@ export async function createWorld(opts = {}) {
   let rafId = 0, last = 0, lastRender = 0, idleFrames = 0, time = 0, modalOpen = false, lastActivity = performance.now();
   let glassCalm = true, slowFrames = 0, frameCount = 0, degraded = 0;
   function ambientActive(now) {
-    return Q.ambient && !reduceMotion.matches && !document.hidden && !modalOpen && showWeight > 0.5 && now - lastActivity < 25000;
+    return Q.ambient && !reduceMotion.matches && !document.hidden && !modalOpen && showWeight > 0.5 && now - lastActivity < 12000;
   }
   function setGlassBusy(busy) {
     // Kính khúc xạ (liquid-glass-fx.js) phải tính lại mỗi khung hình khi nền chuyển động: tạm tắt như lúc cuộn
@@ -1699,9 +1699,13 @@ export async function createWorld(opts = {}) {
     if (g >= 1) { intro.state = 'done'; setCasting(true); }
     return true;
   }
+  // ban-do-thuc.js báo khi khung bản đồ thật đang nằm trên màn hình
+  let bgPaused = false;
+  document.addEventListener('cv:mapvisible', e => { bgPaused = Boolean(e.detail?.visible); if (!bgPaused) { last = performance.now(); wake(); } });
   function frame() {
     rafId = 0;
     if (!state.enabled) return;
+    if (bgPaused) { setGlassBusy(false); return; }   // bản đồ thật đang hiện: sa bàn nền nghỉ, nhường máy cho bản đồ
     const now = performance.now();   // cùng đồng hồ với wake() và màn dựng sa bàn
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
@@ -1744,9 +1748,9 @@ export async function createWorld(opts = {}) {
     // Máy chậm (dưới ~25 khung hình/giây khi cuộn): giảm độ phân giải, tắt bóng đổ
     const gap = now - prevRenderAt;
     prevRenderAt = now;
-    if (gap > 0 && gap < 500) { frameCount++; if (gap > 40) slowFrames++; }
-    if (frameCount >= 45) {
-      if (slowFrames > 30 && degraded < 2) {
+    if (gap > 0 && gap < 500) { frameCount++; if (gap > 34) slowFrames++; }
+    if (frameCount >= 30) {
+      if (slowFrames > 18 && degraded < 2) {
         degraded++;
         renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() * 0.72));
         renderer.setSize(view.w, view.h, false);

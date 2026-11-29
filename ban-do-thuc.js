@@ -163,6 +163,7 @@ function init() {
     if (footnote) footnote.textContent = real ? ' Ảnh vệ tinh và bản đồ 3D © Google; các Chạm đặt theo toạ độ thực tế.' : footnoteText;
     for (const b of switchButtons) b.setAttribute('aria-pressed', String(b.dataset.mode === (real ? 'thuc' : 'sa-ban')));
     document.dispatchEvent(new CustomEvent('cv:mapmode', { detail: { real } }));
+    if (typeof report === 'function') report();
     if (real && near) ensureMap();
     if (real) view?.resume?.();
   }
@@ -184,6 +185,10 @@ function init() {
   }
 
   // Chỉ tải bản đồ khi khung bản đồ sắp hiện ra
+  // Khung bản đồ thật đang thấy trên màn hình: sa bàn nền nghỉ; khuất: bản đồ dừng vẽ
+  let seen = false;
+  const report = () => { document.dispatchEvent(new CustomEvent('cv:mapvisible', { detail: { visible: seen && mode === 'thuc' && !failed } })); view?.setActive?.(seen); };
+  new IntersectionObserver(entries => { seen = entries.some(e => e.isIntersecting); report(); }).observe(card);
   new IntersectionObserver(entries => {
     near = entries.some(e => e.isIntersecting);
     if (near && mode === 'thuc' && !failed) ensureMap();
@@ -194,7 +199,7 @@ function init() {
     if (view || creating || failed) return;
     const ctx = { box, fail, isFailed: () => failed };
     creating = (PROVIDER === 'google' ? createGoogleMap(ctx) : createCesiumMap(ctx))
-      .then(created => { view = created; })
+      .then(created => { view = created; report(); })
       .catch(fail);
   }
 
@@ -271,9 +276,10 @@ async function createCesiumMap({ box, fail, isFailed }) {
   const viewer = new C.Viewer(holder, {
     globe: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false, navigationHelpButton: false,
     animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
-    requestRenderMode: true, maximumRenderTimeChange: Infinity, useBrowserRecommendedResolution: false, msaaSamples: coarse ? 1 : 4,
+    requestRenderMode: true, maximumRenderTimeChange: Infinity, useBrowserRecommendedResolution: false, msaaSamples: coarse ? 1 : 2,
   });
-  viewer.resolutionScale = Math.min(1, (coarse ? 1.5 : 1.75) / (window.devicePixelRatio || 1));
+  viewer.resolutionScale = Math.min(1, (coarse ? 1.2 : 1.35) / (window.devicePixelRatio || 1));
+  viewer.scene.fog.enabled = true;   // ô ảnh ở xa tải thô hơn, đỡ nặng
   viewer.cesiumWidget.showErrorPanel = (title, message, error) => fail(`${title} ${error?.message || message || ''}`);
   box.__viewer = viewer;   // để kiểm thử tự động tìm vị trí ghim trên màn hình
   const scene = viewer.scene;
@@ -284,7 +290,8 @@ async function createCesiumMap({ box, fail, isFailed }) {
   const tileset = await C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder: true }, {
     cacheBytes: (coarse ? 192 : 512) * 1024 * 1024,
     maximumCacheOverflowBytes: (coarse ? 96 : 256) * 1024 * 1024,
-    maximumScreenSpaceError: coarse ? 20 : 12,
+    maximumScreenSpaceError: coarse ? 28 : 16,
+    dynamicScreenSpaceError: true,
   });
   if (isFailed()) { viewer.destroy(); return null; }
   scene.primitives.add(tileset);
@@ -410,6 +417,8 @@ async function createCesiumMap({ box, fail, isFailed }) {
     home: () => flyTo({ ...overview(), heading: heading() }, 2.2),
     relax: lock,
     resume: () => scene.requestRender(),
+    // khuất khỏi màn hình: dừng hẳn vòng vẽ của bản đồ
+    setActive: on => { viewer.useDefaultRenderLoop = on; if (on) scene.requestRender(); },
   };
 }
 
