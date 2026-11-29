@@ -1705,7 +1705,6 @@ export async function createWorld(opts = {}) {
   function frame() {
     rafId = 0;
     if (!state.enabled) return;
-    if (bgPaused) { setGlassBusy(false); return; }   // bản đồ thật đang hiện: sa bàn nền nghỉ, nhường máy cho bản đồ
     const now = performance.now();   // cùng đồng hồ với wake() và màn dựng sa bàn
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
@@ -1713,7 +1712,9 @@ export async function createWorld(opts = {}) {
     if (!activeShots.length) return;
     let moving = approach(dt);
     if (runIntro(now)) moving = true;
-    const ambient = ambientActive(now);
+    // Bản đồ thật đang hiện: sa bàn nền thôi chuyển động sóng/mây (vẫn vẽ khi máy quay còn đang di chuyển,
+    // để kịp lùi khỏi khung bản đồ và ẩn nhãn — dừng sớm làm nhãn, sa bàn đứng chồng lên trang)
+    const ambient = !bgPaused && ambientActive(now);
     const interval = moving ? 0 : ambient ? 1000 / Q.ambientFps - 3 : Infinity;
     if (now - lastRender >= interval || firstRender) {
       if (ambient || moving) time += Math.min(0.1, (now - (lastRender || now)) / 1000);
