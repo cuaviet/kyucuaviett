@@ -52,7 +52,7 @@ function sync(busy = false) {
 function load() {
   if (world) return Promise.resolve(world);
   if (!loading) {
-    loading = import('./world3d-scene.js?v=3')
+    loading = import('./world3d-scene.js?v=4')
       .then(mod => mod.createWorld({
         requestOff: () => setEnabled(false, true),
         onFail: error => giveUp(error),

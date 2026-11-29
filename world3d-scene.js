@@ -351,7 +351,7 @@ export async function createWorld(opts = {}) {
       if (fx.water) {
         // Pháp tuyến mượt tính từ chính hàm sóng: mặt nước bóng mịn, không vỡ thành ô tam giác khi nhìn gần hoặc từ trên xuống
         shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-          float wAmp = (0.012 + 0.05 * aSea) * 1.4;
+          float wAmp = 0.012 + 0.05 * aSea;
           float wA = position.x * 1.9 + uTime * 1.4;
           float wB = position.z * 2.6 - uTime * 1.1;
           float wC = (position.x * 0.7 + position.z) * 4.3 + uTime * 2.3;
@@ -556,7 +556,7 @@ export async function createWorld(opts = {}) {
     g.setAttribute('aSea', new THREE.BufferAttribute(sea, 1));
     g.setAttribute('aDepth', new THREE.BufferAttribute(depthOf, 1));
     const mat = patch(new THREE.MeshPhongMaterial({
-      vertexColors: true, transparent: true, shininess: 50, specular: 0x9ab4ba, depthWrite: false,
+      vertexColors: true, transparent: true, shininess: 60, specular: 0x7f99a0, depthWrite: false,
     }), 'water', { water: true, grow: 'water' });
     const m = new THREE.Mesh(g, mat);
     m.renderOrder = 2;
