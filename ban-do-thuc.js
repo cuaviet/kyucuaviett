@@ -10,8 +10,8 @@
  * - Nút "Sa bàn" quay về sa bàn minh hoạ (3D hoặc 2D); lựa chọn được nhớ trong trình duyệt.
  * - Chỉ chạy khi có khoá/mã và máy có WebGL2 tăng tốc phần cứng. Bản đồ chỉ được tải khi người xem cuộn tới gần
  *   khung bản đồ (mỗi lần tải tính một lượt trong hạn mức miễn phí).
- * - Lăn chuột trên bản đồ vẫn cuộn trang (giữ Ctrl để phóng to/thu nhỏ); trên điện thoại vuốt qua bản đồ vẫn cuộn trang,
- *   chạm vào bản đồ để bắt đầu xoay/phóng, bấm "Xong" để trở lại cuộn trang.
+ * - Bản đồ mặc định đứng yên: rê/lăn chuột hay vuốt qua chỉ cuộn trang; bấm ghim để mở Chạm, bấm bản đồ để xoay/phóng,
+ *   "Xong" (Esc, hoặc rời chuột khỏi bản đồ) để khoá lại.
  * - Không tải được (mã sai, hết lượt, mất mạng): tự quay về sa bàn và báo ngắn.
  * Khi trình chiếu: thêm ?bando=thuc (luôn hiện bản đồ thật, kể cả máy không có card đồ hoạ) hoặc ?bando=saban.
  */
@@ -87,7 +87,7 @@ const CSS = `
 .real-map-loading{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;text-align:center;color:#e7f3f1;font-size:14px;letter-spacing:.2px;
   background:radial-gradient(ellipse at 50% 40%,#1f5d6a,#0f3a46 70%);transition:opacity .8s ease,visibility 0s linear .8s;pointer-events:none}
 .real-map.is-ready .real-map-loading{opacity:0;visibility:hidden}
-.real-map-shield{position:absolute;inset:0;z-index:2;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.real-map-shield{position:absolute;inset:0;z-index:2;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:default}
 .real-map-shield[hidden],.real-map-done[hidden],.real-map-tip[hidden]{display:none!important}
 .real-map-shield span,.real-map-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;
   background:rgb(13 52 62/.78);color:#fff;font-size:12px;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgb(0 0 0/.18)}
@@ -371,52 +371,40 @@ async function createCesiumMap({ box, fail, isFailed }) {
   const open = makeOpener((s, done) => flyTo({ lat: s.lat, lng: s.lng, heading: heading(), ...CLOSE }, 2.3, done));
   const handler = new C.ScreenSpaceEventHandler(scene.canvas);
   handler.setInputAction(e => { const s = stationAt(e.position.x, e.position.y, coarse ? 24 : 5); if (s) open(s); }, C.ScreenSpaceEventType.LEFT_CLICK);
-  if (!coarse) {
-    let hoverQueued = false, hoverPos = null;
-    handler.setInputAction(e => {
-      hoverPos = e.endPosition;
-      if (hoverQueued) return;
-      hoverQueued = true;
-      requestAnimationFrame(() => { hoverQueued = false; holder.style.cursor = hoverPos && stationAt(hoverPos.x, hoverPos.y, 5) ? 'pointer' : ''; });
-    }, C.ScreenSpaceEventType.MOUSE_MOVE);
-  }
   onDialogClose(() => { if (!box.hidden) flyTo({ ...overview(), heading: heading() }, 2.6); });
+  // Bản đồ không trôi tiếp sau khi thả chuột/ngón tay (đỡ cảm giác "dính")
+  controller.inertiaSpin = 0; controller.inertiaTranslate = 0; controller.inertiaZoom = 0;
 
-  // Lăn chuột trên bản đồ vẫn cuộn trang; giữ Ctrl (hoặc ⌘) để phóng to/thu nhỏ
-  const tip = document.createElement('p');
-  tip.className = 'real-map-tip';
-  tip.hidden = true;
-  box.append(tip);
-  let tipTimer = 0;
-  const showTip = text => { tip.textContent = text; tip.hidden = false; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tip.hidden = true; }, 1600); };
-  holder.addEventListener('wheel', e => {
-    if (e.ctrlKey || e.metaKey) return;
-    e.stopPropagation();
-    showTip('Giữ Ctrl rồi lăn chuột để phóng to, thu nhỏ bản đồ');
-  }, { capture: true });
-
-  // Điện thoại: vuốt qua bản đồ vẫn cuộn trang; chạm vào bản đồ để xoay/phóng, "Xong" để trở lại
-  let shield = null, doneButton = null;
-  const lock = () => { if (shield) { shield.hidden = false; doneButton.hidden = true; } };
-  if (coarse) {
-    shield = document.createElement('div');
-    shield.className = 'real-map-shield';
-    shield.innerHTML = '<span>Chạm để khám phá bản đồ · vuốt để cuộn trang</span>';
-    doneButton = document.createElement('button');
-    doneButton.type = 'button';
-    doneButton.className = 'real-map-done';
-    doneButton.textContent = 'Xong';
-    doneButton.hidden = true;
-    box.append(shield, doneButton);
-    shield.addEventListener('click', e => {
-      const r = scene.canvas.getBoundingClientRect();
-      const s = stationAt(e.clientX - r.left, e.clientY - r.top, 28);
-      if (s) { open(s); return; }
-      shield.hidden = true;
-      doneButton.hidden = false;
+  // Mặc định bản đồ "khoá": rê chuột, lăn chuột, vuốt qua bản đồ đều chỉ cuộn trang như bình thường; bấm ghim để mở Chạm.
+  // Bấm vào chỗ khác trên bản đồ để mở khoá (xoay, kéo, phóng to); "Xong", phím Esc hoặc rời chuột khỏi bản đồ để khoá lại.
+  const shield = document.createElement('div');
+  shield.className = 'real-map-shield';
+  shield.innerHTML = `<span>${coarse ? 'Chạm ghim để mở · chạm bản đồ để xoay, phóng to' : 'Bấm ghim để mở Chạm · bấm vào bản đồ để xoay, phóng to'}</span>`;
+  const doneButton = document.createElement('button');
+  doneButton.type = 'button';
+  doneButton.className = 'real-map-done';
+  doneButton.textContent = coarse ? 'Xong' : 'Xong (Esc)';
+  doneButton.hidden = true;
+  box.append(shield, doneButton);
+  const lock = () => { shield.hidden = false; doneButton.hidden = true; };
+  const unlock = () => { shield.hidden = true; doneButton.hidden = false; };
+  const pointAt = e => { const r = scene.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  shield.addEventListener('click', e => {
+    const s = stationAt(...pointAt(e), coarse ? 28 : 8);
+    if (s) open(s); else unlock();
+  });
+  if (!coarse) {
+    let queued = false, last = null;
+    shield.addEventListener('mousemove', e => {
+      last = e;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; shield.style.cursor = last && stationAt(...pointAt(last), 8) ? 'pointer' : ''; });
     });
-    doneButton.addEventListener('click', lock);
+    box.addEventListener('mouseleave', lock);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !doneButton.hidden) lock(); });
   }
+  doneButton.addEventListener('click', lock);
 
   return {
     home: () => flyTo({ ...overview(), heading: heading() }, 2.2),
