@@ -258,6 +258,31 @@ html:not(.world-3d) .map-canvas .map-pin:is(:hover, .active) {
   }
 }
 
+/* Ghi tác giả trang web ở góc cuối chân trang (máy tính: góc phải; điện thoại: dòng cuối) */
+.footer-bottom {
+  align-items: baseline;
+  gap: 6px 18px;
+}
+
+.footer-bottom .site-credit {
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #17616a;
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  /* Điện thoại: dòng ghi tác giả nằm ở góc phải, dòng cuối cùng */
+  .footer-bottom .site-credit {
+    align-self: flex-end;
+  }
+
+  /* Chừa chỗ cho thanh điều hướng dưới (cố định, cao ~66px): trước đây nó che mất các dòng cuối chân trang */
+  .footer {
+    margin-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* 11. Viền nhận biết khi dùng bàn phím ở ô tìm điểm chạm: cùng màu với các nút khác
        (viền vàng nhạt cũ chỉ tương phản ~1,4:1 trên nền sáng) */
 .search:focus-within {
