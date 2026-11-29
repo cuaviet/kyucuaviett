@@ -1028,7 +1028,7 @@ export async function createWorld(opts = {}) {
       }
       const mesh = new THREE.Mesh(merge(list), cloudMat);
       const ang = (i / Q.clouds) * PI * 2 + rand() * 0.5, rad = 16 + rand() * 5, y = 2.8 + rand() * 2.4;
-      mesh.userData = { ang, rad, y, speed: 0.006 + rand() * 0.006 };
+      mesh.userData = { ang, rad, y, speed: 0.006 + rand() * 0.006, vis: 1 };
       clouds.push(mesh);
       scene.add(mesh);
     }
@@ -1527,15 +1527,23 @@ export async function createWorld(opts = {}) {
       c.rotation.y = -a;
     }
   }
+  const islandCorners = [];
+  for (const x of [ISLAND_BOX[0], ISLAND_BOX[1]]) for (const y of [ISLAND_BOX[2], ISLAND_BOX[3]]) for (const z of [ISLAND_BOX[4], ISLAND_BOX[5]]) islandCorners.push(new THREE.Vector3(x, y, z));
   function hideCloudsNearView() {
-    // Mây đi ngang giữa camera và sa bàn thì ẩn đi cho khỏi che
-    const tx = cur.tx, ty = cur.ty, tz = cur.tz, cp = camera.position;
-    const dx = tx - cp.x, dy = ty - cp.y, dz = tz - cp.z, len2 = dx * dx + dy * dy + dz * dz;
+    // Mây bay phía trước sa bàn mà chồng lên hình sa bàn trên màn hình thì thu nhỏ dần cho khỏi che làng, biển
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const v of islandCorners) {
+      tmp.copy(v).project(camera);
+      x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y);
+    }
+    const cp = camera.position, centre = Math.hypot(cur.tx - cp.x, cur.ty - cp.y, cur.tz - cp.z);
     for (const c of clouds) {
-      const px = c.position.x - cp.x, py = c.position.y - cp.y, pz = c.position.z - cp.z;
-      const t = clamp((px * dx + py * dy + pz * dz) / len2, 0, 1);
-      const ex = px - dx * t, ey = py - dy * t, ez = pz - dz * t;
-      c.visible = cloudMat.opacity > 0.02 && ex * ex + ey * ey + ez * ez > 9;
+      tmp.copy(c.position).project(camera);
+      const covers = c.position.distanceTo(cp) < centre && tmp.x > x0 - 0.1 && tmp.x < x1 + 0.1 && tmp.y > y0 - 0.1 && tmp.y < y1 + 0.1;
+      const d = c.userData;
+      d.vis += ((covers ? 0 : 1) - d.vis) * 0.2;
+      c.scale.setScalar(Math.max(0.001, d.vis));
+      c.visible = cloudMat.opacity > 0.02 && d.vis > 0.03;
     }
   }
 
