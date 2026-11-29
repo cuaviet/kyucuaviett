@@ -235,7 +235,7 @@ function pickQuality() {
   const low = mem <= 2 || cores <= 3;
   return {
     mobile, low,
-    dpr: Math.min(dpr, mobile ? 1.5 : 1.75) * (low ? 0.8 : 1),
+    dpr: Math.min(dpr, mobile ? 2 : 1.75) * (low ? 0.8 : 1),   // máy chậm sẽ tự hạ thêm (watchSpeed)
     antialias: dpr < 1.5,
     shadows: !low,
     shadowSize: mobile || low ? 1024 : 2048,
@@ -348,6 +348,15 @@ export async function createWorld(opts = {}) {
       }
       if (fx.water) body += 'vWorld = (modelMatrix * vec4(transformed, 1.0)).xz;\n';
       shader.vertexShader = head + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + body);
+      if (fx.water) {
+        // Pháp tuyến mượt tính từ chính hàm sóng: mặt nước bóng mịn, không vỡ thành ô tam giác khi nhìn gần hoặc từ trên xuống
+        shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+          float wAmp = (0.012 + 0.05 * aSea) * 1.4;
+          float wA = position.x * 1.9 + uTime * 1.4;
+          float wB = position.z * 2.6 - uTime * 1.1;
+          float wC = (position.x * 0.7 + position.z) * 4.3 + uTime * 2.3;
+          objectNormal = normalize(vec3(-wAmp * (0.95 * cos(wA) + 0.602 * cos(wC)), 1.0, -wAmp * (0.78 * cos(wB) + 0.86 * cos(wC))));`);
+      }
       if (fx.water) {
         shader.fragmentShader = 'uniform float uTime;\nuniform float uNight;\nuniform vec3 uGlint;\nvarying float vSea;\nvarying float vDepth;\nvarying vec2 vWorld;\n'
           + GLSL_NOISE + shader.fragmentShader
@@ -547,7 +556,7 @@ export async function createWorld(opts = {}) {
     g.setAttribute('aSea', new THREE.BufferAttribute(sea, 1));
     g.setAttribute('aDepth', new THREE.BufferAttribute(depthOf, 1));
     const mat = patch(new THREE.MeshPhongMaterial({
-      vertexColors: true, flatShading: true, transparent: true, shininess: 80, specular: 0xffffff, depthWrite: false,
+      vertexColors: true, transparent: true, shininess: 50, specular: 0x9ab4ba, depthWrite: false,
     }), 'water', { water: true, grow: 'water' });
     const m = new THREE.Mesh(g, mat);
     m.renderOrder = 2;
