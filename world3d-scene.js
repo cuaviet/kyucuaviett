@@ -141,7 +141,7 @@ const riverHalf = x => 0.5 * (1.5 + 0.3 * Math.sin(x * 0.45) + 1.7 * smooth(-3, 
 const MOUTH_X = coastX(0.3);
 const SPIT = { x: MOUTH_X - 0.35, z: riverZ(MOUTH_X) - 0.95, rx: 0.7, rz: 0.95, top: 0.15 };  // doi cát bờ Bắc
 const ISLET = { x: 2.35, z: riverZ(2.35) + 0.42, rx: 0.8, rz: 0.27, top: 0.09 };           // cồn cát giữa cửa sông
-const MON = { x: 0.85, z: -3.35 };   // đài tưởng niệm (minh họa)
+const MON = { x: -1.4, z: -4.6 };    // đài tưởng niệm (minh họa) — lùi về phía Tây cho 5 cột mốc Chạm cách xa nhau
 const BRIDGE_X = -4.2;                // cầu Cửa Việt (minh họa)
 const bump = (x, z, b) => b.top - 0.55 * (((x - b.x) / b.rx) ** 2 + ((z - b.z) / b.rz) ** 2);
 
@@ -1100,8 +1100,8 @@ export async function createWorld(opts = {}) {
       1: [SPIT.x + 0.05, SPIT.z + 0.62],                // mũi doi cát nơi sông gặp biển
       2: [MON.x + 0.62, MON.z + 0.25],                  // cạnh đài tưởng niệm
       3: [BRIDGE_X, bridge.rz],                         // giữa cầu, nối đôi bờ
-      4: [port.x - 0.55, port.z - 0.05],                // kè cảng cá
-      5: [coastX(-6.2) - 0.8, -6.2],                    // bãi biển, rừng phi lao
+      4: [-0.2, 3.9],                                   // làng biển bờ Nam (nhịp sống làng biển)
+      5: [coastX(-7.2) - 0.9, -7.2],                    // bãi biển, rừng phi lao (phía Bắc)
     };
     const poleGeo = new THREE.CylinderGeometry(0.02, 0.02, HEAD_Y - 0.08, 6).translate(0, (HEAD_Y - 0.08) / 2, 0);
     const poleMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
