@@ -419,7 +419,7 @@ stepMarkup = function (point) {
   // Chỉ để trống bước “Nghe người thật kể” của Chạm 3.
   // Các bước khác của Chạm 3 vẫn hoạt động bình thường.
   if (id === 3 && currentStep === 3) {
-    return `<div class="station-body"><h3>Nghe người thật kể</h3><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="metadata" aria-label="Video nghe người thật kể tại Chạm 3" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video><p class="source-note">Video do nhóm dự án CHẠM CỬA VIỆT cung cấp.</p></div>`;
+    return `<div class="station-body"><h3>Nghe người thật kể</h3><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Video nghe người thật kể tại Chạm 3" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video><p class="source-note">Video do nhóm dự án CHẠM CỬA VIỆT cung cấp.</p></div>`;
   }
   if (currentStep === 3 && id === 2) {
     // Chỉ hiển thị đúng video + ảnh chuyển từ Chạm 03; không dùng tư liệu Chạm 02 cũ.
@@ -546,7 +546,7 @@ document.addEventListener('keydown', event => {
 });
 
 $('#story-shortcuts').innerHTML = '<p>Video lời kể theo điểm chạm</p><ul>' + points.map(point =>
-  `<li><a href="${stationHash(point.id, 3)}" aria-label="Video Chạm ${two(point.id)}: ${esc(point.title)}">Chạm ${two(point.id)}</a></li>`).join('') + '</ul>';
+  `<li><a href="${stationHash(point.id, 3)}" aria-label="Video Chạm ${two(point.id)}: ${esc(point.title)}"><span class="shortcut-word">Chạm</span> <span class="shortcut-no">${two(point.id)}</span></a></li>`).join('') + '</ul>';
 openAddress();
 
 // Replay entrances only after an item has fully left the viewport.

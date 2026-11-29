@@ -35,7 +35,9 @@
     const button = img.closest('button[data-action="station-photo"],button[data-action="gallery"]');
     if (button && caption) {
       button.dataset.caption = caption;
-      button.setAttribute('aria-label', 'Xem ảnh lớn: ' + caption);
+      // Tên đọc cho trình đọc màn hình bắt đầu bằng đúng chữ đang hiện trên thẻ (WCAG 2.5.3)
+      const title = button.querySelector('.gallery-title')?.textContent.trim();
+      button.setAttribute('aria-label', (title ? title + '. Xem ảnh lớn: ' : 'Xem ảnh lớn: ') + caption);
     }
     if (img.closest('.map-pin')) { img.title = caption; return; }
     const heroCard = img.closest('.hero-card');

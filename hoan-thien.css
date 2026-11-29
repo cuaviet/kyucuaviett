@@ -1,0 +1,266 @@
+/* ==========================================================================
+   CHẠM CỬA VIỆT · Lớp hoàn thiện (nạp sau cùng)
+   Gom các chỉnh sửa trau chuốt cuối cùng ở một chỗ, để dễ xem và dễ hoàn tác:
+   1. Xuống dòng cân đối cho tiêu đề, đoạn văn không để chữ mồ côi
+   2. Cỡ chữ tối thiểu dễ đọc (một số nhãn trước đây chỉ 6–9px trên điện thoại)
+   3. Thanh trên cùng khi đang cuộn trong ảnh đầu trang
+   4. Chữ trên ảnh đầu trang rõ hơn khi nằm trên cành phi lao
+   5. Thẻ ghim trên bản đồ 2D: đường nét đứt không còn chạy xuyên qua chữ
+   6. Nút "Video lời kể theo điểm chạm" không bị gãy chữ trên điện thoại
+   ========================================================================== */
+
+/* 1. Xuống dòng cân đối ------------------------------------------------------ */
+:is(h2, h3, .eyebrow, .section-intro, .gallery-title, .next-point strong) {
+  text-wrap: balance;
+}
+
+:is(p, li, figcaption, dd, .community-note) {
+  text-wrap: pretty;
+}
+
+/* Dòng ngắn căn giữa: chia đều hai dòng thay vì để rớt một chữ */
+:is(.station-monument figcaption, .footer-bottom span, .footer-top p) {
+  text-wrap: balance;
+}
+
+/* 2. Cỡ chữ tối thiểu ---------------------------------------------------------- */
+.map-caption {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+
+.editorial-image span,
+.editorial-copy .eyebrow {
+  font-size: 10px;
+}
+
+.editorial-stats span,
+.editorial-note {
+  font-size: 11.5px;
+}
+
+.map-pin .stop-copy em {
+  font-size: 11px;
+}
+
+.map-footnote,
+.map-footnote a {
+  font-size: 12px;
+}
+
+.audio-copy small,
+.audio-indicator {
+  font-size: 11px;
+}
+
+.passport-count {
+  font-size: 10px;
+}
+
+.mobile-bottom .passport-count {
+  font-size: 9px;
+}
+
+.source-note {
+  font-size: 12px;
+}
+
+.hero-card-text small {
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .map-caption {
+    letter-spacing: 1.1px;
+  }
+}
+
+/* 3. Thanh trên cùng khi đang cuộn trong ảnh đầu trang ---------------------------
+   Ở đầu trang thanh trong suốt (đẹp trên ảnh). Khi bắt đầu cuộn, chữ của ảnh đầu trang
+   chạy lên phía sau thanh: thanh thành tấm kính tối để logo và nút không bị chữ đè. */
+body.on-hero.hero-scrolled .site-header {
+  border-color: rgb(255 255 255 / .22);
+  background: rgb(6 24 30 / .5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 14px 32px -18px rgb(0 0 0 / .75);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+body.on-hero.hero-scrolled .site-header .desktop-nav {
+  background: rgb(255 255 255 / .07);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 4. Chữ trên ảnh đầu trang rõ hơn trên nền cành phi lao sáng ----------------------- */
+.hero.hero-v2 :is(.hero-desc, .hero-eyebrow, .hero-tagline),
+.hero.hero-v2 .hero-play > span:last-child {
+  text-shadow: 0 1px 2px rgb(0 22 40 / .55), 0 0 20px rgb(0 28 50 / .42);
+}
+
+/* 5. Thẻ ghim bản đồ 2D: nền kính dày hơn một chút để chữ luôn nổi trên đường nét đứt --- */
+html:not(.world-3d) .map-canvas .map-pin {
+  background: var(--glass-tint), rgb(247 252 255 / .76);
+}
+
+html:not(.world-3d) .map-canvas .map-pin:is(:hover, .active) {
+  background: var(--glass-tint), rgb(255 255 255 / .9);
+}
+
+/* 6. Nút video lời kể theo điểm chạm ------------------------------------------------ */
+.story-shortcuts a {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .story-shortcuts ul {
+    gap: 6px;
+  }
+
+  /* Màn hẹp: chữ "Chạm" nhỏ ở trên, số Chạm lớn ở dưới — 5 nút đều nhau, không gãy chữ */
+  .story-shortcuts a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 54px;
+    padding: 6px 2px;
+    line-height: 1.1;
+  }
+
+  .story-shortcuts .shortcut-word {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .72;
+  }
+
+  .story-shortcuts .shortcut-no {
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+/* 7. Dòng báo kết quả tìm điểm chạm (ngay dưới ô tìm) -------------------------------- */
+.map-search-status {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--ink, #173f4a);
+}
+
+.map-search-status:empty {
+  margin: 0;
+}
+
+.map-search-status .text-btn {
+  margin-left: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 8. Chữ trong hộp thoại: nhãn, nút, số bước không nhỏ hơn mức dễ đọc ------------------ */
+:is(.utility-header, .utility-dialog, .experience-dialog) .eyebrow {
+  font-size: 10.5px;
+}
+
+:is(.step-footer, .passport-cta, .utility-dialog, .preview-body, .note-form) .btn {
+  font-size: 13px;
+}
+
+.step-tab > span {
+  font-size: 10px;
+}
+
+.compare-label {
+  font-size: 11px;
+}
+
+.passport-stats span,
+.passport-stats b > span {
+  font-size: 11px;
+  color: #536645;   /* tương phản 5,4:1 trên nền ô tiến trình (trước 3,65:1) */
+}
+
+.passport-stamp small {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.compare-help,
+.compare-help :is(label, span) {
+  font-size: 12px;
+}
+
+/* 9. Chấm sáng ở nút "Khám phá 5 điểm chạm" -------------------------------------------
+   Trước đây nhịp sáng đổi box-shadow mỗi khung hình: trình duyệt phải vẽ lại cả khung hình
+   60 lần/giây ngay cả khi người xem đứng yên ở đầu trang (tốn pin, nóng máy, làm chậm phần 3D).
+   Nay vòng sáng là một lớp riêng chỉ phóng to/mờ dần (card đồ hoạ tự xử lý), và dừng sau vài nhịp. */
+.hero-dot {
+  position: relative;
+  animation: none;
+  box-shadow: 0 0 0 4px rgb(138 230 255 / .22), 0 0 14px #8ae6ff;
+}
+
+.hero-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: rgb(138 230 255 / .34);
+  opacity: 0;
+  pointer-events: none;
+  animation: hero-dot-ring 2.4s ease-in-out 1s 8;
+}
+
+@keyframes hero-dot-ring {
+  0%, 100% { transform: scale(1); opacity: 0; }
+  50% { transform: scale(1.6); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-dot::after { animation: none; }
+}
+
+/* 10. Cuối trang: hộ chiếu, giới thiệu, lời kết, chân trang, thanh điều hướng dưới ----------- */
+.passport-cta > span {
+  font-size: 12.5px;
+}
+
+.privacy-note {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.project-tag {
+  font-size: 11.5px;
+}
+
+.closing .btn {
+  font-size: 13.5px;
+}
+
+.footer-bottom span {
+  font-size: 11.5px;
+}
+
+.audio-copy strong {
+  font-size: max(13px, 1em);
+}
+
+@media (max-width: 650px) {
+  .mobile-bottom :is(a, button) {
+    font-size: 11px;
+  }
+}
+
+/* 11. Viền nhận biết khi dùng bàn phím ở ô tìm điểm chạm: cùng màu với các nút khác
+       (viền vàng nhạt cũ chỉ tương phản ~1,4:1 trên nền sáng) */
+.search:focus-within {
+  outline: 3px solid rgb(8 121 115);
+  outline-offset: 3px;
+}

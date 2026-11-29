@@ -36,7 +36,10 @@
     const update = () => {
       ticking = false;
       const limit = hero.offsetTop + hero.offsetHeight - topBar.offsetHeight - 24;
-      document.body.classList.toggle('on-hero', window.scrollY < limit);
+      const onHero = window.scrollY < limit;
+      document.body.classList.toggle('on-hero', onHero);
+      // Đã cuộn khỏi mép trên: thanh trên cùng thành tấm kính tối (chữ ảnh đầu trang không đè lên logo)
+      document.body.classList.toggle('hero-scrolled', onHero && window.scrollY > 6);
     };
     window.addEventListener('scroll', () => {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }

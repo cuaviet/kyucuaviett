@@ -1203,9 +1203,10 @@ export async function createWorld(opts = {}) {
     b.className = 'world-chip';
     b.dataset.id = String(m.id);
     b.style.setProperty('--pin-color', `#${m.baseColor.getHexString()}`);
-    b.setAttribute('aria-label', `Mở Chạm ${two(m.id)}: ${m.title}`);
+    // Tên đọc bắt đầu bằng đúng chữ đang hiện trên nhãn (số + tên ngắn), rồi mới tới tên đầy đủ (WCAG 2.5.3)
+    b.setAttribute('aria-label', `${two(m.id)} ${m.short}. Mở Chạm ${two(m.id)}: ${m.title}`);
     b.innerHTML = `<span class="chip-card" aria-hidden="true"><span class="chip-photo"></span><span class="chip-sub"></span><span class="chip-go">Mở Chạm ${two(m.id)} →</span></span>`
-      + `<span class="chip-row"><b aria-hidden="true">${two(m.id)}</b><span class="chip-title"></span></span>`;
+      + `<span class="chip-row"><b aria-hidden="true">${two(m.id)}</b> <span class="chip-title"></span></span>`;
     b.querySelector('.chip-title').textContent = m.short;
     b.querySelector('.chip-sub').textContent = m.sub || m.title;
     // Ảnh nền CSS (không dùng thẻ img) để phần ghi nguồn ảnh của trang không gắn chú thích vào thẻ nhỏ này

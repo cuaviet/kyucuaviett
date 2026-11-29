@@ -4,18 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9f5fa">
 <title>Không tìm thấy trang — CHẠM CỬA VIỆT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23103e40'/%3E%3Cpath d='M12 27Q22 15 32 27T52 27M12 39Q22 27 32 39T52 39' fill='none' stroke='%23ecd8ab' stroke-width='5'/%3E%3C/svg%3E">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e9f5fa;color:#103e40;font-family:system-ui,sans-serif;text-align:center;padding:24px}
-h1{font-size:clamp(2rem,6vw,3rem);margin:0 0 8px}p{margin:0 0 20px;line-height:1.6}
-a{display:inline-block;padding:12px 22px;border-radius:999px;background:#103e40;color:#ecd8ab;text-decoration:none;font-weight:700}
+/* Trang 404 có thể mở ở bất kỳ đường dẫn nào, nên phông chữ dùng đường dẫn tuyệt đối */
+@font-face{font-family:'Be Vietnam Pro';font-weight:400;font-display:swap;src:url(/assets/be-vietnam-400.woff2) format("woff2")}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:swap;src:url(/assets/be-vietnam-700.woff2) format("woff2")}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;text-align:center;color:#103e40;font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  background:radial-gradient(60vmax 40vmax at 15% 20%,rgb(52 190 210 / .28),transparent 70%),radial-gradient(50vmax 40vmax at 85% 85%,rgb(255 196 128 / .3),transparent 70%),#e9f5fa}
+main{max-width:440px}
+.mark{display:inline-grid;place-items:center;width:64px;height:64px;margin-bottom:22px;border-radius:20px;background:#103e40;box-shadow:0 14px 30px -12px rgb(16 62 64 / .55)}
+.mark svg{width:40px;height:40px}
+.code{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.24em;color:#3d6a6c}
+h1{margin:0 0 10px;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.2;text-wrap:balance}
+p{margin:0 0 26px;line-height:1.7;color:#35595b;text-wrap:pretty}
+a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;background:#103e40;color:#ecd8ab;text-decoration:none;font-weight:700;box-shadow:0 10px 24px -12px rgb(16 62 64 / .7)}
+a:hover{background:#17575a}
+a:focus-visible{outline:3px solid rgb(8 121 115);outline-offset:3px}
 </style>
 </head>
 <body>
 <main>
-<h1>Không tìm thấy trang</h1>
-<p>Đường dẫn này không tồn tại hoặc đã được di chuyển.</p>
-<a href="/">Về trang Chạm Cửa Việt</a>
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#ecd8ab" stroke-width="2.2" stroke-linecap="round"><path d="M3 13c5-8 10 8 15 0s8-2 11 0M3 22c5-8 10 8 15 0s8-2 11 0"/></svg></span>
+  <p class="code">LỖI 404</p>
+  <h1>Không tìm thấy trang</h1>
+  <p>Đường dẫn này không tồn tại hoặc đã được di chuyển. Hành trình Cửa Việt vẫn đang chờ bạn ở trang chính.</p>
+  <a href="/">Về trang Chạm Cửa Việt <span aria-hidden="true">→</span></a>
 </main>
 </body>
 </html>
