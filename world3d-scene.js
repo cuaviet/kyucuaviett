@@ -1435,8 +1435,7 @@ export async function createWorld(opts = {}) {
     tools.innerHTML = `
       <button type="button" data-w3d="left" aria-label="Xoay sa bàn sang trái">${arrow('M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5')}</button>
       <button type="button" data-w3d="right" aria-label="Xoay sa bàn sang phải">${arrow('M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5')}</button>
-      <button type="button" data-w3d="reset" aria-label="Về góc nhìn ban đầu">${arrow('M4 11.5 12 5l8 6.5M6.5 10v9h11v-9')}</button>
-      <button type="button" data-w3d="off" class="world-map-2d">Bản đồ 2D</button>`;
+      <button type="button" data-w3d="reset" aria-label="Về góc nhìn ban đầu">${arrow('M4 11.5 12 5l8 6.5M6.5 10v9h11v-9')}</button>`;
     hint = document.createElement('p');
     hint.className = 'world-map-hint';
     hint.textContent = touchLike ? 'Vuốt ngang để xoay sa bàn · chạm cột mốc để mở' : 'Kéo để xoay sa bàn · bấm cột mốc để mở Chạm';
@@ -1448,7 +1447,6 @@ export async function createWorld(opts = {}) {
       if (act === 'left') view.userAz -= PI / 4;
       else if (act === 'right') view.userAz += PI / 4;
       else if (act === 'reset') { view.userAz = 0; view.userEl = 0; }
-      else if (act === 'off') { opts.requestOff?.(); return; }
       markUsed();
       wake();
     });

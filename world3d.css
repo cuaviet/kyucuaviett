@@ -38,6 +38,9 @@ html.world-3d #world3d {
 }
 
 /* ---------- Khung bản đồ thành ô cửa nhìn xuống sa bàn ---------- */
+html.w3d-supported .map-canvas {
+  background: radial-gradient(ellipse at 62% 38%, rgb(225 245 251 / .72), rgb(198 232 245 / .46)) !important;
+}
 html.world-3d .map-canvas {
   background: transparent !important;
   border-color: transparent !important;
@@ -53,11 +56,11 @@ html.world-3d .map-canvas::after { opacity: 0 !important; }
 .map-canvas :is(.landscape, #map-pins, .map-key) {
   transition: opacity .24s ease, visibility 0s;
 }
+html.w3d-supported .map-canvas :is(.landscape, #map-pins, .map-key),
 html.world-3d .map-canvas :is(.landscape, #map-pins, .map-key) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .24s ease, visibility 0s linear .24s;
 }
 
 /* ---------- Sân khấu cho sa bàn hoàng hôn ở phần kết ---------- */
@@ -247,7 +250,7 @@ html.world-3d .world-map-hint {
   bottom: 22px;
   z-index: 6;
   display: block;
-  max-width: calc(100% - 260px);
+  max-width: calc(100% - 170px);
   margin: 0;
   padding: 7px 12px;
   border-radius: 999px;
@@ -258,14 +261,6 @@ html.world-3d .world-map-hint {
   transition: opacity .6s ease;
 }
 html.world-3d .world-map-hint.is-used { opacity: 0; }
-/* Bản đồ 2D đang hiện nhưng máy hỗ trợ 3D: mời xem sa bàn */
-html.w3d-supported:not(.world-3d) .world-map-switch {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 6;
-  display: inline-flex;
-}
 
 /* ---------- Nút bật/tắt 3D ---------- */
 .world-toggle {
