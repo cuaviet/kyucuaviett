@@ -1627,11 +1627,33 @@ export async function createWorld(opts = {}) {
   (mapSection || document.body).append(ui);
 
   const touchLike = matchMedia('(pointer: coarse)').matches;
-  const TOD_PRESETS = { auto: null, dawn: 0.04, day: 0.36, sunset: 0.98, night: 1.32 };
-  let userTod = null, autoOrbit = false;
+  const TOD_PRESETS = { real: null, dawn: 0.04, day: 0.36, sunset: 0.98, night: 1.32 };
+  function getRealTimeInfo(now = new Date()) {
+    const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+    let tod, label;
+    if (h < 4.75) { tod = -0.32; label = 'Đêm khuya'; }
+    else if (h < 5.75) { tod = lerp(-0.32, 0.02, smooth(4.75, 5.75, h)); label = 'Rạng đông'; }
+    else if (h < 6.75) { tod = lerp(0.02, 0.14, h - 5.75); label = 'Bình minh'; }
+    else if (h < 11.0) { tod = lerp(0.14, 0.36, (h - 6.75) / 4.25); label = 'Buổi sáng'; }
+    else if (h < 14.5) { tod = lerp(0.36, 0.48, (h - 11.0) / 3.5); label = 'Buổi trưa'; }
+    else if (h < 17.0) { tod = lerp(0.48, 0.78, (h - 14.5) / 2.5); label = 'Buổi chiều'; }
+    else if (h < 18.0) { tod = lerp(0.78, 0.99, h - 17.0); label = 'Hoàng hôn'; }
+    else if (h < 18.75) { tod = lerp(0.99, 1.32, smooth(18.0, 18.75, h)); label = 'Chạng vạng'; }
+    else { tod = 1.32; label = 'Đêm sao'; }
+    return { tod, clock: `${two(now.getHours())}:${two(now.getMinutes())}`, label };
+  }
+  let userTod = null, todMode = 'real', autoOrbit = false, clockTimer = 0;
   const tour = { active: false, step: 0, timer: 0, orbit: 0 };
   let tools = null, hint = null, todBar = null, tourHud = null;
-  let tourBtn = null, orbitBtn = null;
+  let tourBtn = null, orbitBtn = null, realTodBtn = null;
+  function syncClockBtn() {
+    if (!realTodBtn) return;
+    const info = getRealTimeInfo();
+    const clockEl = realTodBtn.querySelector('.tod-clock');
+    if (clockEl) clockEl.textContent = ` · ${info.clock}`;
+    realTodBtn.title = `Tự động theo giờ ngoài đời (${info.clock} · ${info.label})`;
+    realTodBtn.setAttribute('aria-label', `Theo giờ ngoài đời (${info.clock}, ${info.label})`);
+  }
   function setOrbit(on) {
     autoOrbit = Boolean(on);
     if (orbitBtn) orbitBtn.setAttribute('aria-pressed', String(autoOrbit));
@@ -1687,11 +1709,13 @@ export async function createWorld(opts = {}) {
     todBar.setAttribute('role', 'group');
     todBar.setAttribute('aria-label', 'Chế độ ánh sáng sa bàn');
     todBar.innerHTML = `
-      <button type="button" data-w3d-tod="auto" aria-pressed="true">Tự động</button>
+      <button type="button" data-w3d-tod="real" aria-pressed="true">Theo giờ<span class="tod-clock"></span></button>
       <button type="button" data-w3d-tod="dawn" aria-pressed="false">Bình minh</button>
       <button type="button" data-w3d-tod="day" aria-pressed="false">Trưa</button>
       <button type="button" data-w3d-tod="sunset" aria-pressed="false">Hoàng hôn</button>
       <button type="button" data-w3d-tod="night" aria-pressed="false">Đêm sao</button>`;
+    realTodBtn = todBar.querySelector('[data-w3d-tod="real"]');
+    syncClockBtn();
 
     tools = document.createElement('div');
     tools.className = 'world-map-tools';
@@ -1737,7 +1761,9 @@ export async function createWorld(opts = {}) {
       if (!b) return;
       const key = b.dataset.w3dTod;
       if (!(key in TOD_PRESETS)) return;
+      todMode = key;
       userTod = TOD_PRESETS[key];
+      syncClockBtn();
       for (const btn of todBar.querySelectorAll('[data-w3d-tod]')) btn.setAttribute('aria-pressed', String(btn === b));
       lastActivity = performance.now();
       markUsed();
@@ -1920,7 +1946,7 @@ export async function createWorld(opts = {}) {
     }
     evalShot(A, shotA);
     if (B !== A) { evalShot(B, shotB); mix(shotA, shotB, t, goal); } else Object.assign(goal, shotA);
-    if (userTod !== null) goal.tod = userTod;
+    goal.tod = todMode === 'real' ? getRealTimeInfo().tod : userTod;
     mapWeight = (A.map ? 1 - t : 0) + (B !== A && B.map ? t : 0);
     showWeight = goal.show;
     if (!Q.mobile && !reduceMotion.matches) {
@@ -1944,6 +1970,7 @@ export async function createWorld(opts = {}) {
   function approach(dt) {
     fly.weight += (fly.goal - fly.weight) * (1 - Math.exp(-dt * 3.4));
     if (firstFrame) { Object.assign(cur, goal); firstFrame = false; return true; }
+    if (Math.abs(goal.tod - cur.tod) > 1.4) cur.tod = goal.tod;
     const k = 1 - Math.exp(-dt * (reduceMotion.matches ? 30 : 6));
     const kTurn = drag?.moved ? 1 - Math.exp(-dt * 16) : k;   // đang kéo xoay: sa bàn bám tay, không trễ
     let moving = Math.abs(fly.goal - fly.weight) > 0.002;
@@ -1992,12 +2019,13 @@ export async function createWorld(opts = {}) {
   function applyTimeOfDay(tod) {
     if (Math.abs(tod - lastTod) < 0.002) return;
     lastTod = tod;
-    const sunset = smooth(0.55, 1, Math.min(1, tod));
-    const deepNight = smooth(1.0, 1.32, tod);
+    const clampedDay = clamp(tod, 0, 1);
+    const sunset = smooth(0.55, 1, clampedDay);
+    const deepNight = Math.max(smooth(1.0, 1.32, tod), smooth(0, 0.32, -tod));
     const duskBg = sunset * (1 - deepNight * 0.94);
     const twilight = sunset * (1 - deepNight * 0.72);
-    const nightGlow = clamp(Math.max(smooth(0.72, 1, tod), deepNight), 0, 1);
-    const lampPower = clamp(smooth(0.68, 0.98, tod) + deepNight * 0.45, 0, 1.45);
+    const nightGlow = clamp(Math.max(smooth(0.72, 1, clampedDay), deepNight), 0, 1);
+    const lampPower = clamp(Math.max(smooth(0.68, 0.98, clampedDay) + deepNight * 0.45, deepNight * 1.45), 0, 1.45);
     sun.color.copy(SUN_DAY).lerp(SUN_DUSK, sunset).lerp(SUN_NIGHT, deepNight);
     sun.intensity = lerp(lerp(2.75, 2.3, sunset), 1.15, deepNight);
     hemi.color.copy(SKY_DAY).lerp(SKY_DUSK, sunset).lerp(SKY_NIGHT, deepNight);
@@ -2008,7 +2036,7 @@ export async function createWorld(opts = {}) {
     rim.color.copy(SUN_DUSK).lerp(SUN_NIGHT, deepNight);
     rim.intensity = lerp(lerp(0, 0.95, sunset), 0.78, deepNight);
     // Sáng: mặt trời mọc phía biển. Chiều: lặn phía đất liền. Đêm: ánh trăng dịu từ trên cao.
-    const theta = lerp(0.3 * PI, 0.9 * PI, Math.min(1, tod));
+    const theta = lerp(0.3 * PI, 0.9 * PI, clampedDay);
     sunGoal.set(Math.cos(theta) * 30, Math.max(0.25, Math.sin(theta)) * 24 + 3, lerp(14, 9, sunset));
     if (deepNight > 0) sunGoal.lerp(vSunNight, deepNight);
     if (!Q.shadows || sunGoal.distanceToSquared(sun.position) > 0.36 || sun.position.lengthSq() < 1) sunMoved = true;
@@ -2050,8 +2078,8 @@ export async function createWorld(opts = {}) {
   function placeSunDisk() {
     if (!sunDisk) return;
     const tod = cur.tod ?? 0;
-    const dawnO = userTod !== null ? smooth(0.14, 0, tod) * 0.52 : 0;
-    const duskBase = userTod !== null ? 0.88 : 1 - smooth(0.2, 0.6, cur.markers);
+    const dawnO = (1 - smooth(0.02, 0.16, tod)) * smooth(-0.14, 0.02, tod) * 0.56;
+    const duskBase = cur.markers > 0.5 ? 0.88 : 0.96;
     const duskO = smooth(0.78, 1, tod) * (1 - smooth(1.02, 1.18, tod)) * duskBase;
     const o = Math.max(dawnO, duskO);
     sunDisk.visible = o > 0.01;
@@ -2080,7 +2108,7 @@ export async function createWorld(opts = {}) {
       }
     }
     if (moonDisk && moonHalo) {
-      const moonO = smooth(1.04, 1.28, tod) * (1 - smooth(0.5, 0.9, cur.veil ?? 0));
+      const moonO = Math.max(smooth(1.04, 1.28, tod), smooth(0.04, 0.28, -tod)) * (1 - smooth(0.5, 0.9, cur.veil ?? 0));
       moonDisk.visible = moonO > 0.01;
       moonHalo.visible = moonDisk.visible;
       if (moonDisk.visible) {
@@ -2207,7 +2235,8 @@ export async function createWorld(opts = {}) {
       }
     }
     if (mists.length) {
-      const mistFade = (1 - smooth(0.16, 0.48, cur.tod ?? 0)) * smooth(0.35, 0.8, grow);
+      const tVal = cur.tod ?? 0;
+      const mistFade = (1 - smooth(0.16, 0.48, Math.max(0, tVal))) * (1 - smooth(0.05, 0.25, -tVal)) * (1 - smooth(0.95, 1.2, tVal)) * smooth(0.35, 0.8, grow);
       for (const ms of mists) {
         const d = ms.userData;
         ms.visible = mistFade > 0.01;
@@ -2545,6 +2574,13 @@ export async function createWorld(opts = {}) {
       root.classList.add('world-3d');
       layoutDirty = true;
       firstRender = true;
+      syncClockBtn();
+      clearInterval(clockTimer);
+      clockTimer = setInterval(() => {
+        if (!state.enabled || document.hidden) return;
+        syncClockBtn();
+        if (todMode === 'real') wake();
+      }, 20000);
       resize(true);
       requestAnimationFrame(() => { measureChips(); wake(); });
       lastActivity = performance.now();
@@ -2553,6 +2589,8 @@ export async function createWorld(opts = {}) {
     disable() {
       state.enabled = false;
       clearTimeout(flightTimer);
+      clearInterval(clockTimer);
+      clockTimer = 0;
       setTour(false);
       setOrbit(false);
       root.classList.remove('world-3d', 'w3d-is-night');

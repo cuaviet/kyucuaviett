@@ -264,6 +264,8 @@ html.world-3d .world-map-tod {
   box-shadow: 0 3px 10px rgb(16 108 114 / .28);
 }
 .world-map-tod button:focus-visible { outline: 2px solid #17616a; outline-offset: 2px; }
+.world-map-tod .tod-clock { opacity: .88; font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (max-width: 960px) { .world-map-tod .tod-clock { display: none; } }
 
 html.world-3d .world-map-tools {
   position: absolute;
@@ -395,7 +397,7 @@ html.w3d-is-night :is(.section-heading h2, .section-intro, .result-count, .point
   color: #f0f6ff !important;
   text-shadow: 0 2px 16px rgb(4 12 28 / .85) !important;
 }
-html.w3d-is-night :is(.section-heading h2 em, .closing h2 em) {
+html.w3d-is-night :is(.section-heading h2 em, .closing h2 em, .closing-wave) {
   color: #ffe2a3 !important;
 }
 html.w3d-is-night .points-collapse .btn-outline {
@@ -404,7 +406,7 @@ html.w3d-is-night .points-collapse .btn-outline {
   border-color: rgb(255 255 255 / .95);
 }
 html.w3d-is-night :is(.journey-editorial, .story-layout, .creative-launch, .community-section,
-    .passport-banner, .about-section, .footer, .point-card, .gallery-card button, .map-section .search,
+    .passport-banner, .about-section, .footer, .point-card, .gallery-card button, .empty-state, .map-section .search,
     .map-section .filter:not(.active):not([aria-pressed="true"])) {
   --lg-clear: .84;
   background: rgb(245 250 255 / .88);
