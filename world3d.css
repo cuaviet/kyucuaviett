@@ -193,6 +193,15 @@ html.world-3d .w3d-stage { display: block; height: clamp(240px, 46vh, 460px); po
     transform: translate(-50%, 0) scale(1);
     transition: opacity .22s ease, transform .28s cubic-bezier(.2, .9, .3, 1.2), visibility 0s;
   }
+  .world-chip.is-top .chip-card {
+    bottom: auto;
+    top: calc(100% + 14px);
+    transform: translate(-50%, -8px) scale(.94);
+    transform-origin: 50% 0%;
+  }
+  .world-chip.is-top:is(:hover, :focus-visible, .is-hover) .chip-card {
+    transform: translate(-50%, 0) scale(1);
+  }
 }
 
 /* ---------- Nút điều khiển trong khung bản đồ ---------- */
