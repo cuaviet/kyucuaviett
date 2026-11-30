@@ -28,6 +28,24 @@ const supported = forced !== '0' && 'IntersectionObserver' in window && 'ResizeO
 let wanted = supported;
 let world = null, loading = null;
 
+// Nội dung Chạm cần phản hồi ngay; chỉ dựng/biên dịch sa bàn khi hộp thoại đã đóng.
+function whenPageAvailable() {
+  const available = () => !document.hidden && !document.querySelector('dialog[open]');
+  if (available()) return Promise.resolve();
+  return new Promise(resolve => {
+    const check = () => {
+      if (!available()) return;
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', check);
+      resolve();
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    document.addEventListener('visibilitychange', check);
+    check();
+  });
+}
+
 function showFallbackNote() {
   const note = document.querySelector('.map-fallback-note');
   if (note) note.hidden = false;
@@ -37,9 +55,10 @@ function showFallbackNote() {
 function load() {
   if (world) return Promise.resolve(world);
   if (!loading) {
-    loading = import('./world3d-scene.js?v=21')
+    loading = whenPageAvailable().then(() => import('./world3d-scene.js?v=22'))
       .then(mod => mod.createWorld({
         onFail: error => giveUp(error),
+        whenAvailable: whenPageAvailable,
       }))
       .then(created => (world = created));
   }
@@ -71,20 +90,32 @@ function scheduleStart() {
   let done = false;
   const events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
   let timer = 0;
+  let idleRequest = 0;
+  const enqueue = () => {
+    clearTimeout(timer);
+    // Sự kiện cuộn/bấm chỉ xếp việc vào lúc rảnh; không khởi tạo WebGL trong
+    // chính lượt xử lý cú bấm đang mở Chạm.
+    if (done) return;
+    if (idleRequest) { cancelIdleCallback(idleRequest); idleRequest = 0; }
+    timer = setTimeout(() => {
+      if ('requestIdleCallback' in window) idleRequest = requestIdleCallback(go, { timeout: 1200 });
+      else go();
+    }, 180);
+  };
   const go = () => {
     if (done) return;
+    idleRequest = 0;
     done = true;
     clearTimeout(timer);
-    for (const name of events) removeEventListener(name, go);
+    for (const name of events) removeEventListener(name, enqueue);
     startWorld();
   };
-  for (const name of events) addEventListener(name, go, { passive: true });
+  for (const name of events) addEventListener(name, enqueue, { passive: true });
   if (scrollY > 20 || (location.hash && location.hash !== '#home')) {
-    go();
+    enqueue();
     return;
   }
-  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 600 });
-  else timer = setTimeout(go, 150);
+  enqueue();
 }
 
 if (supported) {

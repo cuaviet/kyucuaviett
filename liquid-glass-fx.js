@@ -30,6 +30,22 @@
 
   /* 1b. Đánh dấu lúc đang cuộn để tạm tắt hiệu ứng nặng */
   let scrollTimer = 0;
+  let motionDepth = 0;
+  let pauseLenses = () => {};
+  let resumeLenses = () => {};
+  const effectsBusy = () => motionDepth > 0 || Boolean(scrollTimer)
+    || Boolean(document.querySelector('dialog[open]'));
+  // Cuộn trang, rê ảnh và điều khiển sa bàn có thể diễn ra cùng lúc.
+  // Chỉ bật lại khúc xạ khi tất cả thao tác đã kết thúc.
+  document.addEventListener('lg:scrollstart', () => { motionDepth++; pauseLenses(); });
+  document.addEventListener('lg:scrollend', () => {
+    motionDepth = Math.max(0, motionDepth - 1);
+    if (!effectsBusy()) resumeLenses();
+  });
+  new MutationObserver(() => {
+    if (effectsBusy()) pauseLenses();
+    else resumeLenses();
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   window.addEventListener('scroll', () => {
     if (!scrollTimer) {
       root.classList.add('is-scrolling');
@@ -55,7 +71,7 @@
 
   function paintSheen() {
     frame = 0;
-    if (!pending) return;
+    if (!pending || effectsBusy()) return;
     const { el, x, y } = pending;
     const box = el.getBoundingClientRect();
     if (!box.width || !box.height) return;
@@ -64,7 +80,7 @@
   }
 
   function track(event) {
-    if (reduceMotion.matches || scrollTimer || !event.target.closest) return;
+    if (reduceMotion.matches || effectsBusy() || !event.target.closest) return;
     const el = event.target.closest(SHINE);
     if (!el) return;
     pending = { el, x: event.clientX, y: event.clientY };
@@ -202,20 +218,34 @@
     el.classList.add('lg-refract');
   }
 
-  let lensRaf = 0;
+  let lensJob = null;
   const queuedLenses = new Set();
+  function cancelBuild() {
+    if (lensJob === null) return;
+    if ('requestIdleCallback' in window) cancelIdleCallback(lensJob);
+    else clearTimeout(lensJob);
+    lensJob = null;
+  }
+  function scheduleBuild() {
+    if (lensJob !== null || effectsBusy() || reduceTransparency.matches || !queuedLenses.size) return;
+    const run = () => {
+      lensJob = null;
+      if (effectsBusy() || reduceTransparency.matches) return;
+      // Mỗi lượt rảnh dựng một tấm kính, tránh dồn nhiều vòng lặp điểm ảnh
+      // và mã hóa PNG vào cùng một tác vụ dài.
+      const el = queuedLenses.values().next().value;
+      queuedLenses.delete(el);
+      const config = el?.__lgLens;
+      if (config && el.isConnected) buildLens(el, config[0], config[1]);
+      scheduleBuild();
+    };
+    lensJob = 'requestIdleCallback' in window
+      ? requestIdleCallback(run, { timeout: 1200 })
+      : setTimeout(run, 80);
+  }
   const observer = new ResizeObserver(entries => {
-    if (reduceTransparency.matches) return;
     for (const entry of entries) queuedLenses.add(entry.target);
-    if (lensRaf) return;
-    lensRaf = requestAnimationFrame(() => {
-      lensRaf = 0;
-      for (const el of queuedLenses) {
-        const config = el.__lgLens;
-        if (config && el.isConnected) buildLens(el, config[0], config[1]);
-      }
-      queuedLenses.clear();
-    });
+    scheduleBuild();
   });
 
   function attach() {
@@ -226,12 +256,14 @@
           el.__lgLens = [bezel, scale];
           observer.observe(el);
         }
-        buildLens(el, bezel, scale);
+        queuedLenses.add(el);
       }
     }
+    scheduleBuild();
   }
 
   function detach() {
+    cancelBuild();
     for (const [el, lens] of lenses) {
       lens.signature = '';
       el.style.removeProperty('--lg-refract');
@@ -239,14 +271,17 @@
     }
   }
 
-  // Tạm bỏ khúc xạ trong lúc cuộn (khúc xạ phải tính lại từng khung hình), bật lại khi dừng.
-  document.addEventListener('lg:scrollstart', () => {
+  // Giữ bản đồ khúc xạ đã dựng để dùng lại; yêu cầu đổi kích thước vẫn
+  // nằm trong hàng chờ khi đang cuộn hoặc mở hộp thoại.
+  pauseLenses = () => {
+    cancelBuild();
     for (const [el] of lenses) el.style.removeProperty('--lg-refract');
-  });
-  document.addEventListener('lg:scrollend', () => {
-    if (reduceTransparency.matches) return;
+  };
+  resumeLenses = () => {
+    if (effectsBusy() || reduceTransparency.matches) return;
     for (const [el, lens] of lenses) if (lens.signature) el.style.setProperty('--lg-refract', `url(#${lens.id})`);
-  });
+    scheduleBuild();
+  };
 
   reduceTransparency.addEventListener('change', () => (reduceTransparency.matches ? detach() : attach()));
   if (document.readyState === 'complete') attach();

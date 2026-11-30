@@ -51,60 +51,69 @@
     let ticking = false;
     const update = () => {
       ticking = false;
-      const limit = hero.offsetTop + hero.offsetHeight - topBar.offsetHeight - 24;
-      const onHero = window.scrollY < limit;
+      // Read geometry once, before changing classes/styles. Alternating layout
+      // reads and writes here used to force several layouts per scroll frame.
+      const y = window.scrollY, vh = window.innerHeight;
+      const heroHeight = hero.offsetHeight;
+      const limit = hero.offsetTop + heroHeight - topBar.offsetHeight - 24;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const footerRect = toTopBtn && footerEl ? footerEl.getBoundingClientRect() : null;
+      const mapRect = toTopBtn && mapCanvasEl && window.innerWidth <= 700 ? mapCanvasEl.getBoundingClientRect() : null;
+      const sectionTops = new Map();
+      for (const group of navGroups) for (const { sec } of group.items) {
+        if (!sectionTops.has(sec)) sectionTops.set(sec, sec.getBoundingClientRect().top);
+      }
+      const onHero = y < limit;
       document.body.classList.toggle('on-hero', onHero);
       // Đã cuộn khỏi mép trên: thanh trên cùng thành tấm kính tối (chữ ảnh đầu trang không đè lên logo)
-      document.body.classList.toggle('hero-scrolled', onHero && window.scrollY > 6);
+      document.body.classList.toggle('hero-scrolled', onHero && y > 6);
 
       if (progressBar) {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        const pct = Math.min(1, Math.max(0, y / maxScroll));
         progressBar.style.setProperty('--scroll-progress', pct.toFixed(4));
       }
 
       if (hero.classList.contains('hero-v2')) {
-        const heroSpan = Math.max(240, hero.offsetHeight * 0.85);
-        const hp = Math.min(1, Math.max(0, window.scrollY / heroSpan));
+        const heroSpan = Math.max(240, heroHeight * 0.85);
+        const hp = Math.min(1, Math.max(0, y / heroSpan));
         hero.style.setProperty('--hero-scroll', hp.toFixed(4));
       }
 
       if (toTopBtn) {
         let avoid = false;
-        if (footerEl) {
-          const fr = footerEl.getBoundingClientRect();
-          if (fr.top < window.innerHeight - 12) avoid = true;
-        }
-        if (!avoid && mapCanvasEl && window.innerWidth <= 700) {
-          const mr = mapCanvasEl.getBoundingClientRect();
-          if (mr.bottom > window.innerHeight - 130 && mr.bottom < window.innerHeight + 20) avoid = true;
-        }
+        if (footerRect && footerRect.top < vh - 12) avoid = true;
+        if (!avoid && mapRect && mapRect.bottom > vh - 130 && mapRect.bottom < vh + 20) avoid = true;
         toTopBtn.classList.toggle('is-avoiding', avoid);
       }
 
       if (navGroups.length) {
-        const probeY = window.innerHeight * 0.42;
+        const probeY = vh * 0.42;
+        let navChanged = false;
         for (const group of navGroups) {
           let currentId = '';
           if (!onHero) {
             const passed = group.items
-              .filter(({ sec }) => sec.getBoundingClientRect().top <= probeY)
-              .sort((a, b) => a.sec.getBoundingClientRect().top - b.sec.getBoundingClientRect().top);
+              .filter(({ sec }) => sectionTops.get(sec) <= probeY)
+              .sort((a, b) => sectionTops.get(a.sec) - sectionTops.get(b.sec));
             if (passed.length) currentId = passed[passed.length - 1].sec.id;
-            else if (group.items[0]?.sec.getBoundingClientRect().top < window.innerHeight) currentId = group.items[0].sec.id;
+            else if (group.items[0] && sectionTops.get(group.items[0].sec) < vh) currentId = group.items[0].sec.id;
           }
           for (const link of group.links) {
             const match = Boolean(!onHero && currentId && link.getAttribute('href') === `#${currentId}`);
-            link.classList.toggle('is-current', match);
+            if (link.classList.contains('is-current') !== match) {
+              link.classList.toggle('is-current', match);
+              navChanged = true;
+            }
           }
         }
-        document.dispatchEvent(new Event('cv:navchange'));
+        if (navChanged) document.dispatchEvent(new Event('cv:navchange'));
       }
     };
-    window.addEventListener('scroll', () => {
+    const schedule = () => {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    window.addEventListener('resize', update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
     update();
   }
 

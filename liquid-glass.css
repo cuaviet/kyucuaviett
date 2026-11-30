@@ -1395,9 +1395,11 @@ body::before {
 }
 
 dialog::backdrop {
-  background: rgb(214 236 248 / .45);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  /* A steady tint avoids re-blurring the full WebGL canvas while opening. */
+  background: rgb(214 236 248 / .86);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
 }
 
 /* --- Điện thoại --- */
