@@ -33,9 +33,9 @@
   <link rel="stylesheet" href="visual-tuning.css?v=2">
   <link rel="stylesheet" href="liquid-glass.css?v=18">
   <!-- Thế giới 3D (sa bàn Cửa Việt): kiểu dáng chế độ 3D -->
-  <link rel="stylesheet" href="world3d.css?v=10">
+  <link rel="stylesheet" href="world3d.css?v=11">
   <!-- Lớp hoàn thiện cuối: cỡ chữ tối thiểu, xuống dòng đẹp, thanh trên cùng khi cuộn qua ảnh đầu trang -->
-  <link rel="stylesheet" href="hoan-thien.css?v=8">
+  <link rel="stylesheet" href="hoan-thien.css?v=10">
   <!-- Máy tính: ảnh đầu trang chỉ hiện khi đã được đặt đúng chỗ (xem script sau phần đầu trang),
        để trình duyệt không vẽ ảnh ở vị trí tạm rồi mới dời đi (nhảy bố cục). -->
   <style>@media (min-width: 901px) { .hero-js .hero-v2 :is(.hero-photo, .hero-fg):not(.is-placed) { visibility: hidden; } }</style>
@@ -267,12 +267,12 @@
 <dialog id="utility-dialog" class="utility-dialog" aria-labelledby="utility-title"><div class="utility-header"><p class="eyebrow">CHẠM CỬA VIỆT</p><button class="icon-btn" data-action="close" aria-label="Đóng cửa sổ"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="utility-content"></div></dialog>
 <noscript><div class="noscript">Vui lòng bật JavaScript để dùng bản đồ tương tác và hộ chiếu. Các phần giới thiệu vẫn có thể đọc trên trang.</div></noscript>
 <script defer src="photo-catalog.js?v=20261130-phong-van"></script>
-<script defer src="app.js?v=20261130-3d-only"></script>
-<script defer src="navigation.js?v=20261130-an-danh"></script>
+<script defer src="app.js?v=20261201-polish"></script>
+<script defer src="navigation.js?v=20261201-polish"></script>
 <script defer src="presentation.js?v=1"></script>
-<script defer src="glass-refraction.js?v=3"></script>
+<script defer src="glass-refraction.js?v=4"></script>
 <script defer src="liquid-glass-fx.js?v=4"></script>
-<script defer src="home-ui.js?v=11"></script>
+<script defer src="home-ui.js?v=12"></script>
   <!-- Thống kê riêng tư: không chạy nếu chưa cấu hình Umami -->
   <script defer src="analytics-config.js?v=2"></script>
   <script defer src="analytics.js?v=2"></script>
@@ -284,7 +284,7 @@
   <script defer src="community-photos.js?v=6"></script>
   <script defer src="photo-credits.js?v=20261129-hoan-thien"></script>
   <!-- Thế giới 3D: tự động tải mặc định khi máy hỗ trợ WebGL2 -->
-  <script type="module" src="world3d.js?v=18"></script>
+  <script type="module" src="world3d.js?v=20"></script>
   <!-- Bản đồ thật (Google 3D) trong khung Bản đồ ký ức: chỉ chạy khi có khoá Google Maps -->
   <script defer src="ban-do-config.js?v=3"></script>
   <script type="module" src="ban-do-thuc.js?v=11"></script>

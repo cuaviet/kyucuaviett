@@ -41,9 +41,11 @@
     progressBar.setAttribute('aria-hidden', 'true');
     topBar.append(progressBar);
   }
-  const navLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"], .mobile-bottom a[href^="#"]')];
-  const trackedIds = [...new Set(navLinks.map(a => a.getAttribute('href')?.slice(1)).filter(Boolean))];
-  const trackedSections = trackedIds.map(id => document.getElementById(id)).filter(Boolean);
+  const navGroups = [...document.querySelectorAll('.desktop-nav, .mobile-bottom')].map(nav => {
+    const links = [...nav.querySelectorAll('a[href^="#"]')];
+    const items = links.map(link => ({ link, sec: document.getElementById(link.getAttribute('href').slice(1)) })).filter(x => x.sec);
+    return { links, items };
+  });
 
   if (hero && topBar) {
     let ticking = false;
@@ -80,17 +82,23 @@
         toTopBtn.classList.toggle('is-avoiding', avoid);
       }
 
-      if (trackedSections.length) {
-        const probeY = window.innerHeight * 0.36;
-        let currentId = '';
-        for (const sec of trackedSections) {
-          const r = sec.getBoundingClientRect();
-          if (r.top <= probeY && r.bottom >= 90) currentId = sec.id;
+      if (navGroups.length) {
+        const probeY = window.innerHeight * 0.42;
+        for (const group of navGroups) {
+          let currentId = '';
+          if (!onHero) {
+            const passed = group.items
+              .filter(({ sec }) => sec.getBoundingClientRect().top <= probeY)
+              .sort((a, b) => a.sec.getBoundingClientRect().top - b.sec.getBoundingClientRect().top);
+            if (passed.length) currentId = passed[passed.length - 1].sec.id;
+            else if (group.items[0]?.sec.getBoundingClientRect().top < window.innerHeight) currentId = group.items[0].sec.id;
+          }
+          for (const link of group.links) {
+            const match = Boolean(!onHero && currentId && link.getAttribute('href') === `#${currentId}`);
+            link.classList.toggle('is-current', match);
+          }
         }
-        for (const link of navLinks) {
-          const match = !onHero && currentId && link.getAttribute('href') === `#${currentId}`;
-          link.classList.toggle('is-current', match);
-        }
+        document.dispatchEvent(new Event('cv:navchange'));
       }
     };
     window.addEventListener('scroll', () => {

@@ -175,7 +175,10 @@
     nav.prepend(indicator);
 
     function moveTo(control) {
-      if (!control || !control.offsetWidth) return;
+      if (!control || !control.offsetWidth) {
+        indicator.classList.remove('is-visible');
+        return;
+      }
       indicator.style.setProperty('--glass-nav-x', control.offsetLeft + 'px');
       indicator.style.setProperty('--glass-nav-y', control.offsetTop + 'px');
       indicator.style.setProperty('--glass-nav-width', control.offsetWidth + 'px');
@@ -184,7 +187,8 @@
     }
 
     function current() {
-      return [...nav.querySelectorAll('a')].find(a => a.hash === location.hash) || nav.querySelector('a');
+      return nav.querySelector('a.is-current')
+        || (location.hash ? [...nav.querySelectorAll('a')].find(a => a.hash === location.hash) : null);
     }
 
     function onPoint(event) {
@@ -199,6 +203,7 @@
     });
     nav.addEventListener('pointerleave', () => moveTo(current()));
     window.addEventListener('hashchange', () => moveTo(current()));
+    document.addEventListener('cv:navchange', () => moveTo(current()));
     if ('ResizeObserver' in window) new ResizeObserver(() => moveTo(current())).observe(nav);
     else window.addEventListener('resize', () => moveTo(current()));
     moveTo(current());

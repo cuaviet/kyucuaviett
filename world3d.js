@@ -37,7 +37,7 @@ function showFallbackNote() {
 function load() {
   if (world) return Promise.resolve(world);
   if (!loading) {
-    loading = import('./world3d-scene.js?v=18')
+    loading = import('./world3d-scene.js?v=20')
       .then(mod => mod.createWorld({
         onFail: error => giveUp(error),
       }))

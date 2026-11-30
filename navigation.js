@@ -633,10 +633,13 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
 
   // Replay the entrance when a visitor opens or switches a point.
   const openPointWithMotion = openPoint;
+  let enterTimer = 0;
   openPoint = function (id, step = 0) {
+    clearTimeout(enterTimer);
     experience.classList.remove('point-enter');
     openPointWithMotion(id, step);
     void experience.offsetWidth;
     experience.classList.add('point-enter');
+    enterTimer = setTimeout(() => experience.classList.remove('point-enter'), 920);
   };
 }

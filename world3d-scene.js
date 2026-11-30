@@ -14,7 +14,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 /* ------------------------------------------------------------------ Tiện ích */
 const PI = Math.PI;
 const FOV = 30;
-const INTRO_MS = 3400;
+const INTRO_MS = 2200;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -211,13 +211,13 @@ const SHOTS = [
   // cuộn xuống thì sa bàn xoay dần về góc nhìn chuẩn đúng lúc khung bản đồ hiện ra.
   { sel: '#home', inMap: true, target: [0.25, -0.15, -0.15], az: -0.75, el: 1.25, fit: 0.88, tod: 0, veil: 0 },
   { sel: '#memory-map', map: true, markers: 1, target: [0.25, -0.15, -0.15], az: 0, el: 0.84, fit: 0.89, tod: 0.06, veil: 0, show: 1 },
-  { sel: '#points', target: [2.2, 0, 0], az: -0.78, el: 0.56, span: 23, mSpan: 15, anchor: [0.5, 0.58], tod: 0.14, veil: 0.46 },
-  { sel: '#stories', target: [2.4, 0.1, -0.9], az: 0.48, el: 0.62, span: 16, mSpan: 10, anchor: [0.5, 0.5], tod: 0.26, veil: 0.38 },
-  { sel: '#gallery', target: [3.6, 0, 0], az: 1.2, el: 0.52, span: 21, mSpan: 13, anchor: [0.5, 0.56], tod: 0.38, veil: 0.46 },
-  { sel: '.creation', target: [-0.4, 0.2, -3.4], az: -0.42, el: 0.72, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.48, veil: 0.38 },
-  { sel: '#community-board', target: [3.8, 0.2, -3.4], az: 0.95, el: 0.52, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.58, veil: 0.38 },
-  { sel: '#passport', target: [0.3, -0.2, 0], az: 0.2, el: 1.05, fit: 0.86, mFit: 1.25, anchor: [0.5, 0.5], tod: 0.68, veil: 0.32 },
-  { sel: '#about', target: [-3.8, 0.4, 0.7], az: -0.95, el: 0.44, span: 14, mSpan: 9, anchor: [0.5, 0.5], tod: 0.8, veil: 0.38 },
+  { sel: '#points', target: [2.2, 0, 0], az: -0.78, el: 0.56, span: 23, mSpan: 15, anchor: [0.5, 0.58], tod: 0.14, veil: 0.68 },
+  { sel: '#stories', target: [2.4, 0.1, -0.9], az: 0.48, el: 0.62, span: 16, mSpan: 10, anchor: [0.5, 0.5], tod: 0.26, veil: 0.6 },
+  { sel: '#gallery', target: [3.6, 0, 0], az: 1.2, el: 0.52, span: 21, mSpan: 13, anchor: [0.5, 0.56], tod: 0.38, veil: 0.68 },
+  { sel: '.creation', target: [-0.4, 0.2, -3.4], az: -0.42, el: 0.72, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.48, veil: 0.6 },
+  { sel: '#community-board', target: [3.8, 0.2, -3.4], az: 0.95, el: 0.52, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.58, veil: 0.6 },
+  { sel: '#passport', target: [0.3, -0.2, 0], az: 0.2, el: 1.05, fit: 0.86, mFit: 1.25, anchor: [0.5, 0.5], tod: 0.68, veil: 0.58 },
+  { sel: '#about', target: [-3.8, 0.4, 0.7], az: -0.95, el: 0.44, span: 14, mSpan: 9, anchor: [0.5, 0.5], tod: 0.8, veil: 0.62 },
   // Kết: nhìn từ phía biển về đất liền, mặt trời lặn sau sa bàn, đèn làng sáng
   { sel: '.closing', stage: '.w3d-stage', target: [0.6, -0.25, 0.1], az: 0.85, el: 0.38, fit: 0.96, tod: 1, veil: 0, show: 1 },
 ];
@@ -1330,22 +1330,18 @@ export async function createWorld(opts = {}) {
   }
   function buildSkyNight() {
     const moonTex = canvasTexture(256, 256, (ctx, w, h) => {
-      const cx = w / 2, cy = h / 2, r = w * 0.28;
-      const glow = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, w * 0.5);
-      glow.addColorStop(0, 'rgba(218,236,255,0.45)');
-      glow.addColorStop(0.5, 'rgba(165,205,255,0.14)');
+      const cx = w / 2, cy = h / 2, r = w * 0.24;
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.75, cx, cy, w * 0.5);
+      glow.addColorStop(0, 'rgba(226,242,255,0.52)');
+      glow.addColorStop(0.45, 'rgba(170,210,255,0.16)');
       glow.addColorStop(1, 'rgba(130,175,245,0)');
       ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
-      const orb = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+      const orb = ctx.createRadialGradient(cx - r * 0.22, cy - r * 0.22, r * 0.08, cx, cy, r);
       orb.addColorStop(0, '#ffffff');
-      orb.addColorStop(0.75, '#e8f1ff');
-      orb.addColorStop(1, '#c3d7f2');
+      orb.addColorStop(0.72, '#f2f7ff');
+      orb.addColorStop(1, '#dce9fa');
       ctx.fillStyle = orb;
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(155,178,212,0.22)';
-      [[0.18, -0.15, 0.22], [-0.28, 0.22, 0.16], [0.05, 0.34, 0.14]].forEach(([dx, dy, kr]) => {
-        ctx.beginPath(); ctx.arc(cx + dx * r, cy + dy * r, kr * r, 0, PI * 2); ctx.fill();
-      });
     });
     moonDisk = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex, transparent: true, depthWrite: false, fog: false, opacity: 0 }));
     moonDisk.visible = false; moonDisk.renderOrder = -1;
@@ -1754,7 +1750,10 @@ export async function createWorld(opts = {}) {
     hint = document.createElement('p');
     hint.className = 'world-map-hint';
     hint.textContent = touchLike ? 'Vuốt ngang để xoay sa bàn · chạm cột mốc để mở' : 'Kéo để xoay sa bàn · bấm cột mốc hoặc Bay 5 Chạm';
-    mapCard.append(todBar, tourHud, tools, hint);
+    const dock = document.createElement('div');
+    dock.className = 'world-map-dock';
+    dock.append(tourHud, hint, todBar, tools);
+    mapCard.append(dock);
 
     todBar.addEventListener('click', e => {
       const b = e.target.closest('[data-w3d-tod]');
@@ -2113,13 +2112,14 @@ export async function createWorld(opts = {}) {
       moonHalo.visible = moonDisk.visible;
       if (moonDisk.visible) {
         moonDisk.material.opacity = moonO;
-        const my = Math.min(0.74, edgeY + (cur.markers > 0.5 ? 0.24 : 0.28));
-        sunRay.set(tmp.x + 0.24, my, 0.5).unproject(camera).sub(camera.position).normalize();
+        const narrow = view.w < 700;
+        const my = Math.min(0.84, edgeY + (cur.markers > 0.5 ? (narrow ? 0.16 : 0.24) : 0.34));
+        sunRay.set(tmp.x + (narrow ? 0.26 : 0.24), my, 0.5).unproject(camera).sub(camera.position).normalize();
         moonDisk.position.copy(camera.position).addScaledVector(sunRay, cur.dist * 2.05);
-        moonDisk.scale.setScalar(cur.dist * 0.34);
-        moonHalo.material.opacity = moonO * 0.65;
+        moonDisk.scale.setScalar(cur.dist * (narrow ? 0.2 : 0.25));
+        moonHalo.material.opacity = moonO * 0.58;
         moonHalo.position.copy(moonDisk.position);
-        moonHalo.scale.setScalar(cur.dist * 0.92);
+        moonHalo.scale.setScalar(cur.dist * (narrow ? 0.56 : 0.72));
       }
     }
   }
@@ -2301,16 +2301,26 @@ export async function createWorld(opts = {}) {
     for (const m of markers) { m.cw = m.chip.offsetWidth || 120; m.ch = m.chip.offsetHeight || 32; }
   }
   function updateChips() {
-    const visTop = mapRect ? Math.max(mapRect.top, 76) : 0;
-    const visBot = mapRect ? Math.min(mapRect.bottom, innerHeight - 16) : 0;
-    const show = state.enabled && mapWeight > 0.62 && fly.weight < 0.3 && uniforms.uGrow.value > 0.9 && mapRect &&
-      (visBot - visTop) >= Math.min(mapRect.height * 0.45, 220);
+    const narrow = view.w < 700;
+    const visTop = mapRect ? Math.max(mapRect.top, narrow ? 72 : 82) : 0;
+    const visBot = mapRect ? Math.min(mapRect.bottom, innerHeight - 10) : 0;
+    const show = state.enabled && mapWeight > 0.72 && fly.weight < 0.28 && uniforms.uGrow.value > 0.88 && mapRect &&
+      (visBot - visTop) >= Math.min(mapRect.height * 0.58, 240);
+    if (show && mapRect) {
+      const cTop = Math.max(0, Math.round(visTop));
+      const cRight = Math.max(0, Math.round(view.w - Math.min(mapRect.right, view.w)));
+      const cBot = Math.max(0, Math.round(innerHeight - Math.min(mapRect.bottom, innerHeight)));
+      const cLeft = Math.max(0, Math.round(Math.max(mapRect.left, 0)));
+      ui.style.clipPath = `inset(${cTop}px ${cRight}px ${cBot}px ${cLeft}px)`;
+    } else {
+      ui.style.clipPath = '';
+    }
     const placed = [];
     for (const m of markers) {
       tmp.set(m.x, m.group.position.y + m.head.position.y + 0.24, m.z).project(camera);
       m.sx = (tmp.x + 1) / 2 * view.w;
       m.sy = (1 - tmp.y) / 2 * view.h;
-      m.onScreen = tmp.z < 1 && (!mapRect || (m.sx > mapRect.left + 20 && m.sx < mapRect.right - 20 && m.sy > mapRect.top + 20 && m.sy < mapRect.bottom - 10));
+      m.onScreen = tmp.z < 1 && (!mapRect || (m.sx > mapRect.left + 16 && m.sx < mapRect.right - 16 && m.sy > mapRect.top + 16 && m.sy < mapRect.bottom - 10));
     }
     // Nhãn ở thấp xếp trước; nhãn nào đè lên nhãn đã xếp thì đẩy lên trên
     const order = [...markers].sort((a, b) => b.sy - a.sy);
@@ -2320,7 +2330,9 @@ export async function createWorld(opts = {}) {
         if (Math.abs(p.x - m.sx) < (p.w + m.cw) / 2 + 6 && Math.abs(p.y - y) < m.ch + 4) y = p.y - m.ch - 4;
       }
       placed.push({ x: m.sx, y, w: m.cw });
-      const inBox = m.onScreen && (!mapRect || (y >= mapRect.top + 32 && y <= mapRect.bottom - 14));
+      const topLimit = mapRect ? Math.max(visTop + 26, mapRect.top + (narrow ? 118 : 34)) : 0;
+      const botLimit = mapRect ? Math.min(visBot - 6, mapRect.bottom - (narrow ? 44 : 18)) : innerHeight;
+      const inBox = m.onScreen && (!mapRect || (y >= topLimit && y <= botLimit));
       const visible = Boolean(show && inBox);
       if (m.chipShown !== visible) { m.chipShown = visible; m.chip.classList.toggle('is-shown', visible); }
       if (visible) {
