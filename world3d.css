@@ -43,7 +43,7 @@ html.world-3d #world3d {
   background: linear-gradient(180deg, rgb(246 252 254 / .9), rgb(238 248 252 / .82));
 }
 html.w3d-is-night #world3d .w3d-veil {
-  background: linear-gradient(180deg, rgb(8 19 40 / .72), rgb(12 28 56 / .62));
+  background: linear-gradient(180deg, rgb(8 19 40 / .52), rgb(12 28 56 / .44));
 }
 
 /* ---------- Khung bản đồ thành ô cửa nhìn xuống sa bàn ---------- */

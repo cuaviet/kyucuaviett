@@ -211,13 +211,13 @@ const SHOTS = [
   // cuộn xuống thì sa bàn xoay dần về góc nhìn chuẩn đúng lúc khung bản đồ hiện ra.
   { sel: '#home', inMap: true, target: [0.25, -0.15, -0.15], az: -0.75, el: 1.25, fit: 0.88, tod: 0, veil: 0 },
   { sel: '#memory-map', map: true, markers: 1, target: [0.25, -0.15, -0.15], az: 0, el: 0.84, fit: 0.89, tod: 0.06, veil: 0, show: 1 },
-  { sel: '#points', target: [2.2, 0, 0], az: -0.78, el: 0.56, span: 23, mSpan: 15, anchor: [0.5, 0.58], tod: 0.14, veil: 0.68 },
-  { sel: '#stories', target: [2.4, 0.1, -0.9], az: 0.48, el: 0.62, span: 16, mSpan: 10, anchor: [0.5, 0.5], tod: 0.26, veil: 0.6 },
-  { sel: '#gallery', target: [3.6, 0, 0], az: 1.2, el: 0.52, span: 21, mSpan: 13, anchor: [0.5, 0.56], tod: 0.38, veil: 0.68 },
-  { sel: '.creation', target: [-0.4, 0.2, -3.4], az: -0.42, el: 0.72, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.48, veil: 0.6 },
-  { sel: '#community-board', target: [3.8, 0.2, -3.4], az: 0.95, el: 0.52, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.58, veil: 0.6 },
-  { sel: '#passport', target: [0.3, -0.2, 0], az: 0.2, el: 1.05, fit: 0.86, mFit: 1.25, anchor: [0.5, 0.5], tod: 0.68, veil: 0.58 },
-  { sel: '#about', target: [-3.8, 0.4, 0.7], az: -0.95, el: 0.44, span: 14, mSpan: 9, anchor: [0.5, 0.5], tod: 0.8, veil: 0.62 },
+  { sel: '#points', target: [2.2, 0, 0], az: -0.78, el: 0.56, span: 23, mSpan: 15, anchor: [0.5, 0.58], tod: 0.14, veil: 0.46 },
+  { sel: '#stories', target: [2.4, 0.1, -0.9], az: 0.48, el: 0.62, span: 16, mSpan: 10, anchor: [0.5, 0.5], tod: 0.26, veil: 0.38 },
+  { sel: '#gallery', target: [3.6, 0, 0], az: 1.2, el: 0.52, span: 21, mSpan: 13, anchor: [0.5, 0.56], tod: 0.38, veil: 0.46 },
+  { sel: '.creation', target: [-0.4, 0.2, -3.4], az: -0.42, el: 0.72, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.48, veil: 0.38 },
+  { sel: '#community-board', target: [3.8, 0.2, -3.4], az: 0.95, el: 0.52, span: 17, mSpan: 11, anchor: [0.5, 0.5], tod: 0.58, veil: 0.38 },
+  { sel: '#passport', target: [0.3, -0.2, 0], az: 0.2, el: 1.05, fit: 0.86, mFit: 1.25, anchor: [0.5, 0.5], tod: 0.68, veil: 0.34 },
+  { sel: '#about', target: [-3.8, 0.4, 0.7], az: -0.95, el: 0.44, span: 14, mSpan: 9, anchor: [0.5, 0.5], tod: 0.8, veil: 0.4 },
   // Kết: nhìn từ phía biển về đất liền, mặt trời lặn sau sa bàn, đèn làng sáng
   { sel: '.closing', stage: '.w3d-stage', target: [0.6, -0.25, 0.1], az: 0.85, el: 0.38, fit: 0.96, tod: 1, veil: 0, show: 1 },
 ];

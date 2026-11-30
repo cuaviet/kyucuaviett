@@ -685,10 +685,15 @@ body.on-hero .site-header .btn-passport .passport-count {
 }
 
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .hero.hero-v2 :is(.hero-content, .hero-side) {
+  .hero.hero-v2 .hero-content {
     translate: 0 calc(var(--hero-scroll, 0) * -26px);
     opacity: calc(1 - var(--hero-scroll, 0) * 0.26);
     will-change: translate, opacity;
+  }
+
+  .hero.hero-v2 .hero-side {
+    translate: 0 calc(var(--hero-scroll, 0) * -18px);
+    transform-style: preserve-3d;
   }
 }
 
@@ -748,14 +753,17 @@ body.on-hero .site-header .btn-passport .passport-count {
    17. Khắc phục đồng bộ bố cục, tương phản, bo góc hộp thoại & căn hàng thẻ
    ========================================================================== */
 
-/* 17a. Khung kính nhẹ sau cột thẻ bên phải Hero & vị trí nút Nguồn ảnh / menu di động */
+/* 17a. Nền viên tối gọn cho số liệu Hero (giữ nguyên kính khúc xạ & nghiêng 3D thẻ Chạm) & menu di động */
 .hero.hero-v2 .hero-side {
-  padding: 14px;
-  border-radius: 24px;
-  background: linear-gradient(155deg, rgb(6 28 38 / .44), rgb(6 28 38 / .22));
-  border: 1px solid rgb(255 255 255 / .18);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
+  transform-style: preserve-3d;
+}
+
+.hero.hero-v2 .hero-stats {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgb(6 26 36 / .46);
+  border: 1px solid rgb(255 255 255 / .22);
+  box-shadow: 0 8px 22px rgb(3 18 28 / .24);
 }
 
 @media (max-width: 900px) {
