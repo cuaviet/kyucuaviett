@@ -7,9 +7,9 @@
  *
  * - 5 Chạm đặt đúng toạ độ (theo stationLocations trong app.js). Bấm một Chạm: máy quay bay tới rồi mở Chạm,
  *   đóng Chạm thì bay về toàn cảnh. Bộ lọc chủ đề ẩn/hiện Chạm như bản đồ cũ.
- * - Nút "Sa bàn" quay về sa bàn minh hoạ (3D hoặc 2D); lựa chọn được nhớ trong trình duyệt.
- * - Chỉ chạy khi có khoá/mã và máy có WebGL2 tăng tốc phần cứng. Bản đồ chỉ được tải khi người xem cuộn tới gần
- *   khung bản đồ (mỗi lần tải tính một lượt trong hạn mức miễn phí).
+ * - Trang luôn mở "Sa bàn" trước (3D hoặc 2D). Bản đồ thật chỉ được tải khi người xem bấm "Bản đồ thật"
+ *   (mỗi lần tải tính một lượt trong hạn mức miễn phí), nên không tốn lượt với người chỉ xem sa bàn.
+ * - Chỉ chạy khi có khoá/mã và máy có WebGL2 tăng tốc phần cứng.
  * - Bản đồ mặc định đứng yên: rê/lăn chuột hay vuốt qua chỉ cuộn trang; bấm ghim để mở Chạm, bấm bản đồ để xoay/phóng,
  *   "Xong" (Esc, hoặc rời chuột khỏi bản đồ) để khoá lại.
  * - Không tải được (mã sai, hết lượt, mất mạng): tự quay về sa bàn và báo ngắn.
@@ -67,8 +67,8 @@ function stationInfo(id) {
   };
 }
 const isFiltered = id => Boolean(document.querySelector(`#map-pins .map-pin[data-id="${id}"]`)?.classList.contains('filtered'));
-function readPref() { try { return localStorage.getItem(PREF); } catch { return null; } }
-function writePref(value) { try { localStorage.setItem(PREF, value); } catch { /* chế độ riêng tư */ } }
+// Bản trước nhớ lựa chọn "Bản đồ thật" trong trình duyệt; nay lần nào cũng mở sa bàn trước nên xoá giá trị cũ
+try { localStorage.removeItem(PREF); } catch { /* chế độ riêng tư */ }
 function hasWebGL2(allowSoftware) {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !allowSoftware });
@@ -137,8 +137,8 @@ function init() {
   const bar = document.createElement('div');
   bar.className = 'map-mode';
   bar.innerHTML = `<div class="map-mode-switch" role="group" aria-label="Kiểu bản đồ">
-      <button type="button" data-mode="thuc" aria-pressed="false" title="Ảnh vệ tinh thật (dữ liệu Google), xem 3D">${ICON_GLOBE}<span>Bản đồ thật</span></button>
       <button type="button" data-mode="sa-ban" aria-pressed="false" title="Sa bàn minh hoạ">${ICON_CUBE}<span>Sa bàn</span></button>
+      <button type="button" data-mode="thuc" aria-pressed="false" title="Ảnh vệ tinh thật (dữ liệu Google), xem 3D">${ICON_GLOBE}<span>Bản đồ thật</span></button>
     </div>
     <button type="button" class="map-mode-home" aria-label="Về toàn cảnh Cửa Việt" title="Về toàn cảnh" hidden>${ICON_HOME}</button>`;
   const note = document.createElement('p');
@@ -153,12 +153,12 @@ function init() {
   // Dòng chú thích dưới bản đồ: sa bàn là minh hoạ, còn bản đồ thật đặt Chạm theo toạ độ thực tế
   const footnote = [...(document.querySelector('.map-footnote span')?.childNodes || [])].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
   const footnoteText = footnote?.textContent || '';
-  let mode = forced === 'thuc' ? 'thuc' : readPref() === 'sa-ban' ? 'sa-ban' : 'thuc';
+  // Mặc định mở sa bàn; ?bando=thuc (khi trình chiếu) mở thẳng bản đồ thật
+  let mode = forced === 'thuc' ? 'thuc' : 'sa-ban';
   let near = false, failed = false, view = null, creating = null, noteTimer = 0;
 
-  function setMode(next, remember) {
+  function setMode(next) {
     mode = next;
-    if (remember) writePref(next);
     const real = mode === 'thuc' && !failed;
     root.classList.toggle('real-map-on', real);
     box.hidden = !real;
@@ -170,7 +170,7 @@ function init() {
     if (real && near) ensureMap();
     if (real) view?.resume?.();
   }
-  for (const b of switchButtons) b.addEventListener('click', () => setMode(b.dataset.mode, true));
+  for (const b of switchButtons) b.addEventListener('click', () => setMode(b.dataset.mode));
   homeButton.addEventListener('click', () => view?.home());
 
   function fail(reason) {
@@ -180,7 +180,7 @@ function init() {
     console.warn('Bản đồ thật chưa tải được, trang dùng sa bàn:', why);
     realButton.disabled = true;
     realButton.title = 'Bản đồ thật tạm thời chưa tải được';
-    setMode('sa-ban', false);
+    setMode('sa-ban');
     note.textContent = 'Bản đồ thật tạm thời chưa tải được (có thể đã hết lượt dùng miễn phí). Trang đang hiện sa bàn.';
     note.hidden = false;
     clearTimeout(noteTimer);
@@ -206,7 +206,7 @@ function init() {
       .catch(fail);
   }
 
-  setMode(mode, false);
+  setMode(mode);
 }
 
 /* Bấm Chạm: bay tới rồi mở (qua nút Chạm của bản đồ cũ); đóng Chạm thì bay về toàn cảnh */
