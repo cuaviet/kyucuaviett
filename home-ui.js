@@ -28,9 +28,23 @@
     });
   }
 
-  /* 1b. Thanh trên cùng trong suốt khi đang ở ảnh đầu trang */
+  /* 1b. Thanh trên cùng trong suốt khi đang ở ảnh đầu trang + thanh tiến trình đọc + né nút Về đầu trang */
   const hero = document.querySelector('.hero');
   const topBar = document.querySelector('.site-header');
+  const toTopBtn = document.querySelector('.to-top');
+  const footerEl = document.querySelector('.footer');
+  const mapCanvasEl = document.querySelector('.map-canvas');
+  let progressBar = null;
+  if (topBar && !topBar.querySelector('.scroll-progress')) {
+    progressBar = document.createElement('span');
+    progressBar.className = 'scroll-progress';
+    progressBar.setAttribute('aria-hidden', 'true');
+    topBar.append(progressBar);
+  }
+  const navLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"], .mobile-bottom a[href^="#"]')];
+  const trackedIds = [...new Set(navLinks.map(a => a.getAttribute('href')?.slice(1)).filter(Boolean))];
+  const trackedSections = trackedIds.map(id => document.getElementById(id)).filter(Boolean);
+
   if (hero && topBar) {
     let ticking = false;
     const update = () => {
@@ -40,6 +54,38 @@
       document.body.classList.toggle('on-hero', onHero);
       // Đã cuộn khỏi mép trên: thanh trên cùng thành tấm kính tối (chữ ảnh đầu trang không đè lên logo)
       document.body.classList.toggle('hero-scrolled', onHero && window.scrollY > 6);
+
+      if (progressBar) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBar.style.setProperty('--scroll-progress', pct.toFixed(4));
+      }
+
+      if (toTopBtn) {
+        let avoid = false;
+        if (footerEl) {
+          const fr = footerEl.getBoundingClientRect();
+          if (fr.top < window.innerHeight - 12) avoid = true;
+        }
+        if (!avoid && mapCanvasEl && window.innerWidth <= 700) {
+          const mr = mapCanvasEl.getBoundingClientRect();
+          if (mr.bottom > window.innerHeight - 130 && mr.bottom < window.innerHeight + 20) avoid = true;
+        }
+        toTopBtn.classList.toggle('is-avoiding', avoid);
+      }
+
+      if (trackedSections.length) {
+        const probeY = window.innerHeight * 0.36;
+        let currentId = '';
+        for (const sec of trackedSections) {
+          const r = sec.getBoundingClientRect();
+          if (r.top <= probeY && r.bottom >= 90) currentId = sec.id;
+        }
+        for (const link of navLinks) {
+          const match = !onHero && currentId && link.getAttribute('href') === `#${currentId}`;
+          link.classList.toggle('is-current', match);
+        }
+      }
     };
     window.addEventListener('scroll', () => {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
@@ -107,6 +153,51 @@
         card.style.removeProperty('--tilt-x');
         card.style.removeProperty('--tilt-y');
       });
+    }
+  }
+
+  /* 1e. Nghiêng 3D nhẹ cho sổ Hộ chiếu và đếm số khi cuộn tới phần giới thiệu */
+  const passportBanner = document.querySelector('.passport-banner');
+  const passportBook = passportBanner?.querySelector('.passport-book');
+  if (passportBanner && passportBook && canHover.matches && !calm.matches) {
+    passportBanner.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return;
+      const r = passportBanner.getBoundingClientRect();
+      const px = (event.clientX - r.left) / r.width - 0.5;
+      const py = (event.clientY - r.top) / r.height - 0.5;
+      passportBook.style.setProperty('--book-rx', (py * -9).toFixed(2) + 'deg');
+      passportBook.style.setProperty('--book-ry', (px * 12).toFixed(2) + 'deg');
+    }, { passive: true });
+    passportBanner.addEventListener('pointerleave', () => {
+      passportBook.style.removeProperty('--book-rx');
+      passportBook.style.removeProperty('--book-ry');
+    });
+  }
+
+  const statsBox = document.querySelector('.editorial-stats');
+  if (statsBox && 'IntersectionObserver' in window && !calm.matches) {
+    const nums = [...statsBox.querySelectorAll('b')].map(el => ({
+      el,
+      target: parseInt(el.textContent.trim(), 10) || 0,
+      pad: el.textContent.trim().length,
+    })).filter(x => x.target > 0);
+    if (nums.length) {
+      const obs = new IntersectionObserver(entries => {
+        if (!entries.some(e => e.isIntersecting)) return;
+        obs.disconnect();
+        const start = performance.now(), dur = 620;
+        const step = now => {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          for (const item of nums) {
+            const val = Math.round(item.target * ease);
+            item.el.textContent = String(val).padStart(item.pad, '0');
+          }
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, { threshold: 0.4 });
+      obs.observe(statsBox);
     }
   }
 

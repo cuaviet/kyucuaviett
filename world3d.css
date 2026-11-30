@@ -51,13 +51,13 @@ html.world-3d .map-canvas:active { cursor: grabbing; }
 html.world-3d .map-canvas::before,
 html.world-3d .map-canvas::after { opacity: 0 !important; }
 .map-canvas :is(.landscape, #map-pins, .map-key) {
-  transition: opacity .5s ease, visibility 0s;
+  transition: opacity .24s ease, visibility 0s;
 }
 html.world-3d .map-canvas :is(.landscape, #map-pins, .map-key) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .5s ease, visibility 0s linear .5s;
+  transition: opacity .24s ease, visibility 0s linear .24s;
 }
 
 /* ---------- Sân khấu cho sa bàn hoàng hôn ở phần kết ---------- */
@@ -190,6 +190,7 @@ html.world-3d .w3d-stage { display: block; height: clamp(240px, 46vh, 460px); po
   .world-chip:is(:hover, :focus-visible, .is-hover) .chip-card {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
     transform: translate(-50%, 0) scale(1);
     transition: opacity .22s ease, transform .28s cubic-bezier(.2, .9, .3, 1.2), visibility 0s;
   }

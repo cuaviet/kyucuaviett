@@ -48,8 +48,8 @@ const FALLBACK = {
 // Tâm cụm 5 Chạm. Máy tính (khung rộng): nhìn từ đất liền ra biển (hướng Đông) để chiều Bắc–Nam dài nhất của cụm
 // trải ngang khung; điện thoại (khung dọc): nhìn lên hướng Bắc, nghiêng ít để các ghim không dồn vào nhau.
 const CENTER = { lat: 16.9057, lng: 107.1880 };
-const OVERVIEW = { ...CENTER, range: 2050, tilt: 52, heading: 90 };
-const OVERVIEW_NARROW = { ...CENTER, lng: 107.1893, range: 2900, tilt: 42, heading: 0 };
+const OVERVIEW = { ...CENTER, lat: 16.9046, range: 2350, tilt: 52, heading: 90 };
+const OVERVIEW_NARROW = { ...CENTER, lng: 107.1885, range: 3320, tilt: 42, heading: 0 };
 const START = { ...CENTER, range: 16000, tilt: 10, heading: -35 };
 const CLOSE = { range: 760, tilt: 62 };
 const BOUNDS = { north: 17.0, south: 16.81, east: 107.31, west: 107.07 };
@@ -115,7 +115,7 @@ const CSS = `
 html.real-map-on .map-caption{z-index:6}
 html.real-map-on .world-map-tools,html.real-map-on .world-map-hint,html.real-map-on .world-map-switch,html.real-map-on .map-key{display:none!important}
 @media (max-width:650px){.map-mode{top:12px;right:12px;gap:6px}.map-mode button{font-size:12px;padding:0 11px;min-height:34px}
-  .map-mode-home{width:40px;height:40px}.map-mode-note{top:58px;right:12px;left:12px;max-width:none}}
+  .map-mode-home{width:40px;height:40px}.map-mode-note{top:92px;right:12px;left:12px;max-width:none}}
 @media (prefers-reduced-transparency:reduce){.map-mode-switch,.map-mode-home{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff!important}}
 @media print{.map-mode,.real-map{display:none!important}}
 `;

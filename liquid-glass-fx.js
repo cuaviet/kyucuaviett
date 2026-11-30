@@ -20,8 +20,13 @@
     root.style.setProperty('--lg-header-h', Math.round(height) + 'px');
   }
   syncHeader();
-  if (header && 'ResizeObserver' in window) new ResizeObserver(syncHeader).observe(header);
-  else window.addEventListener('resize', syncHeader);
+  if (header && 'ResizeObserver' in window) {
+    let headerRaf = 0;
+    new ResizeObserver(() => {
+      if (headerRaf) return;
+      headerRaf = requestAnimationFrame(() => { headerRaf = 0; syncHeader(); });
+    }).observe(header);
+  } else window.addEventListener('resize', syncHeader);
 
   /* 1b. Đánh dấu lúc đang cuộn để tạm tắt hiệu ứng nặng */
   let scrollTimer = 0;
@@ -197,12 +202,20 @@
     el.classList.add('lg-refract');
   }
 
+  let lensRaf = 0;
+  const queuedLenses = new Set();
   const observer = new ResizeObserver(entries => {
     if (reduceTransparency.matches) return;
-    for (const entry of entries) {
-      const config = entry.target.__lgLens;
-      if (config) buildLens(entry.target, config[0], config[1]);
-    }
+    for (const entry of entries) queuedLenses.add(entry.target);
+    if (lensRaf) return;
+    lensRaf = requestAnimationFrame(() => {
+      lensRaf = 0;
+      for (const el of queuedLenses) {
+        const config = el.__lgLens;
+        if (config && el.isConnected) buildLens(el, config[0], config[1]);
+      }
+      queuedLenses.clear();
+    });
   });
 
   function attach() {

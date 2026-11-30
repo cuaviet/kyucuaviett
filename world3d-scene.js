@@ -940,7 +940,7 @@ export async function createWorld(opts = {}) {
   const moored = [];        // { mesh, index, x, z, yaw, phase }
   const sailing = [];       // { mesh, curve, speed, offset, lamp, wakes }
   let mooredRipples = null;
-  let beaconPivot = null, beaconSweepMat = null;
+  let beaconPivot = null, beaconSweepMat = null, beaconGlow = null;
 
   function bankZNorth(x) {
     const rz = riverZ(x);
@@ -993,6 +993,11 @@ export async function createWorld(opts = {}) {
     });
     const sweepGeo = new THREE.ConeGeometry(0.55, 2.2, 14, 1, true).translate(0, -1.1, 0).rotateZ(PI / 2);
     beaconPivot.add(new THREE.Mesh(sweepGeo, beaconSweepMat));
+    beaconGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, color: '#ffd98a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false,
+    }));
+    beaconGlow.scale.setScalar(0.55);
+    beaconPivot.add(beaconGlow);
     beaconPivot.visible = false;
     island.add(beaconPivot);
     // Chợ cá: mái xanh rộng cạnh kè
@@ -1725,15 +1730,16 @@ export async function createWorld(opts = {}) {
       m.group.scale.setScalar(Math.max(0.001, smooth(0, 1, mw)));
       m.group.position.y = m.y + (1 - drop) * 3.2;
       const bob = Math.sin(t * 1.8 + m.id) * 0.04;
-      m.head.position.y = m.ring.position.y = m.halo.position.y = m.glow.position.y = HEAD_Y + bob;
-      m.halo.rotation.y = t * 0.95 + m.id;
+      const target = m.hover ? 1.32 : m.active ? 1.15 : 1;
+      m.scale += (target - m.scale) * 0.25;
+      const lift = (m.scale - 1) * 0.35;
+      m.head.position.y = m.ring.position.y = m.halo.position.y = m.glow.position.y = HEAD_Y + bob + lift;
+      m.halo.rotation.y = t * (m.hover ? 1.7 : 0.95) + m.id;
       m.halo.rotation.x = PI * 0.34 + Math.sin(t * 1.2 + m.id) * 0.14;
       const k = (t * 0.55 + m.id * 0.21) % 1;
       m.pulse.scale.setScalar(1 + k * 2.4);
-      m.pulse.material.opacity = (1 - k) * (m.filtered ? 0.1 : 0.5);
-      m.beam.material.opacity = (m.filtered ? 0.06 : m.hover ? 0.62 : 0.28 + Math.sin(t * 2 + m.id) * 0.05) * drop;
-      const target = m.hover ? 1.32 : m.active ? 1.15 : 1;
-      m.scale += (target - m.scale) * 0.25;
+      m.pulse.material.opacity = (1 - k) * (m.filtered ? 0.1 : m.hover ? 0.72 : 0.5);
+      m.beam.material.opacity = (m.filtered ? 0.06 : m.hover ? 0.68 : 0.28 + Math.sin(t * 2 + m.id) * 0.05) * drop;
       m.head.scale.setScalar(m.scale);
       m.ring.scale.setScalar(m.scale);
       m.halo.scale.setScalar(m.scale * (m.hover ? 1.14 : 1));
@@ -1772,8 +1778,12 @@ export async function createWorld(opts = {}) {
     }
     if (beaconPivot && beaconSweepMat) {
       beaconPivot.rotation.y = t * 0.85;
-      beaconPivot.visible = uniforms.uNight.value > 0.02 && grow > 0.5;
+      const bVis = uniforms.uNight.value > 0.02 && grow > 0.5;
+      beaconPivot.visible = bVis;
       beaconSweepMat.opacity = uniforms.uNight.value * 0.34 * smooth(0.5, 0.85, grow);
+      if (beaconGlow) {
+        beaconGlow.material.opacity = uniforms.uNight.value * (0.65 + 0.25 * Math.sin(t * 3.2)) * smooth(0.5, 0.85, grow);
+      }
     }
     if (mists.length) {
       const mistFade = (1 - smooth(0.16, 0.48, cur.tod ?? 0)) * smooth(0.35, 0.8, grow);
@@ -1841,14 +1851,16 @@ export async function createWorld(opts = {}) {
     for (const m of markers) { m.cw = m.chip.offsetWidth || 120; m.ch = m.chip.offsetHeight || 32; }
   }
   function updateChips() {
-    const show = state.enabled && mapWeight > 0.6 && fly.weight < 0.3 && uniforms.uGrow.value > 0.9 && mapRect &&
-      mapRect.bottom > 60 && mapRect.top < innerHeight - 60;
+    const visTop = mapRect ? Math.max(mapRect.top, 76) : 0;
+    const visBot = mapRect ? Math.min(mapRect.bottom, innerHeight - 16) : 0;
+    const show = state.enabled && mapWeight > 0.62 && fly.weight < 0.3 && uniforms.uGrow.value > 0.9 && mapRect &&
+      (visBot - visTop) >= Math.min(mapRect.height * 0.45, 220);
     const placed = [];
     for (const m of markers) {
       tmp.set(m.x, m.group.position.y + m.head.position.y + 0.24, m.z).project(camera);
       m.sx = (tmp.x + 1) / 2 * view.w;
       m.sy = (1 - tmp.y) / 2 * view.h;
-      m.onScreen = tmp.z < 1 && (!mapRect || (m.sx > mapRect.left - 20 && m.sx < mapRect.right + 20 && m.sy > mapRect.top - 10 && m.sy < mapRect.bottom + 10));
+      m.onScreen = tmp.z < 1 && (!mapRect || (m.sx > mapRect.left + 20 && m.sx < mapRect.right - 20 && m.sy > mapRect.top + 20 && m.sy < mapRect.bottom - 10));
     }
     // Nhãn ở thấp xếp trước; nhãn nào đè lên nhãn đã xếp thì đẩy lên trên
     const order = [...markers].sort((a, b) => b.sy - a.sy);
@@ -1858,7 +1870,8 @@ export async function createWorld(opts = {}) {
         if (Math.abs(p.x - m.sx) < (p.w + m.cw) / 2 + 6 && Math.abs(p.y - y) < m.ch + 4) y = p.y - m.ch - 4;
       }
       placed.push({ x: m.sx, y, w: m.cw });
-      const visible = show && m.onScreen;
+      const inBox = m.onScreen && (!mapRect || (y >= mapRect.top + 32 && y <= mapRect.bottom - 14));
+      const visible = Boolean(show && inBox);
       if (m.chipShown !== visible) { m.chipShown = visible; m.chip.classList.toggle('is-shown', visible); }
       if (visible) {
         const tx = Math.round(m.sx * 10) / 10, ty = Math.round(y * 10) / 10;
@@ -2070,7 +2083,11 @@ export async function createWorld(opts = {}) {
   addEventListener('pointermove', onPointer, { passive: true });
   addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onVisibility);
-  const ro = new ResizeObserver(() => { layoutDirty = true; wake(); });
+  let roRaf = 0;
+  const ro = new ResizeObserver(() => {
+    if (roRaf) return;
+    roRaf = requestAnimationFrame(() => { roRaf = 0; layoutDirty = true; wake(); });
+  });
   ro.observe(document.body);
   const pinsHost = document.getElementById('map-pins');
   const mo = new MutationObserver(syncPins);
