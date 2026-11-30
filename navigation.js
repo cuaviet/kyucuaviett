@@ -288,7 +288,7 @@ function topicMarkup(items) {
 let mediaCatalog;
 function loadMediaCatalog() {
   if (!mediaCatalog) {
-    mediaCatalog = fetch('media-catalog.json?v=15').then(response => {
+    mediaCatalog = fetch('media-catalog.json?v=16').then(response => {
       if (!response.ok) throw new Error('Không tải được danh sách video.');
       return response.json();
     }).catch(error => {
@@ -303,9 +303,36 @@ function formatTime(seconds) {
   return Math.floor(seconds / 60) + ':' + two(seconds % 60);
 }
 
+// Chú thích dưới từng video: ai kể, nhóm phỏng vấn ngày nào (thông tin nhóm dự án cung cấp ngày 30/11/2026)
+const videoCaptions = {
+  'cham-1': 'Lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 26/11/2026.',
+  'cham-2': 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 25/11/2026. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.',
+  'cham-2-tu-lieu': 'Đoạn phim tư liệu do nhóm dự án sưu tầm; phần mở đầu có tiêu đề “Theo dòng lịch sử”. Chưa xác định đơn vị sản xuất bản gốc.',
+  'cham-3-quyen': 'Ký ức chiến tranh qua lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 24/11/2026.',
+  'cham-4': 'Lời kể của bác Bùi Đình Chiến. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 27/11/2026.',
+  'cham-5': 'Lời kể của bạn Phan Thị Diệu Mơ, học sinh lớp 12A2. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 15/11/2026.'
+};
+const videoTitles = {1: 'Phỏng vấn ông Võ Linh Quyền', 4: 'Phỏng vấn bác Bùi Đình Chiến', 5: 'Phỏng vấn bạn Phan Thị Diệu Mơ'};
+
 function mediaShell(key, title) {
   return `<div class="station-video" data-video="${key}" data-video-title="${esc(title)}"><p role="status">Đang chuẩn bị video…</p></div>`;
 }
+
+// Video YouTube (Chạm 05): chỉ hiện ảnh đại diện; trình phát YouTube (chế độ không cookie) chỉ tải khi người xem bấm phát.
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-action="yt-play"]');
+  if (!button || !/^[\w-]{11}$/.test(button.dataset.yt || '')) return;
+  const frame = document.createElement('iframe');
+  frame.className = 'yt-frame';
+  frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.yt}?autoplay=1&rel=0&playsinline=1&hl=vi`;
+  frame.title = button.dataset.ytTitle || 'Video trên YouTube';
+  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  // YouTube cần biết trang nhúng (gửi tên miền, không gửi đường dẫn), nếu không sẽ báo “Lỗi 153”.
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.allowFullscreen = true;
+  button.replaceWith(frame);
+  frame.focus();
+});
 
 function initPlayer(container) {
   loadMediaCatalog().then(async catalog => {
@@ -327,11 +354,7 @@ function initPlayer(container) {
     container.innerHTML = `<figure>${choices}<video controls playsinline preload="none" aria-label="${esc(title)}">Trình duyệt chưa hỗ trợ phát video.</video>
       <p class="media-notice" role="status" hidden>Video tạm thời chưa tải được. <button type="button" class="btn btn-outline">Thử lại</button></p>
       <div class="video-toolbar"><button type="button" class="btn btn-primary video-toggle">Phát video</button></div>
-      <figcaption>${key === 'cham-4' ? 'Phỏng vấn bác Chiến.' : key === 'cham-2-tu-lieu'
-        ? 'Đoạn phim tư liệu do nhóm dự án sưu tầm; phần mở đầu có tiêu đề “Theo dòng lịch sử”. Chưa xác định đơn vị sản xuất bản gốc.'
-        : key === 'cham-2'
-        ? 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.'
-        : 'Video tư liệu do nhóm dự án cung cấp.' + (clips.length > 1 ? ' Bạn có thể chuyển đến từng phần hoặc phát liên tục từ đầu.' : '')}</figcaption></figure>`;
+      <figcaption>${videoCaptions[key] || 'Video tư liệu do nhóm dự án cung cấp.'}${clips.length > 1 ? ' Bạn có thể chuyển đến từng phần hoặc phát liên tục từ đầu.' : ''}</figcaption></figure>`;
     const video = $('video', container);
     const notice = $('.media-notice', container);
     const toggle = $('.video-toggle', container);
@@ -424,7 +447,7 @@ stepMarkup = function (point) {
   // Chỉ để trống bước “Nghe người thật kể” của Chạm 3.
   // Các bước khác của Chạm 3 vẫn hoạt động bình thường.
   if (id === 3 && currentStep === 3) {
-    return `<div class="station-body"><h3>Nghe người thật kể</h3><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Video nghe người thật kể tại Chạm 3" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video><p class="source-note">Video do nhóm dự án CHẠM CỬA VIỆT cung cấp.</p></div>`;
+    return `<div class="station-body"><h3>Nghe người thật kể</h3><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video><p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 24/11/2026.</p></div>`;
   }
   if (currentStep === 3 && id === 2) {
     // Chỉ hiển thị đúng video + ảnh chuyển từ Chạm 03; không dùng tư liệu Chạm 02 cũ.
@@ -437,7 +460,7 @@ stepMarkup = function (point) {
   if (currentStep === 3) {
     const prompts = id >= 3 ? stationDocuments[id][4].html : '';
     return `<div class="station-body"><h3>Nghe người thật kể</h3>
-      ${mediaShell('cham-' + id, id === 4 ? 'Phỏng vấn bác Chiến' : 'Nghe người thật kể — Chạm ' + two(id))}
+      ${mediaShell('cham-' + id, videoTitles[id] || 'Nghe người thật kể — Chạm ' + two(id))}
       <div class="read-prompt"><strong>Sau khi xem</strong><p>${interviewPrompts[id - 1]}</p></div>
       ${prompts ? `<div class="station-topics"><details><summary>Gợi ý phỏng vấn</summary>${prompts}</details></div>` : ''}
       <div class="station-quicklinks"><button class="btn btn-outline" data-action="step" data-step="6">Ghi lại cảm nhận</button><button class="btn btn-outline" data-action="step" data-step="4">Mở phần khám phá</button></div></div>`;
@@ -466,7 +489,7 @@ stepMarkup = function (point) {
     // Mở sẵn bốn khu vực tải ảnh; không giấu biểu mẫu trong các thẻ details đóng.
     // Giữ nguyên chức năng lưu ảnh vào Firebase và duyệt của giáo viên.
     return `<div class="station-body cham-five-explore"><h3>Bốn không gian sáng tạo</h3>
-      <figure class="station-monument"><img src="${stationAssets['5_image1']}" alt="Dải bờ biển Cửa Việt nhìn từ trên cao"><figcaption>Bờ biển Cửa Việt · Góc nhìn hôm nay.</figcaption></figure>
+      <figure class="station-monument"><img src="${stationAssets['5_image1']}" width="1080" height="720" alt="Dải bờ biển Cửa Việt nhìn từ trên cao" loading="lazy" decoding="async"><figcaption>Bờ biển Cửa Việt · Góc nhìn hôm nay.</figcaption></figure>
       <p class="cham-five-upload-guide">Chọn một trong bốn chủ đề dưới đây để tải ảnh, ghi chú và chia sẻ. Các mục tải ảnh được mở sẵn để bạn dễ sử dụng.</p>
       <div class="cham-five-upload-grid">${creativeTopics.map(([title, description], index) =>
         `<section class="cham-five-upload-card" aria-labelledby="cham-five-upload-title-${index}">

@@ -304,10 +304,10 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "assets/cham-5-bai-bien-cong-chao-net.webp": {
-    "caption": "Cổng chào và bãi biển Cửa Việt nhìn từ trên cao.",
-    "label": "Khung hình có dấu Review Quảng Trị. Chưa xác minh người quay và ngày ghi hình. Nhóm dự án làm nét lại bằng phần mềm.",
-    "aliases": ["assets/cham-5-bai-bien-cong-chao-2026.jpg"],
+  "https://i.ytimg.com/vi/dxXMQmYV5es/maxresdefault.jpg": {
+    "caption": "Cổng chào và bãi biển Cửa Việt nhìn từ trên cao, trong chương trình “Một thoáng quê hương: Biển Cửa Việt” (video 1:52).",
+    "label": "Báo và Phát thanh, Truyền hình Quảng Trị (QRTV) · xem trên YouTube",
+    "url": "https://www.youtube.com/watch?v=dxXMQmYV5es",
     "locations": [
       "Chạm 5"
     ]
