@@ -16,6 +16,7 @@ html.world-3d #world3d {
   transition: opacity .9s ease, visibility 0s;
 }
 #world3d .w3d-canvas,
+#world3d .w3d-night,
 #world3d .w3d-dusk,
 #world3d .w3d-veil {
   position: absolute;
@@ -26,6 +27,11 @@ html.world-3d #world3d {
   height: 100lvh;
 }
 #world3d .w3d-canvas { display: block; }
+/* Đêm sao: nền trời biển sâu thăm thẳm lúc chọn Đêm sao */
+#world3d .w3d-night {
+  opacity: var(--w3d-night, 0);
+  background: radial-gradient(110% 80% at 62% 12%, #193866 0%, #0d203f 48%, #071226 100%);
+}
 /* Hoàng hôn: nền trang ấm dần ở cuối hành trình */
 #world3d .w3d-dusk {
   opacity: var(--w3d-dusk, 0);
@@ -35,6 +41,9 @@ html.world-3d #world3d {
 #world3d .w3d-veil {
   opacity: var(--w3d-veil, 0);
   background: linear-gradient(180deg, rgb(246 252 254 / .9), rgb(238 248 252 / .82));
+}
+html.w3d-is-night #world3d .w3d-veil {
+  background: linear-gradient(180deg, rgb(8 19 40 / .72), rgb(12 28 56 / .62));
 }
 
 /* ---------- Khung bản đồ thành ô cửa nhìn xuống sa bàn ---------- */
@@ -216,68 +225,254 @@ html.world-3d .w3d-stage { display: block; height: clamp(240px, 46vh, 460px); po
 }
 
 /* ---------- Nút điều khiển trong khung bản đồ ---------- */
+.world-map-tod,
 .world-map-tools,
-.world-map-hint { display: none; }
+.world-map-hint,
+.world-tour-hud { display: none; }
+
+html.world-3d .world-map-tod {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / .9);
+  border-radius: 999px;
+  background: rgb(255 255 255 / .84);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: 0 8px 20px rgb(16 64 76 / .14);
+}
+.world-map-tod button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #1c474d;
+  font: 600 11.5px/1 'Be Vietnam Pro', system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.world-map-tod button:hover { background: rgb(16 116 122 / .1); }
+.world-map-tod button[aria-pressed="true"] {
+  background: #106c72;
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(16 108 114 / .28);
+}
+.world-map-tod button:focus-visible { outline: 2px solid #17616a; outline-offset: 2px; }
+
 html.world-3d .world-map-tools {
   position: absolute;
   right: 16px;
   bottom: 16px;
   z-index: 6;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 5px;
 }
 .world-map-tools button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 12px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
   border: 1px solid rgb(255 255 255 / .92);
   border-radius: 999px;
   background: rgb(255 255 255 / .86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow: 0 6px 16px rgb(20 70 82 / .14);
   color: #173a40;
   font: 600 12px/1 'Be Vietnam Pro', system-ui, sans-serif;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background .2s ease, box-shadow .2s ease;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
-.world-map-tools button:hover { background: #fff; box-shadow: 0 8px 20px rgb(20 70 82 / .2); }
+.world-map-tools button:hover { background: #fff; box-shadow: 0 8px 20px rgb(20 70 82 / .22); transform: translateY(-1px); }
+.world-map-tools button[aria-pressed="true"] {
+  background: #106c72;
+  border-color: #106c72;
+  color: #fff;
+  box-shadow: 0 6px 18px rgb(16 108 114 / .32);
+}
+.world-map-tools .w3d-tour-btn { padding: 0 13px; font-weight: 700; }
 .world-map-tools button:focus-visible { outline: 2px solid #17616a; outline-offset: 2px; }
-.world-map-tools svg { width: 18px; height: 18px; }
+.world-map-tools svg { width: 17px; height: 17px; flex: none; }
+
 html.world-3d .world-map-hint {
   position: absolute;
-  left: 18px;
-  bottom: 22px;
+  left: 16px;
+  bottom: 62px;
   z-index: 6;
   display: block;
-  max-width: calc(100% - 170px);
+  max-width: calc(100% - 32px);
   margin: 0;
   padding: 7px 12px;
   border-radius: 999px;
-  background: rgb(255 255 255 / .78);
+  background: rgb(255 255 255 / .82);
   color: #2b5158;
   font: 500 12px/1.3 'Be Vietnam Pro', system-ui, sans-serif;
   pointer-events: none;
-  transition: opacity .6s ease;
+  transition: opacity .5s ease;
 }
-html.world-3d .world-map-hint.is-used { opacity: 0; }
+html.world-3d .world-map-hint.is-used,
+html.world-3d .map-canvas.is-touring .world-map-hint { opacity: 0; }
+
+/* Thẻ hướng dẫn chuyến bay 3D qua 5 Chạm */
+html.world-3d .world-tour-hud:not([hidden]) {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 64px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 11px 14px;
+  border: 1px solid rgb(255 255 255 / .92);
+  border-radius: 16px;
+  background: rgb(255 255 255 / .9);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow: 0 14px 32px rgb(16 58 68 / .22);
+  color: #173a40;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  animation: w3d-hud-in .28s cubic-bezier(.2, .9, .3, 1);
+}
+@keyframes w3d-hud-in {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tour-meta { display: grid; gap: 2px; min-width: 0; }
+.tour-badge { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #0e6f74; }
+.tour-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-sub { font-size: 11.5px; color: #3d6166; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-actions { display: flex; align-items: center; gap: 5px; flex: none; }
+.tour-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgb(23 74 82 / .16);
+  border-radius: 999px;
+  background: rgb(255 255 255 / .88);
+  color: #173a40;
+  font: 700 13px/1 'Be Vietnam Pro', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.tour-actions button:hover { background: #e8f5f6; }
+.tour-actions .tour-open-btn {
+  padding: 0 12px;
+  border-color: #106c72;
+  background: #106c72;
+  color: #fff;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.tour-actions .tour-open-btn:hover { background: #0c555a; }
+
+html.real-map-on :is(.world-map-tod, .world-map-tools, .world-map-hint, .world-tour-hud) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Thích ứng tương phản khi sa bàn chuyển sang Đêm sao */
+html.w3d-is-night :is(.section-heading h2, .section-intro, .result-count, .points-collapse > p,
+    .closing h2, .map-footnote, .map-footnote a, .map-search-status) {
+  color: #f0f6ff !important;
+  text-shadow: 0 2px 16px rgb(4 12 28 / .85) !important;
+}
+html.w3d-is-night :is(.section-heading h2 em, .closing h2 em) {
+  color: #ffe2a3 !important;
+}
+html.w3d-is-night .points-collapse .btn-outline {
+  background: rgb(246 251 255 / .92);
+  color: #143942;
+  border-color: rgb(255 255 255 / .95);
+}
+html.w3d-is-night :is(.journey-editorial, .story-layout, .creative-launch, .community-section,
+    .passport-banner, .about-section, .footer, .point-card, .gallery-card button, .map-section .search,
+    .map-section .filter:not(.active):not([aria-pressed="true"])) {
+  --lg-clear: .84;
+  background: rgb(245 250 255 / .88);
+  color: #163d44;
+}
+html.w3d-is-night .map-section .filter:is(.active, [aria-pressed="true"]) {
+  background: linear-gradient(135deg, #0e7c82, #135a7e);
+  border-color: #8ee5eb;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgb(48 202 210 / .38);
+}
 
 /* Nhãn khung bản đồ: nền viên sáng để chữ đủ tương phản trên sa bàn */
 .map-canvas .map-caption { background: rgb(255 255 255 / .88); color: #2f5450; border-radius: 999px; padding: 5px 10px; }
 
+@media (max-width: 860px) {
+  .world-map-tod button { padding: 5px 8px; font-size: 11px; }
+  .world-map-tools button { min-width: 34px; height: 34px; padding: 0 8px; }
+  .world-map-tools .w3d-tour-btn { padding: 0 10px; font-size: 11px; }
+}
 @media (max-width: 700px) {
   .world-chip { font-size: 11px; }
   .chip-row { max-width: 160px; gap: 5px; padding: 4px 10px 4px 4px; }
   .chip-row b { width: 22px; height: 22px; font-size: 10px; }
-  html.world-3d .world-map-tools { right: 10px; bottom: 10px; gap: 4px; }
-  .world-map-tools button { min-width: 36px; height: 36px; padding: 0 10px; }
-  html.world-3d .world-map-hint { left: 10px; right: 10px; bottom: 54px; max-width: none; text-align: center; }
+  html.world-3d .world-map-tod {
+    top: 90px;
+    left: 12px;
+    bottom: auto;
+    gap: 2px;
+    padding: 3px;
+    max-width: calc(100% - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .world-map-tod button {
+    padding: 5px 7px;
+    font-size: 10.5px;
+  }
+  html.world-3d .world-map-tod::-webkit-scrollbar { display: none; }
+  html.world-3d .world-map-tools {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .world-map-tools button { min-width: 32px; height: 34px; padding: 0 7px; }
+  .world-map-tools .w3d-tour-btn { padding: 0 10px; font-size: 11px; }
+  html.world-3d .world-map-hint { left: 10px; right: 10px; bottom: 52px; max-width: none; text-align: center; }
+  html.world-3d .world-tour-hud:not([hidden]) {
+    left: 10px;
+    right: 10px;
+    bottom: 52px;
+    padding: 10px 12px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tour-actions { justify-content: space-between; }
+  .tour-actions .tour-open-btn { flex: 1; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .chip-row, .world-map-tools button { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .chip-row, .world-map-tools button, .world-map-tod, .world-tour-hud {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 @media print {
-  #world3d, .world3d-ui, .world-map-tools, .world-map-hint { display: none !important; }
+  #world3d, .world3d-ui, .world-map-tod, .world-map-tools, .world-map-hint, .world-tour-hud { display: none !important; }
 }

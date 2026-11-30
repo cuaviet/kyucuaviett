@@ -657,9 +657,89 @@ body.on-hero .site-header .btn-passport .passport-count {
   .hero.hero-v2::before,
   .passport-book,
   .passport-book::after,
+  .audio-card.playing,
+  .audio-card.playing .audio-play::after,
   :is(.hero.hero-v2 .hero-cta, .passport-cta .btn-primary, .closing .btn)::after {
     animation: none;
     transition: none;
     transform: none;
   }
+}
+
+/* 16g. Tinh chỉnh VIP: lực hút nút chính, chiều sâu cuộn đầu trang, sóng âm phát sáng & điểm nhấn lời kết */
+::selection {
+  background: rgb(14 138 132 / .2);
+  color: #0d3336;
+}
+
+@supports (scrollbar-color: auto) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #7da9ae #eaf4f7;
+  }
+}
+
+:is(.hero.hero-v2 .hero-cta, .passport-cta .btn-primary, .closing .btn) {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition: translate .24s cubic-bezier(.2, .8, .2, 1), background .22s, transform .22s, box-shadow .22s;
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .hero.hero-v2 :is(.hero-content, .hero-side) {
+    translate: 0 calc(var(--hero-scroll, 0) * -26px);
+    opacity: calc(1 - var(--hero-scroll, 0) * 0.26);
+    will-change: translate, opacity;
+  }
+}
+
+/* Thẻ nghe thuyết minh phát sáng sinh động khi đang phát */
+.audio-card {
+  transition: border-color .3s ease, box-shadow .35s ease, background .3s ease;
+}
+
+.audio-card.playing {
+  border-color: #0e8a84;
+  background: linear-gradient(135deg, rgb(255 255 255 / .92), rgb(228 249 246 / .88));
+  box-shadow: 0 12px 28px -8px rgb(14 138 132 / .28), 0 0 0 1px rgb(14 138 132 / .18);
+}
+
+.audio-card.playing .audio-play {
+  position: relative;
+  background: #0d6e68;
+  box-shadow: 0 0 18px rgb(14 138 132 / .36);
+}
+
+.audio-card.playing .audio-play::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid rgb(14 138 132 / .42);
+  pointer-events: none;
+  animation: audio-pulse-ring 1.6s ease-out infinite;
+}
+
+.audio-card.playing .waveform i {
+  background: linear-gradient(180deg, #0d8f86, #c69237);
+}
+
+@keyframes audio-pulse-ring {
+  0% { transform: scale(.92); opacity: .85; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+/* Điểm nhấn tinh tế cho phần Kết nối & Hành trình */
+.closing {
+  position: relative;
+  overflow: hidden;
+}
+
+.closing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 40% at 18% 28%, rgb(138 230 255 / .18), transparent 70%),
+    radial-gradient(38% 36% at 84% 72%, rgb(255 215 148 / .2), transparent 70%);
 }

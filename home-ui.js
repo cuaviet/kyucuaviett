@@ -61,6 +61,12 @@
         progressBar.style.setProperty('--scroll-progress', pct.toFixed(4));
       }
 
+      if (hero.classList.contains('hero-v2')) {
+        const heroSpan = Math.max(240, hero.offsetHeight * 0.85);
+        const hp = Math.min(1, Math.max(0, window.scrollY / heroSpan));
+        hero.style.setProperty('--hero-scroll', hp.toFixed(4));
+      }
+
       if (toTopBtn) {
         let avoid = false;
         if (footerEl) {
@@ -198,6 +204,24 @@
         requestAnimationFrame(step);
       }, { threshold: 0.4 });
       obs.observe(statsBox);
+    }
+  }
+
+  /* 1f. Lực hút nam châm nhẹ cho các nút hành động chính trên máy có chuột */
+  if (canHover.matches && !calm.matches) {
+    for (const btn of document.querySelectorAll('.hero.hero-v2 .hero-cta, .passport-cta .btn-primary, .closing .btn')) {
+      btn.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') return;
+        const r = btn.getBoundingClientRect();
+        const dx = ((event.clientX - r.left) / r.width - 0.5) * 10;
+        const dy = ((event.clientY - r.top) / r.height - 0.5) * 6;
+        btn.style.setProperty('--mag-x', dx.toFixed(2) + 'px');
+        btn.style.setProperty('--mag-y', dy.toFixed(2) + 'px');
+      }, { passive: true });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.removeProperty('--mag-x');
+        btn.style.removeProperty('--mag-y');
+      });
     }
   }
 
