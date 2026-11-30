@@ -304,9 +304,10 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "assets/cham-5-bai-bien-cong-chao-2026.jpg": {
+  "assets/cham-5-bai-bien-cong-chao-net.webp": {
     "caption": "Cổng chào và bãi biển Cửa Việt nhìn từ trên cao.",
-    "label": "Khung hình có dấu Review Quảng Trị. Chưa xác minh người quay và ngày ghi hình.",
+    "label": "Khung hình có dấu Review Quảng Trị. Chưa xác minh người quay và ngày ghi hình. Nhóm dự án làm nét lại bằng phần mềm.",
+    "aliases": ["assets/cham-5-bai-bien-cong-chao-2026.jpg"],
     "locations": [
       "Chạm 5"
     ]

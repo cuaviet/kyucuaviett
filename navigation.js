@@ -226,8 +226,10 @@ const geographicTopics = [
   }]
 ];
 const geographyTimeline = [
-  ['Thời chúa Nguyễn', 'Năm 1558, đoàn thuyền của Nguyễn Hoàng đi qua Cửa Việt trước khi ông lập dinh ở Ái Tử. Từ cửa biển này, thuyền bè có thể theo sông Thạch Hãn vào sâu trong đất liền.'],
-  ['Thời kỳ chiến tranh', 'Trong chiến tranh, cảng Cửa Việt giữ vị trí quan trọng trên tuyến đường thủy nối biển với vùng đất phía trong. Cuối tháng 1/1973, nơi đây diễn ra trận Cửa Việt, một dấu mốc trong lịch sử Quảng Trị.'],
+  ['Thời chúa Nguyễn', 'Năm 1558, đoàn thuyền của Nguyễn Hoàng đi qua Cửa Việt trước khi ông lập dinh ở Ái Tử. Từ cửa biển này, thuyền bè có thể theo sông Thạch Hãn vào sâu trong đất liền.', null,
+    { text: 'Ngô Thanh Long, “Chúa Nguyễn Hoàng... Hành trình “vạn đại””, Báo Quảng Trị, 09/09/2025', url: 'https://baoquangtri.vn/dat-va-nguoi-quang-tri/202509/chua-nguyen-hoang-hanh-trinh-van-dai-8682141/' }],
+  ['Thời kỳ chiến tranh', 'Trong chiến tranh, cảng Cửa Việt giữ vị trí quan trọng trên tuyến đường thủy nối biển với vùng đất phía trong. Cuối tháng 1/1973, nơi đây diễn ra trận Cửa Việt, một dấu mốc trong lịch sử Quảng Trị.', null,
+    { text: 'Nguyễn Xuân Vượng, “Trận Cửa Việt, trước và sau ngày ký Hiệp định Paris 27/01/1973”, Cục Văn thư và Lưu trữ nhà nước, 27/01/2023', url: 'https://www.archives.org.vn/gioi-thieu-tai-lieu-nghiep-vu/tran-cua-viet-truoc-va-sau-ngay-ky-hiep-dinh-paris-27-1-1973.htm' }],
   ['Từ thời kỳ đổi mới đến nay', 'Sau mỗi chuyến biển, ngư dân đưa hải sản về bến bán cho thương lái. Cùng với nghề cá, vận tải biển và du lịch mở thêm cơ hội làm ăn cho người dân Cửa Việt.']
 ];
 /* Chạm 05: form ảnh là nội dung chính của từng mục, không cần JavaScript bổ sung để vẽ lên. */
@@ -263,7 +265,7 @@ const creativeTopics = [
 ];
 
 function topicMarkup(items) {
-  return '<div class="station-topics">' + items.map(([title, description, photo]) => {
+  return '<div class="station-topics">' + items.map(([title, description, photo, ref]) => {
     let figure = '';
     if (photo) {
       const src = esc(photo.src);
@@ -278,7 +280,8 @@ function topicMarkup(items) {
         <figcaption>${caption}${credit}</figcaption>
       </figure>`;
     }
-    return `<details><summary>${esc(title)}</summary><p>${esc(description)}</p>${figure}</details>`;
+    const note = ref ? `<p class="source-note">Nguồn: <a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.text)}</a></p>` : '';
+    return `<details><summary>${esc(title)}</summary><p>${esc(description)}</p>${note}${figure}</details>`;
   }).join('') + '</div>';
 }
 
@@ -324,7 +327,9 @@ function initPlayer(container) {
     container.innerHTML = `<figure>${choices}<video controls playsinline preload="none" aria-label="${esc(title)}">Trình duyệt chưa hỗ trợ phát video.</video>
       <p class="media-notice" role="status" hidden>Video tạm thời chưa tải được. <button type="button" class="btn btn-outline">Thử lại</button></p>
       <div class="video-toolbar"><button type="button" class="btn btn-primary video-toggle">Phát video</button></div>
-      <figcaption>${key === 'cham-4' ? 'Phỏng vấn bác Chiến.' : key === 'cham-2'
+      <figcaption>${key === 'cham-4' ? 'Phỏng vấn bác Chiến.' : key === 'cham-2-tu-lieu'
+        ? 'Đoạn phim tư liệu do nhóm dự án sưu tầm; phần mở đầu có tiêu đề “Theo dòng lịch sử”. Chưa xác định đơn vị sản xuất bản gốc.'
+        : key === 'cham-2'
         ? 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.'
         : 'Video tư liệu do nhóm dự án cung cấp.' + (clips.length > 1 ? ' Bạn có thể chuyển đến từng phần hoặc phát liên tục từ đầu.' : '')}</figcaption></figure>`;
     const video = $('video', container);
