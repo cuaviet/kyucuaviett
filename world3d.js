@@ -12,10 +12,10 @@ const forced = params.get('3d');
 // Xóa lựa chọn tắt 3D cũ nếu trình duyệt từng lưu
 try { localStorage.removeItem(KEY); } catch { /* chế độ riêng tư */ }
 
-function hasWebGL2(allowSoftware) {
+function hasWebGL2() {
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: !allowSoftware });
+    const gl = canvas.getContext('webgl2');
     if (!gl) return false;
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return true;
@@ -24,14 +24,20 @@ function hasWebGL2(allowSoftware) {
   }
 }
 
-const supported = forced !== '0' && 'IntersectionObserver' in window && 'ResizeObserver' in window && hasWebGL2(forced === '1');
+const supported = forced !== '0' && 'IntersectionObserver' in window && 'ResizeObserver' in window && hasWebGL2();
 let wanted = supported;
 let world = null, loading = null;
+
+function showFallbackNote() {
+  const note = document.querySelector('.map-fallback-note');
+  if (note) note.hidden = false;
+  document.getElementById('points')?.classList.remove('is-collapsed');
+}
 
 function load() {
   if (world) return Promise.resolve(world);
   if (!loading) {
-    loading = import('./world3d-scene.js?v=15')
+    loading = import('./world3d-scene.js?v=16')
       .then(mod => mod.createWorld({
         onFail: error => giveUp(error),
       }))
@@ -41,12 +47,13 @@ function load() {
 }
 
 function giveUp(error) {
-  console.warn('Không bật được thế giới 3D, trang dùng bản 2D:', error?.message || error);
+  console.warn('Không bật được thế giới 3D:', error?.message || error);
   world?.disable();
   world = null;
   wanted = false;
   root.classList.remove('world-3d', 'w3d-supported');
   root.classList.add('w3d-unsupported', 'w3d-off');
+  showFallbackNote();
 }
 
 async function startWorld() {
@@ -86,4 +93,5 @@ if (supported) {
   else addEventListener('load', scheduleStart, { once: true });
 } else {
   root.classList.add('w3d-unsupported', 'w3d-off');
+  showFallbackNote();
 }

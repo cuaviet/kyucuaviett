@@ -99,14 +99,7 @@ body.on-hero.hero-scrolled .site-header .desktop-nav {
   text-shadow: 0 1px 2px rgb(0 22 40 / .55), 0 0 20px rgb(0 28 50 / .42);
 }
 
-/* 5. Thẻ ghim bản đồ 2D: nền kính dày hơn một chút để chữ luôn nổi trên đường nét đứt --- */
-html:not(.world-3d) .map-canvas .map-pin {
-  background: var(--glass-tint), rgb(247 252 255 / .76);
-}
-
-html:not(.world-3d) .map-canvas .map-pin:is(:hover, .active) {
-  background: var(--glass-tint), rgb(255 255 255 / .9);
-}
+/* 5. Ghim ẩn dùng làm cầu dữ liệu cho sa bàn 3D và bộ lọc tìm kiếm ------------------------- */
 
 /* 6. Nút video lời kể theo điểm chạm ------------------------------------------------ */
 .story-shortcuts a {

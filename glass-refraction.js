@@ -4,14 +4,9 @@
   const cover = document.querySelector('.cover-frame');
   const coverWindow = cover.querySelector('.cover-image');
   const photo = cover.querySelector('.hero-photo');
-  const map = document.querySelector('.map-scene');
-  const landscape = map.querySelector('.landscape');
-  const pins = map.querySelector('#map-pins');
   const lenses = new WeakMap();
   const stopMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
-  let mapImage;
-  let mapRaster;
   let coverSignature;
   let frame = 0;
   let ready = false; // phần vẽ nặng chỉ bắt đầu sau khi trang tải xong
@@ -149,67 +144,25 @@
         paintEdge(coverWindow, bounds, shape, radii, bounds, rasterize(photo, bounds, photoStyle), 16, 19);
       }
     }
-
-    if (!mapImage) return;
-    const mapBounds = map.getBoundingClientRect();
-    if (!mapRaster || mapRaster.width !== Math.round(mapBounds.width) || mapRaster.height !== Math.round(mapBounds.height)) {
-      mapRaster = rasterize(mapImage, mapBounds);
-    }
-    for (const pin of pins.querySelectorAll('.map-pin')) {
-      const bounds = pin.getBoundingClientRect();
-      const radius = parseFloat(getComputedStyle(pin).borderTopLeftRadius);
-      paintEdge(pin, bounds, bounds, [radius, radius, radius, radius], mapBounds, mapRaster, 13, 20);
-    }
   }
 
   function schedule() {
     if (ready && !frame) frame = requestAnimationFrame(draw);
   }
 
-  function prepareMapImage() {
-    const illustration = landscape.cloneNode(true);
-    const { width, height } = map.getBoundingClientRect();
-    illustration.setAttribute('width', Math.max(1, Math.round(width)));
-    illustration.setAttribute('height', Math.max(1, Math.round(height)));
-    const routeStyle = getComputedStyle(landscape.querySelector('.map-route'));
-    const route = illustration.querySelector('.map-route');
-    route.setAttribute('stroke', routeStyle.stroke);
-    route.setAttribute('stroke-width', routeStyle.strokeWidth);
-    route.setAttribute('stroke-linecap', routeStyle.strokeLinecap);
-    const markup = new XMLSerializer().serializeToString(illustration);
-    const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }));
-    const image = new Image();
-    image.onload = () => {
-      URL.revokeObjectURL(url);
-      mapImage = image;
-      schedule();
-    };
-    image.onerror = () => URL.revokeObjectURL(url);
-    image.src = url;
-  }
-
   if ('ResizeObserver' in window) {
     const resize = new ResizeObserver(schedule);
     resize.observe(coverWindow);
-    resize.observe(map);
   } else {
     window.addEventListener('resize', schedule);
   }
   photo.addEventListener('load', schedule);
-  new MutationObserver(records => {
-    if (records.some(record => [...record.addedNodes].some(node => node.nodeType === 1 && node.matches('.map-pin')))) {
-      schedule();
-    }
-  }).observe(pins, { childList: true });
-  pins.addEventListener('transitionend', event => {
-    if (event.propertyName === 'transform') schedule();
-  });
   reduceTransparency.addEventListener('change', schedule);
   // Gắn lớp kính cho ảnh đầu trang ngay từ đầu (CSS dựa vào lớp này để tắt hiệu ứng ảnh chạy vào),
   // còn phần tính toán điểm ảnh nặng thì chờ trang tải xong và trình duyệt rảnh,
   // để không làm chậm lúc ảnh đầu trang hiện ra trên điện thoại.
   if (!reduceTransparency.matches) edgeCanvas(coverWindow);
-  const start = () => { ready = true; prepareMapImage(); schedule(); };
+  const start = () => { ready = true; schedule(); };
   const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 200));
   if (document.readyState === 'complete') whenIdle();
   else window.addEventListener('load', whenIdle, { once: true });
