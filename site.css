@@ -245,20 +245,11 @@ dialog::backdrop { backdrop-filter: blur(4px); }
 }
 
 @keyframes point-open {
-  from { opacity: 0; transform: translateY(24px) scale(.975); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes point-image-open {
-  from { transform: scale(1.08); filter: brightness(.78); }
-  to { transform: scale(1); filter: brightness(1); }
+  from { opacity: .85; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .experience-dialog[open].point-enter { animation: point-open .55s cubic-bezier(.2,.7,.2,1) both; }
-  .point-enter .experience-head img { animation: point-image-open .9s ease-out both; }
-  .point-enter .experience-head .eyebrow { animation: coast-arrive .55s .12s ease-out both; }
-  .point-enter .experience-head h2 { animation: coast-arrive .65s .2s ease-out both; }
-  .point-enter .step-tabs { animation: coast-arrive .6s .25s ease-out both; }
-  .point-enter .step-content { animation: coast-arrive .65s .32s ease-out both; }
+  .experience-dialog[open] { animation: point-open .18s ease-out both; }
 }
 
 /* Chạm 05: crop both photos into the same landscape comparison viewport,

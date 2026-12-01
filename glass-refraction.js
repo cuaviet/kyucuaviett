@@ -8,7 +8,9 @@
   const stopMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   let coverSignature;
-  let frame = 0;
+  let drawJob = null;
+  let drawPending = false;
+  let motionDepth = 0;
   let ready = false; // phần vẽ nặng chỉ bắt đầu sau khi trang tải xong
 
   function edgeCanvas(target) {
@@ -127,11 +129,16 @@
   }
 
   function draw() {
-    frame = 0;
     if (reduceTransparency.matches) return;
 
     if (photo.complete && photo.naturalWidth) {
       const bounds = coverWindow.getBoundingClientRect();
+      // Ảnh đầu trang không cần dựng lại khi đang ở ngoài màn hình.
+      // Giữ yêu cầu để vẽ khi người xem quay lại ảnh.
+      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) {
+        drawPending = true;
+        return;
+      }
       const shape = cover.getBoundingClientRect();
       const style = getComputedStyle(cover);
       const keys = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
@@ -146,8 +153,47 @@
     }
   }
 
+  function busy() {
+    return motionDepth > 0 || document.documentElement.classList.contains('is-scrolling')
+      || Boolean(document.querySelector('dialog[open]'));
+  }
+
+  function cancelDraw() {
+    if (drawJob === null) return;
+    if ('requestIdleCallback' in window) cancelIdleCallback(drawJob);
+    else clearTimeout(drawJob);
+    drawJob = null;
+  }
+
   function schedule() {
-    if (ready && !frame) frame = requestAnimationFrame(draw);
+    drawPending = true;
+    if (!ready || drawJob !== null || busy() || reduceTransparency.matches) return;
+    const run = () => {
+      drawJob = null;
+      if (busy() || reduceTransparency.matches || !drawPending) return;
+      drawPending = false;
+      draw();
+    };
+    // getImageData và khúc xạ từng điểm ảnh không chạy trong khung hình
+    // mở hộp thoại / cuộn trang; chỉ dựng khi luồng chính đã rảnh.
+    drawJob = 'requestIdleCallback' in window
+      ? requestIdleCallback(run, { timeout: 1200 })
+      : setTimeout(run, 80);
+  }
+
+  document.addEventListener('lg:scrollstart', () => { motionDepth++; cancelDraw(); });
+  document.addEventListener('lg:scrollend', () => {
+    motionDepth = Math.max(0, motionDepth - 1);
+    if (!motionDepth && drawPending) schedule();
+  });
+  new MutationObserver(() => {
+    if (busy()) cancelDraw();
+    else if (drawPending) schedule();
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && drawPending) schedule();
+    }).observe(coverWindow);
   }
 
   if ('ResizeObserver' in window) {
@@ -163,9 +209,8 @@
   // để không làm chậm lúc ảnh đầu trang hiện ra trên điện thoại.
   if (!reduceTransparency.matches) edgeCanvas(coverWindow);
   const start = () => { ready = true; schedule(); };
-  const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 200));
-  if (document.readyState === 'complete') whenIdle();
-  else window.addEventListener('load', whenIdle, { once: true });
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
 
   // A single rounded lens travels between the existing controls.
   for (const nav of document.querySelectorAll('.desktop-nav, .mobile-bottom')) {

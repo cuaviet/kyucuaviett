@@ -43,11 +43,7 @@ openPoint = function (id, step = 0) {
     returnHash = location.hash;
     history.pushState(null, '', stationHash(id, step));
   }
-  showOriginalPoint(id);
-  if (step) {
-    currentStep = step;
-    renderExperience();
-  }
+  showOriginalPoint(id, step);
   writeStationAddress();
   experience.scrollTop = 0;
   $('.experience-head [data-action="close"]')?.focus({ preventScroll: true });
@@ -631,15 +627,6 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
     registerRevealItems(grid);
   }).observe(grid, { childList: true });
 
-  // Replay the entrance when a visitor opens or switches a point.
-  const openPointWithMotion = openPoint;
-  let enterTimer = 0;
-  openPoint = function (id, step = 0) {
-    clearTimeout(enterTimer);
-    experience.classList.remove('point-enter');
-    openPointWithMotion(id, step);
-    void experience.offsetWidth;
-    experience.classList.add('point-enter');
-    enterTimer = setTimeout(() => experience.classList.remove('point-enter'), 920);
-  };
+  // The dialog's own short entrance runs on open. No forced layout or delayed
+  // child animations: the selected story is readable as soon as it opens.
 }

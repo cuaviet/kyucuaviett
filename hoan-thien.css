@@ -1082,3 +1082,6 @@ html.w3d-is-night .closing .btn:hover {
     gap: 10px 18px;
   }
 }
+/* Keep page geometry stable when a dialog locks body scrolling. In particular,
+   opening a Chạm must not resize the hero and rebuild its refraction canvases. */
+html { scrollbar-gutter: stable; }

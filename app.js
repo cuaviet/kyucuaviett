@@ -129,7 +129,19 @@ $$('.waveform').forEach(e=>e.innerHTML=waveMarkup());
 function showDialog(dialog){if(!dialog.open)dialog.showModal();document.body.classList.add('dialog-open');}
 function closeDialog(dialog){stopNarration();dialog.close();if(dialog===experience)resetMapFocus(true);if(!$$('dialog[open]').length)document.body.classList.remove('dialog-open');}
 function showUtility(title,html){stopNarration();$('#utility-content').innerHTML=`<h2 id="utility-title">${title}</h2>${html}`;showDialog(utility);utility.scrollTop=0;}
-function openPoint(id){const p=points.find(p=>p.id===id);if(!p)return;if(utility.open)utility.close();stopNarration();clearTimeout(mapFocusTimer);mapFocusTimer=null;currentPoint=id;currentStep=0;selectedPoint=id;renderPins();renderExperience();showDialog(experience);experience.scrollTop=0;}
+function openPoint(id,step=0){
+ const p=points.find(p=>p.id===id);if(!p)return;
+ if(utility.open)utility.close();
+ stopNarration();clearTimeout(mapFocusTimer);mapFocusTimer=null;
+ currentPoint=id;currentStep=Math.max(0,Math.min(7,step));selectedPoint=id;
+ // Keep existing pins/images instead of rebuilding the whole map on each click.
+ $$('#map-pins .map-pin').forEach(pin=>{
+  const active=Number(pin.dataset.id)===id;
+  if(pin.classList.contains('active')!==active)pin.classList.toggle('active',active);
+  pin.setAttribute('aria-pressed',String(active));
+ });
+ renderExperience();showDialog(experience);experience.scrollTop=0;
+}
 function resetMapFocus(restoreFocus=false){
  clearTimeout(mapFocusTimer);mapFocusTimer=null;
  const canvas=$('.map-canvas'),scene=$('#map-scene'),returnId=mapReturnId;

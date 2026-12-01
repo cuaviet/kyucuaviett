@@ -5,7 +5,7 @@
  *   cây và nhà mọc lan ra từ cửa biển, cột mốc Chạm rơi xuống).
  * - Camera bay quanh sa bàn theo từng phần của trang; nắng đi từ buổi sáng (mặt trời mọc phía biển)
  *   tới hoàng hôn: cửa sổ nhà, đèn đường, đèn thuyền sáng dần, mặt trời lặn sau sa bàn.
- * - Nhãn của 5 cột mốc là nút HTML; bấm vào thì camera bay tới cột mốc rồi mở đúng nội dung Chạm
+ * - Nhãn của 5 cột mốc là nút HTML; bấm vào thì mở ngay đúng nội dung Chạm
  *   (qua nút Chạm sẵn có của bản đồ 2D, nên mọi chức năng cũ giữ nguyên).
  * - Tệp này do world3d.js nạp khi cần; three.js được lưu sẵn trong vendor/three (không dùng CDN).
  */
@@ -267,6 +267,8 @@ float w3dNoise(vec2 p) {
 
 /* ================================================================== Dựng thế giới */
 export async function createWorld(opts = {}) {
+  // Không dựng cảnh nặng trong lúc người xem đang mở nội dung của một Chạm.
+  await opts.whenAvailable?.();
   const Q = pickQuality();
   const root = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1561,7 +1563,7 @@ export async function createWorld(opts = {}) {
     buildGlows, buildClouds, buildBirds, buildSunDisk, buildSkyNight, buildAtmosphere, buildMarkers, bakeOcclusion];
   try {
     if (document.fonts?.load) await document.fonts.load('600 30px "Be Vietnam Pro"').catch(() => {});
-    for (const build of builders) { build(); await idle(); }
+    for (const build of builders) { await opts.whenAvailable?.(); build(); await idle(); }
   } catch (error) {
     renderer.dispose();
     host.remove();
@@ -1615,7 +1617,7 @@ export async function createWorld(opts = {}) {
     b.addEventListener('pointerleave', () => { m.hover = false; wake(); });
     b.addEventListener('focus', () => { loadImg(); m.hover = true; wake(); });
     b.addEventListener('blur', () => { m.hover = false; wake(); });
-    b.addEventListener('click', () => openWithFlight(m));
+    b.addEventListener('click', () => openMarker(m));
     m.chip = b;
     m.loadImg = loadImg;
     ui.append(b);
@@ -1805,8 +1807,7 @@ export async function createWorld(opts = {}) {
   }
   function markUsed() { hint?.classList.add('is-used'); }
 
-  /* Bấm một Chạm: camera bay tới cột mốc rồi mới mở nội dung (qua nút Chạm ẩn, giữ nguyên mọi chức năng cũ) */
-  let flightTimer = 0;
+  /* Bấm một Chạm: mở nội dung qua nút Chạm ẩn, giữ nguyên mọi chức năng cũ. */
   function clickPin(id) {
     const pin = document.querySelector(`#map-pins .map-pin[data-id="${id}"]`);
     if (pin) { pin.click(); return; }
@@ -1818,21 +1819,17 @@ export async function createWorld(opts = {}) {
     temp.click();
     temp.remove();
   }
-  function openWithFlight(m) {
-    clearTimeout(flightTimer);
+  function openMarker(m) {
     if (tour.active) setTour(false, tour.step, true);
-    if (!state.enabled || reduceMotion.matches) { clickPin(m.id); return; }
-    fly.id = m.id;
-    fly.goal = 1;
-    lastActivity = performance.now();
-    wake();
-    flightTimer = setTimeout(() => clickPin(m.id), 560);
+    // Mở ngay sau cú bấm; không giữ người xem chờ chuyến bay 560ms.
+    clickPin(m.id);
   }
 
   /* ================================================================ Camera và cảnh quay */
   const view = { w: 1, h: 1, userAz: 0, userEl: 0, userZoom: 1, px: 0, py: 0 };
   const cur = {}, goal = {}, shotA = {}, shotB = {}, flyShot = {};
   let firstFrame = true, layoutDirty = true, activeShots = [], mapWeight = 0, showWeight = 0;
+  let mapBounds = null, mapAnimating = false;
   const fly = { id: 0, weight: 0, goal: 0 };
   const fitCache = new Map(), fitCam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 400), tmp = new THREE.Vector3();
 
@@ -1859,6 +1856,12 @@ export async function createWorld(opts = {}) {
   function layoutShots() {
     layoutDirty = false;
     const vh = innerHeight, sy = scrollY;
+    const documentRect = el => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top + sy, bottom: r.bottom + sy, width: r.width, height: r.height };
+    };
+    mapBounds = documentRect(mapCard);
     activeShots = [];
     for (const shot of SHOTS) {
       const s = (realMap && REAL_MAP_SHOTS[shot.sel]) || shot;
@@ -1867,7 +1870,7 @@ export async function createWorld(opts = {}) {
       const r = el.getBoundingClientRect();
       if (!r.height) continue;
       const center = r.top + sy + r.height / 2 - vh / 2, hold = Math.max(0, (r.height - vh) / 2) * 0.9;
-      activeShots.push({ ...s, a: center - hold, b: center + hold });
+      activeShots.push({ ...s, stageBounds: s.stage ? documentRect(document.querySelector(s.stage)) : null, a: center - hold, b: center + hold });
     }
     activeShots.sort((p, q) => p.a - q.a);
   }
@@ -1902,10 +1905,10 @@ export async function createWorld(opts = {}) {
     out.markers = s.markers || 0;
     out.show = s.show || 0;
     let az = s.az, el = s.el;
-    const stageRect = s.stage ? document.querySelector(s.stage)?.getBoundingClientRect() : null;
+    const stageRect = s.stageBounds;
     if (stageRect && stageRect.height > 10) {
       out.ax = stageRect.left + stageRect.width / 2;
-      out.ay = stageRect.top + stageRect.height / 2;
+      out.ay = stageRect.top - scrollY + stageRect.height / 2;
       out.dist = fitDistance(az, el, s.target, stageRect.width * s.fit, stageRect.height * s.fit);
     } else if ((s.map || s.inMap) && mapRect) {
       const portrait = mapRect.width / mapRect.height < 0.95;
@@ -1932,8 +1935,10 @@ export async function createWorld(opts = {}) {
   function computeGoal() {
     if (layoutDirty) layoutShots();
     if (!activeShots.length) return;
-    mapRect = mapCard ? mapCard.getBoundingClientRect() : null;
     const y = scrollY;
+    // Vị trí tài liệu chỉ đổi khi bố cục đổi; cuộn chỉ trừ scrollY.
+    // Tránh ép trình duyệt tính lại layout sau các cập nhật nhãn ở khung hình trước.
+    mapRect = mapAnimating ? mapCard.getBoundingClientRect() : mapBounds && { ...mapBounds, top: mapBounds.top - y, bottom: mapBounds.bottom - y };
     let A = activeShots[0], B = A, t = 0;
     if (y > A.b) {
       A = B = activeShots[activeShots.length - 1];
@@ -2359,7 +2364,14 @@ export async function createWorld(opts = {}) {
     const active = markers.find(m => m.active);
     if (open && active) { fly.id = active.id; fly.goal = reduceMotion.matches ? 0 : 1; }
     else if (!open && !tour.active) { fly.goal = 0; }
+    const wasModalOpen = modalOpen;
     modalOpen = !!document.querySelector('dialog[open]');
+    if (wasModalOpen !== modalOpen) layoutDirty = true;
+    if (modalOpen) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      setGlassBusy(false);
+    }
     wake();
   }
 
@@ -2419,7 +2431,7 @@ export async function createWorld(opts = {}) {
     mapCard.addEventListener('click', e => {
       if (!state.enabled || suppressClick || e.target.closest('button, a')) return;
       const m = pick(e.clientX, e.clientY);
-      if (m) openWithFlight(m);
+      if (m) openMarker(m);
     });
   }
 
@@ -2435,10 +2447,10 @@ export async function createWorld(opts = {}) {
     if (busy === !glassCalm) return;
     glassCalm = !busy;
     if (busy) document.dispatchEvent(new Event('lg:scrollstart'));
-    else if (!root.classList.contains('is-scrolling')) document.dispatchEvent(new Event('lg:scrollend'));
+    else document.dispatchEvent(new Event('lg:scrollend'));
   }
   function wake() {
-    if (!rafId && state.enabled && !document.hidden) {
+    if (!rafId && state.enabled && !document.hidden && !modalOpen) {
       last = performance.now();
       rafId = requestAnimationFrame(frame);
     }
@@ -2459,7 +2471,7 @@ export async function createWorld(opts = {}) {
   document.addEventListener('cv:mapvisible', e => { bgPaused = Boolean(e.detail?.visible); if (!bgPaused) { last = performance.now(); wake(); } });
   function frame(ts) {
     rafId = 0;
-    if (!state.enabled) return;
+    if (!state.enabled || modalOpen || document.hidden) return;
     // Mốc thời gian của khung hình (rAF) đều hơn performance.now() đo giữa chừng → máy quay trôi đều, không rung
     const now = Number.isFinite(ts) ? Math.max(ts, last) : performance.now();
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
@@ -2559,10 +2571,30 @@ export async function createWorld(opts = {}) {
     roRaf = requestAnimationFrame(() => { roRaf = 0; layoutDirty = true; wake(); });
   });
   ro.observe(document.body);
+  // Một hiệu ứng xuất hiện có transform riêng: theo khung thật trong thời gian
+  // ngắn này, rồi trở lại cache khi hiệu ứng kết thúc.
+  if (mapCard) {
+    mapCard.addEventListener('animationstart', event => {
+      if (event.target !== mapCard) return;
+      mapAnimating = true;
+      wake();
+    });
+    const finishMapAnimation = event => {
+      if (event.target !== mapCard) return;
+      mapAnimating = false;
+      layoutDirty = true;
+      wake();
+    };
+    mapCard.addEventListener('animationend', finishMapAnimation);
+    mapCard.addEventListener('animationcancel', finishMapAnimation);
+  }
   const pinsHost = document.getElementById('map-pins');
   const mo = new MutationObserver(syncPins);
   if (pinsHost) mo.observe(pinsHost, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  for (const d of document.querySelectorAll('dialog')) mo.observe(d, { attributes: true, attributeFilter: ['open'] });
+  // Community dialogs may be created after Firebase connects. Observe open
+  // changes in the body so these pause the scene too, without watching every
+  // class/style mutation made by the animation loop.
+  new MutationObserver(syncPins).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); opts.onFail?.(new Error('Mất ngữ cảnh WebGL')); });
 
   /* ---------------- Chuẩn bị bóng đổ và biên dịch shader trước khi hiện */
@@ -2575,7 +2607,9 @@ export async function createWorld(opts = {}) {
   applyTimeOfDay(cur.tod);
   placeSun(performance.now(), false);
   if (Q.shadows) renderer.shadowMap.needsUpdate = true;
+  await opts.whenAvailable?.();
   try { await renderer.compileAsync(scene, camera); } catch { /* trình duyệt cũ: biên dịch khi vẽ */ }
+  await opts.whenAvailable?.();
   renderer.render(scene, camera);
 
   /* ================================================================ API cho world3d.js */
@@ -2600,7 +2634,6 @@ export async function createWorld(opts = {}) {
     },
     disable() {
       state.enabled = false;
-      clearTimeout(flightTimer);
       clearInterval(clockTimer);
       clockTimer = 0;
       setTour(false);
