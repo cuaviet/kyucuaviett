@@ -1684,6 +1684,7 @@ export async function createWorld(opts = {}) {
       wake();
       return;
     }
+    cancelMarkerFlight();
     autoOrbit = false;
     setOrbit(false);
     tour.active = true;
@@ -1807,7 +1808,16 @@ export async function createWorld(opts = {}) {
   }
   function markUsed() { hint?.classList.add('is-used'); }
 
-  /* Bấm một Chạm: mở nội dung qua nút Chạm ẩn, giữ nguyên mọi chức năng cũ. */
+  /* Bấm một Chạm: bay tới cột mốc trước khi mở nội dung. */
+  let markerFlightTimer = 0;
+  function cancelMarkerFlight() {
+    if (!markerFlightTimer) return;
+    clearTimeout(markerFlightTimer);
+    markerFlightTimer = 0;
+    fly.goal = 0;
+    wake();
+  }
+
   function clickPin(id) {
     const pin = document.querySelector(`#map-pins .map-pin[data-id="${id}"]`);
     if (pin) { pin.click(); return; }
@@ -1820,9 +1830,20 @@ export async function createWorld(opts = {}) {
     temp.remove();
   }
   function openMarker(m) {
+    cancelMarkerFlight();
     if (tour.active) setTour(false, tour.step, true);
-    // Mở ngay sau cú bấm; không giữ người xem chờ chuyến bay 560ms.
-    clickPin(m.id);
+    if (reduceMotion.matches) {
+      clickPin(m.id);
+      return;
+    }
+    fly.id = m.id;
+    fly.goal = 1;
+    lastActivity = performance.now();
+    wake();
+    markerFlightTimer = setTimeout(() => {
+      markerFlightTimer = 0;
+      clickPin(m.id);
+    }, 560);
   }
 
   /* ================================================================ Camera và cảnh quay */
@@ -1849,7 +1870,11 @@ export async function createWorld(opts = {}) {
   let realMap = document.documentElement.classList.contains('real-map-on');
   document.addEventListener('cv:mapmode', event => {
     realMap = Boolean(event.detail?.real);
-    if (realMap) { if (tour.active) setTour(false); if (autoOrbit) setOrbit(false); }
+    if (realMap) {
+      cancelMarkerFlight();
+      if (tour.active) setTour(false);
+      if (autoOrbit) setOrbit(false);
+    }
     layoutDirty = true;
     wake();
   });
@@ -2362,10 +2387,11 @@ export async function createWorld(opts = {}) {
     }
     const open = document.querySelector('#experience-dialog[open]');
     const active = markers.find(m => m.active);
-    if (open && active) { fly.id = active.id; fly.goal = reduceMotion.matches ? 0 : 1; }
-    else if (!open && !tour.active) { fly.goal = 0; }
     const wasModalOpen = modalOpen;
     modalOpen = !!document.querySelector('dialog[open]');
+    if (modalOpen) cancelMarkerFlight();
+    if (open && active) { fly.id = active.id; fly.goal = reduceMotion.matches ? 0 : 1; }
+    else if (!open && !tour.active && !markerFlightTimer) { fly.goal = 0; }
     if (wasModalOpen !== modalOpen) layoutDirty = true;
     if (modalOpen) {
       cancelAnimationFrame(rafId);
@@ -2560,11 +2586,16 @@ export async function createWorld(opts = {}) {
     wake();
   };
   const onResize = () => { resize(false); layoutDirty = true; wake(); };
-  const onVisibility = () => { if (!document.hidden) { lastActivity = performance.now(); wake(); } };
+  const onVisibility = () => {
+    if (document.hidden) { cancelMarkerFlight(); return; }
+    lastActivity = performance.now();
+    wake();
+  };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('pointermove', onPointer, { passive: true });
   addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') cancelMarkerFlight(); });
   let roRaf = 0;
   const ro = new ResizeObserver(() => {
     if (roRaf) return;
@@ -2634,6 +2665,7 @@ export async function createWorld(opts = {}) {
     },
     disable() {
       state.enabled = false;
+      cancelMarkerFlight();
       clearInterval(clockTimer);
       clockTimer = 0;
       setTour(false);
