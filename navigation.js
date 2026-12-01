@@ -303,14 +303,14 @@ function formatTime(seconds) {
   return Math.floor(seconds / 60) + ':' + two(seconds % 60);
 }
 
-// Chú thích dưới từng video: ai kể, nhóm phỏng vấn ngày nào (thông tin nhóm dự án cung cấp ngày 30/11/2026)
+// Chú thích dưới từng video: ai kể (thông tin nhóm dự án cung cấp)
 const videoCaptions = {
-  'cham-1': 'Lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 26/11/2026.',
-  'cham-2': 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 25/11/2026. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.',
+  'cham-1': 'Lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
+  'cham-2': 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.',
   'cham-2-tu-lieu': 'Đoạn phim tư liệu do nhóm dự án sưu tầm; phần mở đầu có tiêu đề “Theo dòng lịch sử”. Chưa xác định đơn vị sản xuất bản gốc.',
-  'cham-3-quyen': 'Ký ức chiến tranh qua lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 24/11/2026.',
-  'cham-4': 'Lời kể của bác Bùi Đình Chiến. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 27/11/2026.',
-  'cham-5': 'Lời kể của bạn Phan Thị Diệu Mơ, học sinh lớp 12A2. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 15/11/2026.'
+  'cham-3-quyen': 'Ký ức chiến tranh qua lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
+  'cham-4': 'Lời kể của bác Bùi Đình Chiến. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
+  'cham-5': 'Lời kể của bạn Phan Thị Diệu Mơ, học sinh lớp 12A2. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.'
 };
 const videoTitles = {1: 'Phỏng vấn ông Võ Linh Quyền', 4: 'Phỏng vấn bác Bùi Đình Chiến', 5: 'Phỏng vấn bạn Phan Thị Diệu Mơ'};
 
@@ -447,7 +447,7 @@ stepMarkup = function (point) {
   // Chỉ để trống bước “Nghe người thật kể” của Chạm 3.
   // Các bước khác của Chạm 3 vẫn hoạt động bình thường.
   if (id === 3 && currentStep === 3) {
-    return `<div class="station-body"><h3>Nghe người thật kể</h3><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video><p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT phỏng vấn ngày 24/11/2026.</p></div>`;
+    return `<div class="station-body"><h3>Nghe người thật kể</h3><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video><p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.</p></div>`;
   }
   if (currentStep === 3 && id === 2) {
     // Chỉ hiển thị đúng video + ảnh chuyển từ Chạm 03; không dùng tư liệu Chạm 02 cũ.
