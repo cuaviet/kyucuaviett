@@ -55,7 +55,7 @@ function showFallbackNote() {
 function load() {
   if (world) return Promise.resolve(world);
   if (!loading) {
-    loading = whenPageAvailable().then(() => import('./world3d-scene.js?v=23'))
+    loading = whenPageAvailable().then(() => import('./world3d-scene.js?v=24'))
       .then(mod => mod.createWorld({
         onFail: error => giveUp(error),
         whenAvailable: whenPageAvailable,
