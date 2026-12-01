@@ -230,6 +230,39 @@ const geographyTimeline = [
     { text: 'Nguyễn Xuân Vượng, “Trận Cửa Việt, trước và sau ngày ký Hiệp định Paris 27/01/1973”, Cục Văn thư và Lưu trữ nhà nước, 27/01/2023', url: 'https://www.archives.org.vn/gioi-thieu-tai-lieu-nghiep-vu/tran-cua-viet-truoc-va-sau-ngay-ky-hiep-dinh-paris-27-1-1973.htm' }],
   ['Từ thời kỳ đổi mới đến nay', 'Sau mỗi chuyến biển, ngư dân đưa hải sản về bến bán cho thương lái. Cùng với nghề cá, vận tải biển và du lịch mở thêm cơ hội làm ăn cho người dân Cửa Việt.']
 ];
+
+function chamTwoLocalHistory() {
+  const heritageRegister = 'https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/119717/VanBanGoc_nq17.pdf';
+  const places = [
+    {
+      title: 'Rú Hoàng Hà — địa danh trong ký ức kháng chiến',
+      text: 'Rú Hoàng Hà được ghi nhận là di tích lịch sử tại xã Gio Việt cũ trong danh mục của HĐND tỉnh Quảng Trị. Bài viết của Báo Quân đội nhân dân về Cửa Việt năm 1968 cũng nhắc đến khu rú và làng Hoàng Hà. Địa danh này mở thêm một góc nhìn về lịch sử vùng cửa biển trước dấu mốc năm 1973.',
+      sources: [
+        ['Danh mục di tích của HĐND tỉnh Quảng Trị, Phụ lục III (PDF, trang 11)', heritageRegister + '#page=11'],
+        ['Báo Quân đội nhân dân — Quyết chiến bên bờ sông Cửa Việt', 'https://www.qdnd.vn/phong-su-dieu-tra/phong-su/quyet-chien-ben-bo-song-cua-viet-449178']
+      ]
+    },
+    {
+      title: 'Bến đò Mai Xá — những chuyến đò qua nhiều thời kỳ',
+      text: 'Bến đò Mai Xá gắn với đời sống và những chuyến qua sông của người dân. Trong những năm 1947–1952, bà Nguyễn Thị Xinh làm nhiệm vụ đưa đón cán bộ, bộ đội tại đây; những chuyến đò còn chở người dân đi sản xuất, mua bán. Đến năm 1972, bến đò là nơi chuyển hàng tiếp tế và đón thương binh từ chiến trường Quảng Trị. Câu chuyện của bến đò giúp ta nhìn lịch sử qua công việc và sự đóng góp của những con người cụ thể.',
+      sources: [
+        ['Hội Liên hiệp Phụ nữ Việt Nam — Những cô gái “đưa đò” trên dòng Thạch Hãn', 'https://www.hoilhpn.org.vn/en_US/web/guest/tin-chi-tiet/-/chi-tiet/nhung-co-gai-quot-%C4%91ua-%C4%91o-quot-tren-dong-thach-han-18381-101.html'],
+        ['Báo Quân đội nhân dân — Hào hùng bến đò Mai Xá', 'https://www.qdnd.vn/chinh-tri/tiep-lua-truyen-thong/hao-hung-ben-do-mai-xa-780287']
+      ]
+    },
+    {
+      title: 'Nhà thờ họ Lê — một địa chỉ di tích của địa phương',
+      text: 'Nhà thờ họ Lê tại xã Gio Việt cũ được ghi trong danh mục di tích lịch sử của tỉnh Quảng Trị, theo Quyết định số 707/QĐ-UB ngày 12/7/1996. Từ địa chỉ này, bạn có thể đặt thêm câu hỏi: công trình đang lưu giữ câu chuyện gì, và người dân gìn giữ những tư liệu ấy như thế nào?',
+      sources: [['Danh mục di tích của HĐND tỉnh Quảng Trị, Phụ lục III (PDF, trang 12)', heritageRegister + '#page=12']]
+    }
+  ];
+  return `<section class="cham-two-local-history" aria-labelledby="cham-two-local-history-title">
+    <h3 id="cham-two-local-history-title">Những địa chỉ lưu giữ lịch sử Cửa Việt</h3>
+    <p>Dấu ấn địa phương còn nằm ở bến đò, khu rú và công trình của làng. Chọn từng địa chỉ để tìm hiểu thêm về con người và lịch sử qua nhiều thời kỳ.</p>
+    <div class="station-topics">${places.map(place => `<details><summary>${esc(place.title)}</summary><p>${esc(place.text)}</p><p class="source-note">Nguồn: ${place.sources.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join(' · ')}</p></details>`).join('')}</div>
+    <p class="source-note">Tên xã trong các tư liệu được giữ theo thời điểm công bố.</p>
+  </section>`;
+}
 /* Chạm 05: form ảnh là nội dung chính của từng mục, không cần JavaScript bổ sung để vẽ lên. */
 function chamFivePhotoForm(category) {
   return `<div class="creative-photo-area" data-photo-category="${category}">
@@ -256,10 +289,10 @@ function chamFivePhotoForm(category) {
 }
 
 const creativeTopics = [
-  ['Cửa Việt qua ống kính trẻ', 'Chọn một góc biển hoặc một hoạt động đời thường. Chụp ảnh và viết chú thích ghi địa điểm, thời gian, điều bạn muốn giới thiệu.'],
-  ['Cửa Việt qua sắc màu nghệ thuật', 'Thử phác một tranh, poster, bài thơ hoặc bài viết ngắn về chi tiết khiến mình nhớ nhất.'],
+  ['Cửa Việt qua ống kính trẻ', 'Chọn một góc quê hương hoặc một việc người trẻ đang góp sức. Chụp ảnh và ghi địa điểm, thời gian, câu chuyện bạn muốn lưu giữ.'],
+  ['Cửa Việt qua sắc màu nghệ thuật', 'Vẽ tranh, viết thơ hoặc dùng công cụ số làm poster, đồ họa thông tin về lịch sử, con người Cửa Việt. Ghi nguồn tư liệu đã sử dụng.'],
   ['Cửa Việt – Điểm hẹn du lịch', 'Đề xuất một trải nghiệm về cảnh quan, văn hóa hoặc ẩm thực. Ghi rõ ai có thể tham gia và cần chuẩn bị gì.'],
-  ['Cửa Việt xanh trong tương lai', 'Chọn một việc cụ thể để giảm rác nhựa, giữ bờ biển sạch hoặc giới thiệu du lịch có trách nhiệm.']
+  ['Cửa Việt xanh trong tương lai', 'Chọn một việc bạn có thể cùng lớp hoặc cộng đồng thực hiện: giảm rác nhựa, giữ bờ biển sạch, tái sử dụng vật liệu. Ghi việc đã làm và kết quả quan sát được.']
 ];
 
 function topicMarkup(items) {
@@ -281,6 +314,33 @@ function topicMarkup(items) {
     const note = ref ? `<p class="source-note">Nguồn: <a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.text)}</a></p>` : '';
     return `<details><summary>${esc(title)}</summary><p>${esc(description)}</p>${note}${figure}</details>`;
   }).join('') + '</div>';
+}
+
+const chamFourLivelihoodTopics = [
+  ['Khai thác và dịch vụ nghề cá', 'Một chuyến biển nối nhiều công việc, từ chuẩn bị ngư cụ, đánh bắt đến thu mua, vận chuyển và bảo quản hải sản. Bài viết của xã đăng tháng 11/2025 ghi nhận 536 tàu thuyền cơ giới và sản lượng khai thác bình quân 10.000–12.500 tấn mỗi năm. Cảng cá còn gắn với các dịch vụ như kho lạnh và sửa chữa tàu thuyền.', null,
+    { text: 'Cổng thông tin điện tử xã Cửa Việt — Kinh tế biển và dịch vụ', url: 'https://cuaviet.quangtri.gov.vn/vi/chi-tiet-tin/-/view-article/1/1651217201304/1763356289067' }],
+  ['Chế biến thủy sản – Từ bến cá đến sản phẩm', 'Làm nước mắm, hấp và phơi khô hải sản giúp tạo ra những sản phẩm khác nhau từ nguồn nguyên liệu của biển. Bên cạnh kinh nghiệm nghề, cần chú ý vệ sinh, bảo quản và xử lý nước thải để công việc chế biến hài hòa với đời sống khu dân cư. Những hình ảnh bên dưới giúp bạn tìm hiểu các công đoạn này.'],
+  ['Thương mại, dịch vụ và du lịch biển', 'Nhà hàng, cơ sở lưu trú và dịch vụ bãi tắm tạo thêm sinh kế ở Cửa Việt và Gio Hải. Bài viết của xã đăng tháng 11/2025 ước tính các bãi tắm và cơ sở dịch vụ đón khoảng 30.000–35.000 lượt khách mỗi năm. Hãy tìm hiểu những công việc phía sau một chuyến tham quan, từ cung ứng thực phẩm đến phục vụ khách và giữ bãi biển sạch.', null,
+    { text: 'Cổng thông tin điện tử xã Cửa Việt — Tiềm năng kinh tế biển, bãi biển Cửa Việt và Gio Hải', url: 'https://cuaviet.quangtri.gov.vn/vi/chi-tiet-tin/-/view-article/1/1651217201304/1763356289067' }],
+  ['Trồng trọt, chăn nuôi và nuôi trồng thủy sản', 'Nhịp sống địa phương còn có hoạt động trồng trọt, chăn nuôi và nuôi trồng thủy sản. Hãy tìm hiểu công việc theo mùa của một hộ dân: họ chăm sóc cây trồng hoặc vật nuôi thế nào, sản phẩm được tiêu thụ ở đâu và cần làm gì để bảo vệ môi trường.', null,
+    { text: 'Cổng thông tin điện tử xã Cửa Việt — Hoạt động sản xuất nông nghiệp và thủy sản', url: 'https://cuaviet.quangtri.gov.vn/chi-tiet-tin/-/view-article/1/1651217201304/1764819957093' }],
+  ['Công nghệ hỗ trợ đời sống và nghề biển', 'Bộ đàm giúp tàu thuyền liên lạc; thiết bị định vị hỗ trợ xác định vị trí khi đi biển. Những công cụ này bổ sung cho kinh nghiệm của ngư dân về gió, sóng và thời tiết. Khi phỏng vấn, bạn có thể hỏi một thiết bị đã thay đổi cách làm việc như thế nào và người sử dụng học kỹ năng đó từ đâu.']
+];
+
+function chamFourDiscoveryMarkup(point) {
+  // Giữ ảnh và tư liệu văn hóa, bổ sung bối cảnh kinh tế và đời sống hiện nay.
+  const overview = `<h3>Nhịp sống làng biển – Sinh kế, văn hóa và con người</h3>
+    <p>Nhịp sống Cửa Việt được tạo nên bởi nhiều công việc và sinh hoạt nối tiếp nhau. Từ chuyến biển, cơ sở chế biến đến cửa hàng, dịch vụ du lịch và hoạt động nông nghiệp, mỗi góc nhìn giúp ta hiểu thêm cách người dân làm ăn và gắn bó với quê hương.</p>
+    <h4>Kinh tế và sinh kế</h4>${topicMarkup(chamFourLivelihoodTopics)}
+    <h4>Văn hóa và đời sống cộng đồng</h4>`;
+  const communityLife = `<p>Nếp sống văn minh còn thể hiện trong việc cưới, việc tang và sinh hoạt xóm giềng: tổ chức phù hợp, tiết kiệm, giữ vệ sinh, tôn trọng người xung quanh và gìn giữ những phong tục tốt đẹp. Theo bạn, một gia đình hoặc học sinh có thể góp phần bằng việc làm cụ thể nào?</p>`;
+  const contemporaryLife = `<h4>f. Giáo dục và văn nghệ trong đời sống hôm nay</h4>
+    <p>Những tiết học về quê hương, hoạt động văn nghệ và sinh hoạt cộng đồng giúp kết nối câu chuyện làng biển với người trẻ. Hãy giới thiệu một hoạt động bạn đã tham gia hoặc tìm hiểu trực tiếp, ghi rõ thời gian, địa điểm và người tổ chức; chọn hình ảnh, lời kể đã được đồng ý cho sử dụng.</p>
+    <div class="read-prompt"><strong>Dừng lại một chút:</strong><p>${esc(point.prompt)}</p><p>Chọn hai công việc thuộc hai lĩnh vực khác nhau ở Cửa Việt. Chúng liên quan với nhau thế nào? Bạn muốn hỏi người làm nghề điều gì?</p></div>`;
+  return originalStationMarkup(point)
+    .replace(/<h3>[^<]*<\/h3>/, overview)
+    .replace('<h4>c. Phong tục tập quán – Nét đẹp trong đời sống cộng đồng</h4>', '<h4>c. Phong tục tập quán – Nét đẹp trong đời sống cộng đồng</h4>' + communityLife)
+    .replace(/<\/div>$/, contemporaryLife + '</div>');
 }
 
 let mediaCatalog;
@@ -479,10 +539,21 @@ function groupPhotoAlbum(id) {
 
 stepMarkup = function (point) {
   const { id } = point;
-  // Chỉ để trống bước “Nghe người thật kể” của Chạm 3.
-  // Các bước khác của Chạm 3 vẫn hoạt động bình thường.
   if (id === 3 && currentStep === 3) {
-    return `<div class="station-body"><h3>Nghe người thật kể</h3><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video><p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.</p></div>`;
+    return `<div class="station-body">
+      <h3>Nghe người thật kể</h3>
+      <video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video>
+      <p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.</p>
+      <h4>Mỗi người kể một phần câu chuyện</h4>
+      <p>Thử hỏi những người gắn bó với Cửa Việt về một thay đổi họ đã chứng kiến. Chọn câu hỏi phù hợp với trải nghiệm của người kể.</p>
+      <ul>
+        <li><strong>Người từng sống qua chiến tranh hoặc trông nom di tích.</strong> Bác nhớ điều gì về địa điểm ấy? Bức ảnh hoặc trang sách nào giúp em hiểu thêm lời kể?</li>
+        <li><strong>Ngư dân hoặc người làm nghề chế biến cá.</strong> Thuyền, ngư cụ và cách liên lạc trên biển đã thay đổi ra sao từ khi bác vào nghề?</li>
+        <li><strong>Người tham gia sinh hoạt cộng đồng.</strong> Lễ cầu ngư, ngày hội hoặc việc học ở quê mình đã thay đổi như thế nào?</li>
+      </ul>
+      <div class="read-prompt"><strong>Lưu lại lời kể</strong><p>Xin phép trước khi ghi âm, ghi hình hoặc đăng tư liệu. Ghi người kể, nơi kể và ngày ghi, rồi đối chiếu tên địa danh và mốc thời gian với ảnh, sách hoặc tài liệu địa phương.</p></div>
+      <div class="station-quicklinks"><a class="btn btn-outline" href="${stationHash(2, 4)}">Đối chiếu tư liệu ở Chạm 02</a></div>
+    </div>`;
   }
   if (currentStep === 3 && id === 2) {
     // Chỉ hiển thị đúng video + ảnh chuyển từ Chạm 03; không dùng tư liệu Chạm 02 cũ.
@@ -518,14 +589,24 @@ stepMarkup = function (point) {
   }
   if (currentStep === 4 && id === 2) {
     const copy = originalStationMarkup(point).split('<section class="discovery-video">')[0];
-    return `${copy}<h3>Tư liệu trận Cửa Việt năm 1973</h3>${mediaShell('cham-2-tu-lieu', 'Tư liệu trận Cửa Việt năm 1973')}`;
+    return `${copy}${chamTwoLocalHistory()}<h3>Tư liệu trận Cửa Việt năm 1973</h3>${mediaShell('cham-2-tu-lieu', 'Tư liệu trận Cửa Việt năm 1973')}`;
   }
+  if (currentStep === 4 && id === 4) return chamFourDiscoveryMarkup(point);
   if (currentStep === 4 && id === 5) {
     // Mở sẵn bốn khu vực tải ảnh; không giấu biểu mẫu trong các thẻ details đóng.
     // Giữ nguyên chức năng lưu ảnh vào Firebase và duyệt của giáo viên.
     return `<div class="station-body cham-five-explore"><h3>Bốn không gian sáng tạo</h3>
       <figure class="station-monument"><img src="${stationAssets['5_image1']}" width="1080" height="720" alt="Dải bờ biển Cửa Việt nhìn từ trên cao" loading="lazy" decoding="async"><figcaption>Bờ biển Cửa Việt · Góc nhìn hôm nay.</figcaption></figure>
-      <p class="cham-five-upload-guide">Chọn một trong bốn chủ đề dưới đây để tải ảnh, ghi chú và chia sẻ. Các mục tải ảnh được mở sẵn để bạn dễ sử dụng.</p>
+      <p>Cửa Việt trong mắt người trẻ còn có trường học, gia đình, di sản và những việc mình có thể góp sức. Tình yêu quê hương có thể bắt đầu từ việc hiểu đúng một câu chuyện, học cách dùng công nghệ và làm một điều có ích.</p>
+      <section class="info-box" aria-labelledby="youth-action-heading">
+        <h4 id="youth-action-heading">Khoa học, công nghệ và việc làm của bạn</h4>
+        <ul>
+          <li><strong>Tìm hiểu:</strong> hỏi người dân cách công nghệ hỗ trợ nghề biển hoặc đời sống. Ghi lại lời kể, phân biệt điều đã kiểm chứng với điều cần tìm hiểu thêm.</li>
+          <li><strong>Sáng tạo:</strong> dùng công cụ số làm bản đồ ảnh, dòng thời gian hoặc poster giới thiệu quê hương. Ghi nguồn và xin phép trước khi dùng ảnh, lời kể của người khác.</li>
+          <li><strong>Hành động:</strong> chọn một việc vừa sức để gìn giữ di sản, bảo vệ môi trường hoặc giúp cộng đồng. Nêu ai cùng làm và cách kiểm tra kết quả.</li>
+        </ul>
+      </section>
+      <p class="cham-five-upload-guide">Chọn một trong bốn chủ đề dưới đây để chia sẻ ảnh hoặc ảnh chụp sản phẩm của bạn, kèm ghi chú về điều đã học và việc đã làm.</p>
       <div class="cham-five-upload-grid">${creativeTopics.map(([title, description], index) =>
         `<section class="cham-five-upload-card" aria-labelledby="cham-five-upload-title-${index}">
           <h4 id="cham-five-upload-title-${index}"><span class="cham-five-upload-number">${String(index + 1).padStart(2, '0')}</span> ${esc(title)}</h4>

@@ -228,7 +228,25 @@ case'download':downloadJournal();break;
  case'certificate':downloadCertificate();break;
 case'narrate':narrate();break;
 case'answer':{const p=points.find(p=>p.id===id);const a=Number(b.dataset.answer),kind=b.dataset.kind;if(!p||!quizResponses[kind])break;quizResponses[kind][id]=a;$$('.quiz-option').forEach(x=>{x.classList.remove('correct','incorrect');if(x===b)x.classList.add(a===p.correct?'correct':'incorrect');});$('#quiz-feedback').innerHTML=feedbackMarkup(p,a,kind);break;}
-case'intro':showUtility('Một miền biển. Nhiều câu chuyện.',`<img class="intro-dialog-image" src="assets/bien-cua-viet.webp" alt="Biển Cửa Việt nhìn từ trên cao"><p>CHẠM CỬA VIỆT đưa bạn đến gần lịch sử và văn hóa địa phương qua những hoạt động nhỏ: quan sát, thử đoán, lắng nghe và ghi lại cảm nhận.</p><p>Khám phá năm điểm chạm để tìm hiểu cảnh quan, lịch sử, con người và nhịp sống Cửa Việt. Hoàn thành 8 bước ở mỗi Chạm để nhận một huy hiệu trong hộ chiếu.</p><button class="btn btn-primary" data-action="continue">Bắt đầu từ điểm chạm đầu tiên ${icon('arrow')}</button>`);break;
+case'intro':
+  showUtility('Cửa Việt có gì?',`
+    <img class="intro-dialog-image" src="assets/bien-cua-viet.webp" alt="Biển Cửa Việt nhìn từ trên cao">
+    <h3>Vị trí và cảnh quan</h3>
+    <p>Xã Cửa Việt là địa phương ven biển của tỉnh Quảng Trị, phía đông giáp Biển Đông. Xã hiện nay được hình thành từ thị trấn Cửa Việt cùng hai xã Gio Mai và Gio Hải theo Nghị quyết 1680. Ở cửa biển Cửa Việt, sông Thạch Hãn đổ ra biển.</p>
+    <p>Theo bài giới thiệu của xã năm 2025, Cửa Việt có hơn 27.000 người, sinh sống tại 11 thôn và khu phố.</p>
+    <h3>Đời sống và kinh tế</h3>
+    <p>Cửa Việt nằm trong quy hoạch phát triển Khu kinh tế Đông Nam Quảng Trị, với lợi thế về cảng biển và giao thông ven biển.</p>
+    <ul>
+      <li><strong>Kinh tế biển.</strong> Đánh bắt, nuôi trồng, chế biến thủy sản và các dịch vụ phục vụ tàu cá tạo việc làm cho người dân.</li>
+      <li><strong>Nông nghiệp.</strong> Các hộ dân còn trồng lúa, hoa màu ở những vùng sản xuất trong xã.</li>
+      <li><strong>Thương mại và dịch vụ.</strong> Cảng Cửa Việt kết nối vận tải đường biển với nội địa. Các bãi biển Cửa Việt và Gio Hải thu hút khách đến tắm biển, ăn uống và nghỉ lại.</li>
+    </ul>
+    <h3>Lịch sử và văn hóa</h3>
+    <p>Đài Chiến thắng Đặc công Hải quân lưu dấu trận Cửa Việt tháng 1/1973. Lễ cầu ngư và lời kể của người dân giúp hiểu thêm về lịch sử và sinh hoạt của làng biển.</p>
+    <p class="source-note">Đọc thêm <a href="https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-1680-nq-ubtvqh15-sap-xep-cac-dvhc-cap-xa-cua-tinh-quang-tri-nam-2025-119250616205443422.htm" target="_blank" rel="noopener noreferrer">Nghị quyết 1680</a>, <a href="https://cuaviet.quangtri.gov.vn/chi-tiet-tin/-/view-article/1/1651216709379/1757301979308" target="_blank" rel="noopener noreferrer">tổng quan xã</a> và <a href="https://cuaviet.quangtri.gov.vn/vi/chi-tiet-tin/-/view-article/1/1651217201304/1763356289067" target="_blank" rel="noopener noreferrer">bài viết về kinh tế biển Cửa Việt</a>.</p>
+    <button type="button" class="btn btn-primary" data-action="open-point" data-id="1">Khám phá Chạm 01 ${icon('arrow')}</button>
+  `);
+  break;
 case'transcript':showUtility('Một phút chạm Cửa Việt',`<p>${intro}</p><div class="info-box"><p>Nội dung biên soạn cho trải nghiệm. Lời dẫn sử dụng giọng đọc tổng hợp tiếng Việt.</p></div>`);break;
 case'sources':showSources();break;
 case'privacy':showUtility('Hành trình này là của bạn',`<p>Dấu hộ chiếu và ghi chép riêng đã lưu trước đây vẫn nằm trên trình duyệt hiện tại. Bạn có thể tải nhật ký trong Hộ chiếu để giữ bản riêng.</p><p>Chỉ khi bạn chọn “Đăng công khai”, tích đồng ý và gửi bài, nội dung mới xuất hiện trên Bảng ký ức chung với tên hiển thị tự chọn hoặc dưới tên ẩn danh. Đừng ghi họ tên, lớp, mã học sinh hay thông tin riêng tư trong bài. Bạn có thể sửa hoặc xóa bài bằng phiên trình duyệt đã đăng. Xóa dữ liệu trình duyệt có thể làm mất ghi chép và quyền quản lý bài đã đăng.</p><p>Các liên kết bài báo và Google Maps mở trang bên ngoài; dịch vụ đó có chính sách riêng. Video của Truyền hình Quảng Trị ở Chạm 05 phát qua YouTube (chế độ không cookie) và chỉ tải khi bạn bấm phát. Video tư liệu ở Chạm 02 phát qua Google Drive và cũng chỉ tải trình phát khi bạn bấm xem; Google có chính sách riêng. Trang không yêu cầu quyền truy cập vị trí, micro hoặc camera.</p><p>Phông chữ được đóng gói cùng giao diện, không cần tải từ dịch vụ phông chữ bên ngoài khi sử dụng.</p>`);break;
