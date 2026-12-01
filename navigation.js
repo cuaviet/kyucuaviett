@@ -7,9 +7,11 @@ const resumeKey = 'cham-cua-viet-last-step';
 const compactSteps = matchMedia('(max-width: 800px)');
 let returnHash = '#memory-map';
 let stationOpener = null;
+const drivePlayerResets = new WeakMap();
 
 function pauseStationVideos() {
   experience.querySelectorAll('video').forEach(video => video.pause());
+  experience.querySelectorAll('[data-video]').forEach(container => drivePlayerResets.get(container)?.());
 }
 
 document.addEventListener('click', event => {
@@ -284,7 +286,7 @@ function topicMarkup(items) {
 let mediaCatalog;
 function loadMediaCatalog() {
   if (!mediaCatalog) {
-    mediaCatalog = fetch('media-catalog.json?v=17').then(response => {
+    mediaCatalog = fetch('media-catalog.json?v=18').then(response => {
       if (!response.ok) throw new Error('Không tải được danh sách video.');
       return response.json();
     }).catch(error => {
@@ -303,7 +305,7 @@ function formatTime(seconds) {
 const videoCaptions = {
   'cham-1': 'Lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-2': 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.',
-  'cham-2-tu-lieu': 'Đoạn phim tư liệu do nhóm dự án sưu tầm; phần mở đầu có tiêu đề “Theo dòng lịch sử”. Chưa xác định đơn vị sản xuất bản gốc.',
+  'cham-2-tu-lieu': 'Video tư liệu do nhóm dự án cung cấp. Phát qua Google Drive.',
   'cham-3-quyen': 'Ký ức chiến tranh qua lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-4': 'Lời kể của bác Bùi Đình Chiến. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-5': 'Lời kể của bạn Phan Thị Diệu Mơ, học sinh lớp 12A2. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.'
@@ -312,6 +314,39 @@ const videoTitles = {1: 'Phỏng vấn ông Võ Linh Quyền', 4: 'Phỏng vấn
 
 function mediaShell(key, title) {
   return `<div class="station-video" data-video="${key}" data-video-title="${esc(title)}"><p role="status">Đang chuẩn bị video…</p></div>`;
+}
+
+function initDrivePlayer(container, fileId, title, caption) {
+  const fileUrl = `https://drive.google.com/file/d/${fileId}`;
+  container.innerHTML = `<figure>
+    <div class="drive-video-stage"><button type="button" class="drive-video-play">
+      ${icon('play')}<span>Phát video từ Google Drive</span>
+    </button></div>
+    <div class="video-toolbar"><a class="btn btn-outline" href="${fileUrl}/view" target="_blank" rel="noopener noreferrer">Mở video trên Google Drive ${icon('external')}</a></div>
+    <figcaption>${esc(caption)}</figcaption>
+  </figure>`;
+  const stage = $('.drive-video-stage', container);
+  const play = $('.drive-video-play', container);
+  let frame = null;
+  play.addEventListener('click', () => {
+    if (frame) return;
+    frame = document.createElement('iframe');
+    frame.className = 'drive-video-frame';
+    frame.src = `${fileUrl}/preview`;
+    frame.title = title;
+    frame.allow = 'autoplay; fullscreen; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    stage.replaceChildren(frame);
+    frame.focus();
+  });
+  // Unload the cross-origin player to stop playback when leaving the Chạm.
+  // Restore the button so returning from a utility dialog can play it again.
+  drivePlayerResets.set(container, () => {
+    if (!frame) return;
+    stage.replaceChildren(play);
+    frame = null;
+  });
 }
 
 // Video YouTube (Chạm 05): chỉ hiện ảnh đại diện; trình phát YouTube (chế độ không cookie) chỉ tải khi người xem bấm phát.
@@ -345,6 +380,10 @@ function initPlayer(container) {
       if (oldPhotos && oldPhotos.classList.contains('war-old-media')) oldPhotos.remove();
     }
     const title = container.dataset.videoTitle;
+    if (clips.length === 1 && /^[\w-]{10,100}$/.test(clips[0].driveId || '')) {
+      initDrivePlayer(container, clips[0].driveId, title, videoCaptions[key] || 'Video do nhóm dự án cung cấp.');
+      return;
+    }
     const choices = clips.length > 1 ? `<div class="station-chapters" role="group" aria-label="Chọn phần video">${clips.map((clip, i) =>
       `<button type="button" data-chapter="${i}" aria-pressed="${i === 0}">${esc(clip.title || `Phần ${i + 1}`)}<small>${formatTime(clip.start)}–${formatTime(clip.end)}</small></button>`).join('')}</div>` : '';
     container.innerHTML = `<figure>${choices}<video controls playsinline preload="none" aria-label="${esc(title)}">Trình duyệt chưa hỗ trợ phát video.</video>
