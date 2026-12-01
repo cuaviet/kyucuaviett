@@ -123,6 +123,11 @@ dialog::backdrop { backdrop-filter: blur(4px); }
 .station-chapters small { display: block; opacity: .86; }
 .station-video { margin: 17px 0 20px; }
 .station-video video { display: block; width: 100%; background: #152d32; aspect-ratio: 16 / 9; border-radius: 12px; }
+.drive-video-stage { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #152d32; }
+.drive-video-play { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; width: 100%; height: 100%; min-height: 150px; padding: 20px; color: #fff; background: linear-gradient(135deg, #153d47, #216b74); font-weight: 600; }
+.drive-video-play .icon { width: 48px; height: 48px; }
+.drive-video-play:focus-visible { outline: 3px solid #f2d39a; outline-offset: -6px; }
+.drive-video-frame { display: block; width: 100%; height: 100%; border: 0; }
 .station-video figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; }
 .media-notice { background: #f6e6d7; border-radius: 7px; padding: 12px; }
 .media-notice .btn { margin-left: 8px; }
