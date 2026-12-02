@@ -169,10 +169,10 @@
   },
   "5": {
     "step": 4,
-    "title": "Cửa Việt xanh · Góc nhìn từ dự thảo đến năm 2050",
+    "title": "Cửa Việt xanh · Định hướng đến năm 2050",
     "text": [
-      "Dự thảo định hướng phát triển du lịch và dịch vụ ven biển gắn với bãi tắm, công viên và lối tiếp cận biển cho cộng đồng. Dọc sông Thạch Hãn, tài liệu đề xuất bố trí không gian sinh hoạt và dịch vụ ở vị trí phù hợp, đồng thời bảo vệ bờ sông và duy trì đường thoát lũ.",
-      "Trong danh mục ưu tiên 2025–2030, dự thảo đề xuất cải thiện thoát nước, thu gom và xử lý nước thải, bổ sung cây xanh và không gian công cộng ven biển."
+      "Báo cáo định hướng phát triển du lịch và dịch vụ ven biển gắn với bãi tắm, công viên và lối tiếp cận biển cho cộng đồng. Dọc sông Thạch Hãn, tài liệu đề xuất bố trí không gian sinh hoạt và dịch vụ ở vị trí phù hợp, đồng thời bảo vệ bờ sông và duy trì đường thoát lũ.",
+      "Trong danh mục ưu tiên 2025–2030, báo cáo đề xuất cải thiện thoát nước, thu gom và xử lý nước thải, bổ sung cây xanh và không gian công cộng ven biển."
     ],
     "prompt": "Nếu làm một bản đồ «Cửa Việt xanh», em sẽ đánh dấu nơi nào cần thêm lối xuống biển, bóng mát hoặc điểm thu gom rác? Hãy giải thích lựa chọn của mình.",
     "pages": "24, 28, 40–41"
@@ -189,7 +189,7 @@
     const section = `<section class="info-box" aria-labelledby="local-planning-${pointId}">
       <h4 id="local-planning-${pointId}">${esc(note.title)}</h4>
       ${paragraphs}${prompt}
-      <p class="source-note">Nguồn: Dự thảo Quy hoạch chung xã Cửa Việt đến năm 2050, tr. ${esc(note.pages)}.
+      <p class="source-note">Nguồn: <cite>Báo cáo quy hoạch chung xã Cửa Việt đến năm 2050</cite>, tr. ${esc(note.pages)}.
         <a href="${planningNotice}" target="_blank" rel="noopener noreferrer">Thông tin hội nghị lấy ý kiến của UBND xã</a>.</p>
     </section>`;
     if (pointId === 5) {
