@@ -148,10 +148,61 @@
     ]
   ]
 ];
+  const planningNotes = {
+  "1": {
+    "step": 0,
+    "title": "Đọc thêm · Địa hình vùng cửa biển",
+    "text": [
+      "Tài liệu quy hoạch mô tả phạm vi nghiên cứu khoảng 5.086 ha, với hơn 10 km bờ biển ở phía đông bắc và xã Nam Cửa Việt ở phía đông nam. Khu vực ven biển có bãi cát, cồn cát, còn phía tây có vùng đồng bằng thấp phục vụ sản xuất nông nghiệp và nuôi trồng thủy sản.",
+      "Địa hình thấp ở cửa sông khiến việc thoát lũ và bảo vệ bờ trước xói lở trở thành những nội dung cần tính đến trong quy hoạch."
+    ],
+    "pages": "5–6"
+  },
+  "4": {
+    "step": 4,
+    "title": "Đọc thêm · Nghề cá và du lịch biển",
+    "text": [
+      "Phần hiện trạng của tài liệu ghi nhận hơn 250 tàu cá công suất lớn, với sản lượng khai thác trên 15.000 tấn mỗi năm. Cảng cá Cửa Việt được giới thiệu là nơi phục vụ nghề cá và neo đậu tránh trú bão.",
+      "Tài liệu cũng ghi nhận du lịch biển thu hút hơn 600.000 lượt khách mỗi năm và có tính mùa vụ rõ. Đây là số liệu hiện trạng được nêu trong tài liệu."
+    ],
+    "pages": "8"
+  },
+  "5": {
+    "step": 4,
+    "title": "Cửa Việt xanh · Góc nhìn từ dự thảo đến năm 2050",
+    "text": [
+      "Dự thảo định hướng phát triển du lịch và dịch vụ ven biển gắn với bãi tắm, công viên và lối tiếp cận biển cho cộng đồng. Dọc sông Thạch Hãn, tài liệu đề xuất bố trí không gian sinh hoạt và dịch vụ ở vị trí phù hợp, đồng thời bảo vệ bờ sông và duy trì đường thoát lũ.",
+      "Trong danh mục ưu tiên 2025–2030, dự thảo đề xuất cải thiện thoát nước, thu gom và xử lý nước thải, bổ sung cây xanh và không gian công cộng ven biển."
+    ],
+    "prompt": "Nếu làm một bản đồ «Cửa Việt xanh», em sẽ đánh dấu nơi nào cần thêm lối xuống biển, bóng mát hoặc điểm thu gom rác? Hãy giải thích lựa chọn của mình.",
+    "pages": "24, 28, 40–41"
+  }
+};
+  const planningNotice = "https://cuaviet.quangtri.gov.vn/chi-tiet-tin/-/view-article/1/1755510086227/1793781453660";
+
+  function addPlanningNote(markup, pointId) {
+    const note = planningNotes[pointId];
+    if (!note || note.step !== currentStep) return markup;
+
+    const paragraphs = note.text.map(text => `<p>${esc(text)}</p>`).join('');
+    const prompt = note.prompt ? `<p><strong>Gợi ý cho bạn</strong><br>${esc(note.prompt)}</p>` : '';
+    const section = `<section class="info-box" aria-labelledby="local-planning-${pointId}">
+      <h4 id="local-planning-${pointId}">${esc(note.title)}</h4>
+      ${paragraphs}${prompt}
+      <p class="source-note">Nguồn: Dự thảo Quy hoạch chung xã Cửa Việt đến năm 2050, tr. ${esc(note.pages)}.
+        <a href="${planningNotice}" target="_blank" rel="noopener noreferrer">Thông tin hội nghị lấy ý kiến của UBND xã</a>.</p>
+    </section>`;
+    if (pointId === 5) {
+      const uploadGuide = '<p class="cham-five-upload-guide">';
+      if (markup.includes(uploadGuide)) return markup.replace(uploadGuide, section + uploadGuide);
+    }
+    return markup + `<div class="station-body">${section}</div>`;
+  }
+
   const originalMarkup = stepMarkup;
 
   stepMarkup = function (point) {
-    const markup = originalMarkup(point);
+    const markup = addPlanningNote(originalMarkup(point), point.id);
     const matches = groups.filter(([id, step]) => id === point.id && step === currentStep);
     if (!matches.length) return markup;
 
