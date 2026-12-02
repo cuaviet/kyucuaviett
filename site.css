@@ -208,34 +208,7 @@ dialog::backdrop { backdrop-filter: blur(4px); }
   .interview-photo-grid img { height: 145px; }
 }
 
-/* Gentle motion inspired by the sea */
-@keyframes coast-arrive {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes coast-photo {
-  from { transform: scale(1.045); }
-  to { transform: scale(1); }
-}
-@keyframes coast-shimmer {
-  0%, 100% { opacity: .35; transform: translateX(-4%); }
- 50% { opacity: .7; transform: translateX(4%); }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .hero-photo { animation: coast-photo 2.1s ease-out both; }
-  .hero-content { animation: coast-arrive .85s ease-out both; }
-  .hero-itinerary { animation: coast-arrive .9s .18s ease-out both; }
-  .hero::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    inset: auto -5% 0;
-    height: 5px;
-    z-index: 1;
-    background: linear-gradient(90deg, transparent, #ebd8a777, #c9e6dd77, transparent);
-    filter: blur(4px);
-    animation: coast-shimmer 7s ease-in-out infinite;
-  }
   .route-card, .point-card, .map-pin, .new-gallery button, .interview-photo-grid a,
   .btn, .circle-btn { transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease, border-color .25s ease; }
   .route-image img, .point-card-image img, .new-gallery img { transition: transform .6s ease; }
@@ -247,14 +220,6 @@ dialog::backdrop { backdrop-filter: blur(4px); }
     .map-pin:hover:not(:disabled) { box-shadow: 0 10px 22px #214b5428; filter: brightness(1.03); }
     .interview-photo-grid a:hover { box-shadow: 0 10px 25px #173e4026; }
   }
-}
-
-@keyframes point-open {
-  from { opacity: .85; transform: translateY(8px) scale(.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .experience-dialog[open] { animation: point-open .18s ease-out both; }
 }
 
 /* Chạm 05: crop both photos into the same landscape comparison viewport,

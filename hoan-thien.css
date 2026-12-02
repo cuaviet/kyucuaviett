@@ -207,7 +207,7 @@ body.on-hero.hero-scrolled .site-header .desktop-nav {
   background: rgb(138 230 255 / .34);
   opacity: 0;
   pointer-events: none;
-  animation: hero-dot-ring 2.4s ease-in-out 1s 8;
+  animation: hero-dot-ring 2.4s ease-out .55s 2;
 }
 
 @keyframes hero-dot-ring {
@@ -520,11 +520,11 @@ body.on-hero .site-header .btn-passport .passport-count {
   position: absolute;
   inset: -20% auto -20% -65%;
   width: 48%;
-  background: linear-gradient(105deg, transparent 0%, rgb(255 255 255 / .52) 50%, transparent 100%);
+  background: linear-gradient(105deg, transparent, rgb(255 255 255 / .34), transparent);
   transform: skewX(-18deg) translateX(0);
   pointer-events: none;
   opacity: 0;
-  transition: transform .65s cubic-bezier(.2, .8, .2, 1), opacity .2s ease;
+  transition: transform .48s var(--motion-out), opacity .18s ease;
 }
 
 @media (hover: hover) {
@@ -564,9 +564,9 @@ body.on-hero .site-header .btn-passport .passport-count {
 }
 
 .passport-book {
-  transform: rotateX(var(--book-rx, 0deg)) rotateY(var(--book-ry, 0deg));
+  transform: rotateX(var(--book-tilt-x, 0deg)) rotateY(var(--book-tilt-y, 0deg));
   transform-style: preserve-3d;
-  transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+  transition: transform .32s var(--motion-out), box-shadow .28s ease;
   overflow: hidden;
 }
 
@@ -586,30 +586,6 @@ body.on-hero .site-header .btn-passport .passport-count {
 
 .passport-banner:hover .passport-book::after {
   transform: translateX(110%);
-}
-
-/* 16e. Hiển thị mượt khi cuộn (bổ sung cho các khối phụ & thống kê) */
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal-entry]:not(:focus-within) {
-    animation-duration: .62s;
-    animation-timing-function: cubic-bezier(.16, 1, .3, 1);
-  }
-
-  .hero.hero-v2::before {
-    content: '';
-    position: absolute;
-    inset: -10% -15% auto;
-    height: 62%;
-    z-index: 0;
-    pointer-events: none;
-    background: radial-gradient(55% 65% at 72% 18%, rgb(255 245 212 / .24), transparent 72%);
-    animation: hero-sun-drift 11s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes hero-sun-drift {
-  from { opacity: .6; transform: translate3d(-2%, 0, 0) scale(1); }
-  to { opacity: .95; transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 
 /* 16f. Khắc phục chồng chéo trên điện thoại & nút Về đầu trang */
@@ -654,7 +630,6 @@ body.on-hero .site-header .btn-passport .passport-count {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero.hero-v2::before,
   .passport-book,
   .passport-book::after,
   .audio-card.playing,
@@ -679,21 +654,21 @@ body.on-hero .site-header .btn-passport .passport-count {
   }
 }
 
-:is(.hero.hero-v2 .hero-cta, .passport-cta .btn-primary, .closing .btn) {
-  translate: var(--mag-x, 0px) var(--mag-y, 0px);
-  transition: translate .24s cubic-bezier(.2, .8, .2, 1), background .22s, transform .22s, box-shadow .22s;
-}
-
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .hero.hero-v2 .hero-content {
-    translate: 0 calc(var(--hero-scroll, 0) * -26px);
-    opacity: calc(1 - var(--hero-scroll, 0) * 0.26);
-    will-change: translate, opacity;
+  .hero.hero-v2.has-pointer-depth .cover-frame .hero-photo {
+    transform: translate3d(calc(var(--hero-depth-x) * -14px), calc(var(--hero-depth-y) * -8px), 0)
+      scale(var(--hero-depth-scale));
   }
 
-  .hero.hero-v2 .hero-side {
-    translate: 0 calc(var(--hero-scroll, 0) * -18px);
-    transform-style: preserve-3d;
+  .hero.hero-v2.has-pointer-depth .hero-fg {
+    transform: translate3d(calc(var(--hero-depth-x) * -25px), calc(var(--hero-depth-y) * -8px), 0)
+      scale(var(--hero-depth-scale));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.hero.hero-v2 .hero-cta, .hero-play, .passport-cta .btn-primary, .closing .btn):active {
+    scale: .985;
   }
 }
 

@@ -179,8 +179,7 @@
   function refreshOnStepChange() {
     const container = document.getElementById('experience-content');
     if (!container) return;
-    const observer = new MutationObserver(function () { paintGalleries(); });
-    observer.observe(container, { childList: true });
+    container.addEventListener('station-rendered', paintGalleries);
     paintGalleries();
   }
   refreshOnStepChange();

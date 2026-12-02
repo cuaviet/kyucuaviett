@@ -133,6 +133,8 @@
     send('buoc_xem', { cham: id, buoc: step });
   }
 
+  document.addEventListener('cv:station-open', event => visitTouch(event.detail.id));
+
   // Đăng ký sau app.js/navigation.js; các handler gốc vẫn chạy bình thường.
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-action]');

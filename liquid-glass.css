@@ -877,35 +877,9 @@ dialog::backdrop {
   }
 }
 
-/* The clear center and bevel sit on separate layers so labels stay sharp. */
-.glass-refraction {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.cover-image > .glass-refraction {
-  z-index: 1;
-}
-
 .cover-image::after {
   z-index: 2;
   box-shadow: inset 0 2px 2px #fff9, inset 0 -2px 3px #c5f5ff70;
-}
-
-.cover-image.has-glass-refraction .hero-photo {
-  animation: none;
-}
-
-.map-pin > .glass-refraction {
-  opacity: .83;
-}
-
-.map-pin.has-glass-refraction > :is(img, span) {
-  position: relative;
 }
 
 :is(.hero-content, .site-header, .mobile-bottom) {
@@ -945,7 +919,7 @@ dialog::backdrop {
   background: linear-gradient(150deg, #ffffffb5, #e6f7fc2b 55%, #a0dbf058);
   box-shadow: inset 0 1px 5px #ffffffc9, inset 0 -2px 5px #94d4e87a, 0 3px 10px #1a597a23;
   opacity: 0;
-  transition: transform .38s cubic-bezier(.22,.73,.24,1.21), width .38s cubic-bezier(.22,.73,.24,1.21), opacity .16s;
+  transition: transform .28s cubic-bezier(.2,.75,.25,1), width .28s cubic-bezier(.2,.75,.25,1), opacity .16s;
 }
 
 .glass-nav-indicator.is-visible {
@@ -975,7 +949,6 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-refraction,
   .glass-nav-indicator {
     display: none;
   }
@@ -1038,7 +1011,6 @@ dialog::backdrop {
 }
 
 @media (forced-colors: active) {
-  .glass-refraction,
   .glass-nav-indicator,
   .hero .hero-content::before {
     display: none;
@@ -1260,10 +1232,6 @@ body::before {
   background:
     linear-gradient(180deg, rgb(4 38 52 / .22), rgb(4 38 52 / 0) 26%),
     linear-gradient(0deg, rgb(4 38 52 / .28), rgb(4 38 52 / 0) 30%);
-}
-
-.hero .cover-image > .glass-refraction {
-  display: none;
 }
 
 .hero .cover-frame figcaption {
@@ -2615,17 +2583,9 @@ body::before {
   --lg-blur-panel: 20px;
 }
 
-/* Hiệu ứng trượt vào khi cuộn: bỏ trên các tấm kính (vừa trượt vừa làm mờ nền rất nặng),
-   chỉ giữ cho chữ và ảnh. */
-:is(.point-card, .journey-editorial, .map-canvas, .passport-banner, .about-accordions details,
-    .creation-options button, .closing .btn, .new-gallery button)[data-reveal-entry] {
-  animation: none !important;
-}
-
 /* Hiệu ứng rê chuột ở đầu trang */
 .hero.hero-v2 :is(.hero-photo, .hero-fg) {
   transform-origin: 50% 100%;
-  will-change: transform;
 }
 
 .hero.hero-v2 .hero-side {
@@ -2636,14 +2596,14 @@ body::before {
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transform-style: preserve-3d;
   transition:
-    transform .5s cubic-bezier(.2, .8, .2, 1),
-    translate .45s var(--lg-spring), box-shadow .35s, background .3s;
+    transform .26s cubic-bezier(.2, .75, .25, 1),
+    translate .26s cubic-bezier(.2, .75, .25, 1), box-shadow .26s;
 }
 
 .hero.hero-v2 .hero-card:hover {
   transition:
-    transform .12s linear,
-    translate .45s var(--lg-spring), box-shadow .35s, background .3s;
+    transform .16s ease-out,
+    translate .26s cubic-bezier(.2, .75, .25, 1), box-shadow .26s;
 }
 
 /* Nút chính hơi phồng và sáng lên khi rê chuột */

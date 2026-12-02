@@ -4,14 +4,13 @@ const stepPaths = ['bat-dau', 'thu-doan', 'hinh-anh', 'nghe', 'kham-pha', 'ghi-n
 const stationHash = (id, step) => '#cham-' + id + (step ? '/' + stepPaths[step] : '');
 const homeHash = () => location.hash.match(/^#cham-[1-5](?:\/[^/]+)?$/);
 const resumeKey = 'cham-cua-viet-last-step';
-const compactSteps = matchMedia('(max-width: 800px)');
 let returnHash = '#memory-map';
 let stationOpener = null;
-const drivePlayerResets = new WeakMap();
+const stationPlayerResets = new WeakMap();
 
 function pauseStationVideos() {
   experience.querySelectorAll('video').forEach(video => video.pause());
-  experience.querySelectorAll('[data-video]').forEach(container => drivePlayerResets.get(container)?.());
+  experience.querySelectorAll('iframe').forEach(frame => stationPlayerResets.get(frame)?.());
 }
 
 document.addEventListener('click', event => {
@@ -39,8 +38,9 @@ function writeStationAddress() {
 }
 
 const showOriginalPoint = openPoint;
-openPoint = function (id, step = 0) {
+openPoint = function (id, step = 0, opener = null) {
   if (!points.some(point => point.id === id)) return;
+  if (!experience.open && opener) stationOpener = opener;
   if (!homeHash()) {
     returnHash = location.hash;
     history.pushState(null, '', stationHash(id, step));
@@ -48,18 +48,9 @@ openPoint = function (id, step = 0) {
   showOriginalPoint(id, step);
   writeStationAddress();
   experience.scrollTop = 0;
-  $('.experience-head [data-action="close"]')?.focus({ preventScroll: true });
-  revealActiveStep();
+  $('.station-close', experience)?.focus({ preventScroll: true });
+  document.dispatchEvent(new CustomEvent('cv:station-open', { detail: { id } }));
 };
-
-function revealActiveStep() {
-  const nav = $('.step-nav', experience);
-  const active = $('.step-tab.active', experience);
-  if (!nav || !active) return;
-  if (!compactSteps.matches) nav.setAttribute('aria-orientation', 'vertical');
-}
-
-compactSteps.addEventListener?.('change', revealActiveStep);
 
 function openAddress() {
   const requested = homeHash()?.[0].match(/^#cham-([1-5])(?:\/([a-z-]+))?$/);
@@ -387,25 +378,18 @@ function initDrivePlayer(container, fileId, title, caption) {
   </figure>`;
   const stage = $('.drive-video-stage', container);
   const play = $('.drive-video-play', container);
-  let frame = null;
   play.addEventListener('click', () => {
-    if (frame) return;
-    frame = document.createElement('iframe');
+    const frame = document.createElement('iframe');
     frame.className = 'drive-video-frame';
     frame.src = `${fileUrl}/preview`;
     frame.title = title;
     frame.allow = 'autoplay; fullscreen; picture-in-picture';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    // Unmount the cross-origin player to stop playback and make it available again.
+    stationPlayerResets.set(frame, () => frame.replaceWith(play));
     stage.replaceChildren(frame);
     frame.focus();
-  });
-  // Unload the cross-origin player to stop playback when leaving the Chạm.
-  // Restore the button so returning from a utility dialog can play it again.
-  drivePlayerResets.set(container, () => {
-    if (!frame) return;
-    stage.replaceChildren(play);
-    frame = null;
   });
 }
 
@@ -421,6 +405,7 @@ document.addEventListener('click', event => {
   // YouTube cần biết trang nhúng (gửi tên miền, không gửi đường dẫn), nếu không sẽ báo “Lỗi 153”.
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.allowFullscreen = true;
+  stationPlayerResets.set(frame, () => frame.replaceWith(button));
   button.replaceWith(frame);
   frame.focus();
 });
@@ -652,7 +637,6 @@ const drawExperience = renderExperience;
 renderExperience = function (focus = false) {
   pauseStationVideos();
   drawExperience(focus);
-  revealActiveStep();
   $$('[data-video]', experience).forEach(initPlayer);
 };
 
@@ -661,8 +645,6 @@ document.addEventListener('click', event => {
   if (!button) return;
   if (['step', 'project'].includes(button.dataset.action)) {
     writeStationAddress();
-    experience.scrollTop = button.dataset.action === 'project' ? experience.scrollTop : 0;
-    revealActiveStep();
     if (button.hasAttribute('data-open-survey')) {
       const survey = $('#station-survey', experience)?.closest('details');
       if (survey) {
@@ -692,61 +674,3 @@ document.addEventListener('keydown', event => {
 $('#story-shortcuts').innerHTML = '<p>Video lời kể theo điểm chạm</p><ul>' + points.map(point =>
   `<li><a href="${stationHash(point.id, 3)}" aria-label="Video Chạm ${two(point.id)}: ${esc(point.title)}"><span class="shortcut-word">Chạm</span> <span class="shortcut-no">${two(point.id)}</span></a></li>`).join('') + '</ul>';
 openAddress();
-
-// Replay entrances only after an item has fully left the viewport.
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-if ('IntersectionObserver' in window && !reducedMotion.matches) {
-  const revealSelector = '.section-heading, .route-card, .touch-tile, .map-canvas, .journey-editorial, .point-card, .story-visual, .story-copy, .new-gallery button, .creation-options button, .passport-banner, .about-intro, .about-accordions details, .closing h2, .closing .btn';
-  const observed = new WeakSet();
-  const entrySides = new WeakMap();
-
-  // The gap between the two observer boundaries avoids replay as an item moves at the edge.
-  const leaveObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting || !entry.target.isConnected) continue;
-      const { target, boundingClientRect, rootBounds } = entry;
-      entrySides.set(target, boundingClientRect.bottom <= (rootBounds?.top ?? 0) ? 'from-top' : 'from-bottom');
-      delete target.dataset.revealEntry;
-    }
-  }, { rootMargin: '36px 0px' });
-
-  const enterObserver = new IntersectionObserver(entries => {
-    for (const { isIntersecting, target } of entries) {
-      const side = entrySides.get(target);
-      if (!isIntersecting || !side || !target.isConnected) continue;
-      entrySides.delete(target);
-      if (!target.matches(':focus-within')) target.dataset.revealEntry = side;
-    }
-  }, { rootMargin: '-26px 0px' });
-
-  function registerRevealItems(root) {
-    root.querySelectorAll(revealSelector).forEach(element => {
-      if (observed.has(element)) return;
-      observed.add(element);
-      const rect = element.getBoundingClientRect();
-      if (rect.bottom <= 0) entrySides.set(element, 'from-top');
-      else if (rect.top >= window.innerHeight) entrySides.set(element, 'from-bottom');
-      const position = Array.prototype.indexOf.call(element.parentElement.children, element);
-      element.style.setProperty('--reveal-delay', (position % 3) * 60 + 'ms');
-      leaveObserver.observe(element);
-      enterObserver.observe(element);
-    });
-  }
-  registerRevealItems(document);
-
-  const grid = document.getElementById('point-grid');
-  new MutationObserver(records => {
-    for (const record of records) {
-      for (const node of record.removedNodes) {
-        if (!observed.delete(node)) continue;
-        leaveObserver.unobserve(node);
-        enterObserver.unobserve(node);
-        entrySides.delete(node);
-      }
-    }
-    registerRevealItems(grid);
-  }).observe(grid, { childList: true });
-
-  // The dialog's own short entrance runs on open. No forced layout or delayed
-  // child animations: the selected story is readable as soon as it opens.
-}

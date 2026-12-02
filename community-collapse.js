@@ -62,7 +62,7 @@
       update();
       if (!expanded) {
         const top = (list?.querySelector('.community-list-header') || feed).getBoundingClientRect().top;
-        if (top < 0) (list?.querySelector('.community-list-header') || feed).scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (top < 0) (list?.querySelector('.community-list-header') || feed).scrollIntoView({ block: 'start' });
       }
     });
 

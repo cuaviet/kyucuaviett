@@ -5,8 +5,8 @@
  *  - cesiumIonToken: tài khoản miễn phí Cesium ion → Google Photorealistic 3D Tiles, vẽ bằng CesiumJS (tải từ CDN).
  *  - googleMapsKey: khoá Google Maps Platform → bản đồ 3D của Google (Map3DElement).
  *
- * - 5 Chạm đặt đúng toạ độ (theo stationLocations trong app.js). Bấm một Chạm: máy quay bay tới rồi mở Chạm,
- *   đóng Chạm thì bay về toàn cảnh. Bộ lọc chủ đề ẩn/hiện Chạm như bản đồ cũ.
+ * - 5 Chạm đặt đúng toạ độ (theo stationLocations trong app.js). Bấm ghim để đọc ngay và quay lại đúng góc nhìn.
+ *   Bộ lọc chủ đề ẩn/hiện Chạm như bản đồ cũ.
  * - Trang luôn mở "Sa bàn" trước (3D hoặc 2D). Bản đồ thật chỉ được tải khi người xem bấm "Bản đồ thật"
  *   (mỗi lần tải tính một lượt trong hạn mức miễn phí), nên không tốn lượt với người chỉ xem sa bàn.
  * - Chỉ chạy khi có khoá/mã và máy có WebGL2 tăng tốc phần cứng.
@@ -50,9 +50,9 @@ const FALLBACK = {
 const CENTER = { lat: 16.9057, lng: 107.1880 };
 const OVERVIEW = { ...CENTER, lat: 16.9046, range: 2350, tilt: 52, heading: 90 };
 const OVERVIEW_NARROW = { ...CENTER, lng: 107.1885, range: 3320, tilt: 42, heading: 0 };
-const START = { ...CENTER, range: 16000, tilt: 10, heading: -35 };
-const CLOSE = { range: 760, tilt: 62 };
 const BOUNDS = { north: 17.0, south: 16.81, east: 107.31, west: 107.07 };
+const overviewFor = box => box.parentElement.clientWidth < 600 ? OVERVIEW_NARROW : OVERVIEW;
+const openingView = overview => ({ ...overview, range: overview.range * 1.5, tilt: overview.tilt - 12, heading: overview.heading - 16 });
 
 const two = n => String(n).padStart(2, '0');
 const shortTitle = t => {
@@ -88,7 +88,7 @@ const CSS = `
 .real-map-cesium .cesium-widget-credits{font-size:10px;line-height:1.3}
 .real-map img{display:inline;width:auto;height:auto;max-width:none;object-fit:initial}   /* trang đặt img{width:100%}: giữ logo ghi nguồn đúng cỡ */
 .real-map-loading{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;text-align:center;color:#e7f3f1;font-size:14px;letter-spacing:.2px;
-  background:radial-gradient(ellipse at 50% 40%,#1f5d6a,#0f3a46 70%);transition:opacity .8s ease,visibility 0s linear .8s;pointer-events:none}
+  background:radial-gradient(ellipse at 50% 40%,#1f5d6a,#0f3a46 70%);transition:opacity .38s cubic-bezier(.22,.75,.25,1),visibility 0s linear .38s;pointer-events:none}
 .real-map.is-ready .real-map-loading{opacity:0;visibility:hidden}
 .real-map-shield{position:absolute;inset:0;z-index:2;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:default}
 .real-map-shield[hidden],.real-map-done[hidden],.real-map-tip[hidden]{display:none!important}
@@ -117,6 +117,7 @@ html.real-map-on .world-map-tools,html.real-map-on .world-map-hint,html.real-map
 @media (max-width:650px){.map-mode{top:12px;right:12px;gap:6px}.map-mode button{font-size:12px;padding:0 11px;min-height:34px}
   .map-mode-home{width:40px;height:40px}.map-mode-note{top:92px;right:12px;left:12px;max-width:none}}
 @media (prefers-reduced-transparency:reduce){.map-mode-switch,.map-mode-home{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff!important}}
+@media (prefers-reduced-motion:reduce){.real-map-loading{transition:none}}
 @media print{.map-mode,.real-map{display:none!important}}
 `;
 const ICON_GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -155,7 +156,16 @@ function init() {
   const footnoteText = footnote?.textContent || '';
   // Mặc định mở sa bàn; ?bando=thuc (khi trình chiếu) mở thẳng bản đồ thật
   let mode = forced === 'thuc' ? 'thuc' : 'sa-ban';
-  let near = false, failed = false, view = null, creating = null, noteTimer = 0;
+  let near = false, seen = false, failed = false, view = null, creating = null, noteTimer = 0;
+  const isVisible = () => seen && mode === 'thuc' && !failed;
+  const isActive = () => isVisible() && !document.hidden && !document.querySelector('dialog[open]');
+  const syncActive = () => view?.setActive(isActive());
+  const open = s => clickPin(s.id, realButton);
+
+  function report() {
+    document.dispatchEvent(new CustomEvent('cv:mapvisible', { detail: { visible: isVisible() } }));
+    syncActive();
+  }
 
   function setMode(next) {
     mode = next;
@@ -166,9 +176,9 @@ function init() {
     if (footnote) footnote.textContent = real ? ' Ảnh vệ tinh và bản đồ 3D © Google; các Chạm đặt theo toạ độ thực tế.' : footnoteText;
     for (const b of switchButtons) b.setAttribute('aria-pressed', String(b.dataset.mode === (real ? 'thuc' : 'sa-ban')));
     document.dispatchEvent(new CustomEvent('cv:mapmode', { detail: { real } }));
-    if (typeof report === 'function') report();
+    report();
     if (real && near) ensureMap();
-    if (real) view?.resume?.();
+    if (!real) view?.relax?.();
   }
   for (const b of switchButtons) b.addEventListener('click', () => setMode(b.dataset.mode));
   homeButton.addEventListener('click', () => view?.home());
@@ -187,10 +197,10 @@ function init() {
     noteTimer = setTimeout(() => { note.hidden = true; }, 9000);
   }
 
-  // Chỉ tải bản đồ khi khung bản đồ sắp hiện ra
-  // Khung bản đồ thật đang thấy trên màn hình: sa bàn nền nghỉ; khuất: bản đồ dừng vẽ
-  let seen = false;
-  const report = () => { document.dispatchEvent(new CustomEvent('cv:mapvisible', { detail: { visible: seen && mode === 'thuc' && !failed } })); view?.setActive?.(seen); };
+  // Tải khi gần khung nhìn, nghỉ khi khuất hoặc khi người xem đang đọc trong hộp thoại.
+  const dialogs = new MutationObserver(syncActive);
+  for (const dialog of document.querySelectorAll('dialog')) dialogs.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  document.addEventListener('visibilitychange', syncActive);
   new IntersectionObserver(entries => { seen = entries.some(e => e.isIntersecting); report(); }).observe(card);
   new IntersectionObserver(entries => {
     near = entries.some(e => e.isIntersecting);
@@ -200,7 +210,7 @@ function init() {
 
   function ensureMap() {
     if (view || creating || failed) return;
-    const ctx = { box, fail, isFailed: () => failed };
+    const ctx = { box, fail, isFailed: () => failed, isActive, open };
     creating = (PROVIDER === 'google' ? createGoogleMap(ctx) : createCesiumMap(ctx))
       .then(created => { view = created; report(); })
       .catch(fail);
@@ -209,19 +219,6 @@ function init() {
   setMode(mode);
 }
 
-/* Bấm Chạm: bay tới rồi mở (qua nút Chạm của bản đồ cũ); đóng Chạm thì bay về toàn cảnh */
-function makeOpener(flyToStation) {
-  let lastOpen = 0;
-  return s => {
-    if (Date.now() - lastOpen < 900) return;
-    lastOpen = Date.now();
-    if (reduceMotion.matches) { clickPin(s.id); return; }
-    flyToStation(s, () => clickPin(s.id));
-  };
-}
-function onDialogClose(callback) {
-  document.getElementById('experience-dialog')?.addEventListener('close', callback);
-}
 function onFiltersChange(callback) {
   const pins = document.getElementById('map-pins');
   if (pins) new MutationObserver(callback).observe(pins, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -269,7 +266,7 @@ function pinCanvas(label, color) {
   return c;
 }
 
-async function createCesiumMap({ box, fail, isFailed }) {
+async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
   const C = await loadCesium();
   if (isFailed()) return null;
   C.Ion.defaultAccessToken = ION_TOKEN;
@@ -309,21 +306,20 @@ async function createCesiumMap({ box, fail, isFailed }) {
   const toRad = C.Math.toRadians;
   const sphereAt = (lat, lng) => new C.BoundingSphere(C.Cartesian3.fromDegrees(lng, lat, 0), 1);
   const offset = (heading, tilt, range) => new C.HeadingPitchRange(toRad(heading), toRad(tilt - 90), range);
-  const flyTo = (p, seconds, complete) => viewer.camera.flyToBoundingSphere(sphereAt(p.lat, p.lng), {
-    offset: offset(p.heading, p.tilt, p.range), duration: reduceMotion.matches ? 0 : seconds, complete, cancel: () => {},
+  const flyTo = (p, seconds) => viewer.camera.flyToBoundingSphere(sphereAt(p.lat, p.lng), {
+    offset: offset(p.heading, p.tilt, p.range), duration: reduceMotion.matches || !isActive() ? 0 : seconds,
   });
-  const heading = () => C.Math.toDegrees(viewer.camera.heading);
   // Khung hẹp (điện thoại): lùi xa hơn và lệch tâm sang Đông để tên Chạm (nằm bên phải ghim) không bị cắt mép
-  const overview = () => (box.clientWidth < 600 ? OVERVIEW_NARROW : OVERVIEW);
-  viewer.camera.flyToBoundingSphere(sphereAt(START.lat, START.lng), { offset: offset(START.heading, START.tilt, START.range), duration: 0 });
+  const overview = () => overviewFor(box);
+  flyTo(reduceMotion.matches ? overview() : openingView(overview()), 0);
 
-  // Bay từ trên cao xuống toàn cảnh khi lớp ảnh đầu tiên đã tải xong
+  // Mở góc nhìn toàn cảnh khi lớp ảnh đầu tiên đã tải xong.
   let introDone = false;
   const intro = () => {
-    box.classList.add('is-ready');
     if (introDone) return;
     introDone = true;
-    flyTo(overview(), 4.2);
+    box.classList.add('is-ready');
+    flyTo(overview(), 1.25);
   };
   tileset.initialTilesLoaded.addEventListener(intro);
   setTimeout(intro, 8000);
@@ -419,10 +415,12 @@ async function createCesiumMap({ box, fail, isFailed }) {
     const m = /^cham-(\d)$/.exec(picked?.id?.id || '');
     return m ? STATIONS.find(s => s.id === Number(m[1])) : null;
   };
-  const open = makeOpener((s, done) => flyTo({ lat: s.lat, lng: s.lng, heading: heading(), ...CLOSE }, 2.3, done));
   const handler = new C.ScreenSpaceEventHandler(scene.canvas);
-  handler.setInputAction(e => { const s = stationAt(e.position.x, e.position.y, coarse ? 24 : 5); if (s) open(s); }, C.ScreenSpaceEventType.LEFT_CLICK);
-  onDialogClose(() => { if (!box.hidden) flyTo({ ...overview(), heading: heading() }, 2.6); });
+  handler.setInputAction(e => {
+    if (!introDone) return;
+    const s = stationAt(e.position.x, e.position.y, coarse ? 24 : 5);
+    if (s) open(s);
+  }, C.ScreenSpaceEventType.LEFT_CLICK);
   // Bản đồ không trôi tiếp sau khi thả chuột/ngón tay (đỡ cảm giác "dính")
   controller.inertiaSpin = 0; controller.inertiaTranslate = 0; controller.inertiaZoom = 0;
 
@@ -441,28 +439,49 @@ async function createCesiumMap({ box, fail, isFailed }) {
   const unlock = () => { shield.hidden = true; doneButton.hidden = false; };
   const pointAt = e => { const r = scene.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   shield.addEventListener('click', e => {
+    if (!introDone) return;
     const s = stationAt(...pointAt(e), coarse ? 28 : 8);
     if (s) open(s); else unlock();
   });
   if (!coarse) {
-    let queued = false, last = null;
-    shield.addEventListener('mousemove', e => {
+    // Chỉ thực hiện GPU picking khi bấm; con trỏ dùng vị trí chiếu của các ghim và nhãn.
+    const nearPin = (x, y) => {
+      const now = C.JulianDate.now();
+      return pins.some(pin => {
+        if (!pin.show) return false;
+        const p = toWindow(scene, pin.position.getValue(now));
+        if (!p) return false;
+        if (Math.abs(x - p.x) <= 22 && y >= p.y - 58 && y <= p.y + 3) return true;
+        const width = measure.measureText(pin.label.text.getValue(now)).width + 16;
+        const [left, top, right, bottom] = SPOTS[pin.__spot || 'right'].box(p.x, p.y, width);
+        return x >= left && x <= right && y >= top && y <= bottom;
+      });
+    };
+    let frame = 0, last = null;
+    shield.addEventListener('pointermove', e => {
+      if (!introDone || e.pointerType !== 'mouse') return;
       last = e;
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; shield.style.cursor = last && stationAt(...pointAt(last), 8) ? 'pointer' : ''; });
-    });
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        shield.style.cursor = last && nearPin(...pointAt(last)) ? 'pointer' : '';
+      });
+    }, { passive: true });
+    shield.addEventListener('pointerleave', () => { last = null; shield.style.cursor = ''; });
     box.addEventListener('mouseleave', lock);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !doneButton.hidden) lock(); });
   }
   doneButton.addEventListener('click', lock);
 
   return {
-    home: () => flyTo(overview(), 2.2),   // về đúng góc nhìn toàn cảnh ban đầu
+    home: () => flyTo(overview(), 0.95),
     relax: lock,
-    resume: () => scene.requestRender(),
-    // khuất khỏi màn hình: dừng hẳn vòng vẽ của bản đồ
-    setActive: on => { viewer.useDefaultRenderLoop = on; if (on) scene.requestRender(); },
+    setActive: on => {
+      if (viewer.useDefaultRenderLoop === on) return;
+      viewer.useDefaultRenderLoop = on;
+      if (on) scene.requestRender();
+      else viewer.camera.cancelFlight();
+    },
   };
 }
 
@@ -493,7 +512,7 @@ function loadGoogle(fail) {
     document.head.append(script);
   });
 }
-async function createGoogleMap({ box, fail, isFailed }) {
+async function createGoogleMap({ box, fail, isFailed, isActive, open }) {
   await loadGoogle(fail);
   if (isFailed()) return null;
   const maps3d = await google.maps.importLibrary('maps3d');
@@ -501,8 +520,9 @@ async function createGoogleMap({ box, fail, isFailed }) {
   try { ({ PinElement } = await google.maps.importLibrary('marker')); } catch { /* dùng ghim mặc định */ }
   const { Map3DElement, Marker3DInteractiveElement } = maps3d;
   const camera = p => ({ center: { lat: p.lat, lng: p.lng, altitude: 0 }, range: p.range, tilt: p.tilt, heading: p.heading });
+  const overview = () => overviewFor(box);
   const map = new Map3DElement({
-    ...camera(reduceMotion.matches ? OVERVIEW : START),
+    ...camera(reduceMotion.matches ? overview() : openingView(overview())),
     mode: maps3d.MapMode?.HYBRID ?? 'HYBRID',
     gestureHandling: maps3d.GestureHandling?.COOPERATIVE ?? 'COOPERATIVE',
     bounds: BOUNDS,
@@ -510,26 +530,24 @@ async function createGoogleMap({ box, fail, isFailed }) {
     description: 'Bản đồ 3D Cửa Việt từ ảnh vệ tinh của Google, có 5 điểm Chạm',
   });
   map.addEventListener('gmp-error', () => fail('Bản đồ 3D không khởi tạo được (gmp-error)'));
-  const flyTo = (p, ms) => map.flyCameraTo({ endCamera: camera(p), durationMillis: reduceMotion.matches ? 0 : ms });
+  const flyTo = (p, ms) => {
+    if (reduceMotion.matches || !isActive()) {
+      map.stopCameraAnimation?.();
+      Object.assign(map, camera(p));
+    } else map.flyCameraTo({ endCamera: camera(p), durationMillis: ms });
+  };
 
-  let introDone = reduceMotion.matches;
+  let introDone = false;
   const intro = () => {
-    box.classList.add('is-ready');
     if (introDone) return;
     introDone = true;
-    flyTo(OVERVIEW, 4200);
+    box.classList.add('is-ready');
+    flyTo(overview(), 1250);
   };
   map.addEventListener('gmp-steadychange', event => { if (event.isSteady) intro(); });
   setTimeout(intro, 7000);
 
   const markers = new Map();
-  const open = makeOpener((s, done) => {
-    let timer = 0;
-    const finish = () => { map.removeEventListener('gmp-animationend', finish); clearTimeout(timer); done(); };
-    timer = setTimeout(finish, 3000);
-    map.addEventListener('gmp-animationend', finish);
-    flyTo({ lat: s.lat, lng: s.lng, heading: map.heading || 0, ...CLOSE }, 2300);
-  });
   for (const s of STATIONS) {
     const { title, color } = stationInfo(s.id);
     const marker = new Marker3DInteractiveElement({
@@ -546,7 +564,7 @@ async function createGoogleMap({ box, fail, isFailed }) {
         marker.append(template);
       } catch { /* giữ ghim mặc định */ }
     }
-    marker.addEventListener('gmp-click', () => open(s));
+    marker.addEventListener('gmp-click', () => { if (introDone) open(s); });
     map.append(marker);
     markers.set(s.id, marker);
   }
@@ -558,13 +576,15 @@ async function createGoogleMap({ box, fail, isFailed }) {
     }
   };
   onFiltersChange(syncFilters);
-  onDialogClose(() => { if (!box.hidden) flyTo({ ...OVERVIEW, heading: map.heading || 0 }, 2600); });
   box.append(map);
-  return { home: () => flyTo({ ...OVERVIEW, heading: map.heading || 0 }, 2200) };
+  return {
+    home: () => flyTo({ ...overview(), heading: map.heading || 0 }, 950),
+    setActive: on => { if (!on) map.stopCameraAnimation?.(); },
+  };
 }
 
-// Mở Chạm qua nút Chạm của bản đồ cũ (giữ nguyên mọi chức năng: huy hiệu, hộ chiếu, đánh dấu đã xem…)
-function clickPin(id) {
+function clickPin(id, opener) {
+  if (typeof window.openPoint === 'function') { window.openPoint(id, 0, opener); return; }
   const pin = document.querySelector(`#map-pins .map-pin[data-id="${id}"]`);
   if (pin && !pin.disabled) { pin.click(); return; }
   const temp = document.createElement('button');

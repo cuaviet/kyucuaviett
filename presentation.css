@@ -10,21 +10,11 @@
   --curve-card: clamp(17px, 1.9vw, 28px);
   --curve-frame: clamp(21px, 2.6vw, 38px);
   --exhibit-ease: cubic-bezier(.22,.67,.27,1);
+  --motion-out: cubic-bezier(.2, .75, .25, 1);
 }
 
 body { background: var(--exhibit-paper); }
 .site-header { background: #fffffffa; box-shadow: 0 2px 20px #143e4714; }
-.site-header::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  pointer-events: none;
-  background: #078d8b;
-  transform: scaleX(var(--journey-progress, 0));
-  transform-origin: left;
-}
-
 /* Morning colors frame the two documentary photographs. */
 .hero {
   display: grid;
@@ -197,18 +187,10 @@ dialog::backdrop {
   background: #eefaffdb;
   backdrop-filter: blur(7px);
 }
-.experience-dialog[open]::backdrop { animation: none; }
 .experience-dialog, .utility-dialog {
   border: 1px solid #b9dfe3;
   border-radius: var(--curve-frame);
   box-shadow: 0 18px 56px #2457612b;
-}
-@keyframes light-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .experience-dialog[open]::backdrop { animation: light-backdrop-in 220ms ease-out both; }
 }
 .experience-head {
   height: auto;
@@ -356,45 +338,39 @@ dialog::backdrop {
 .station-body .station-food-photos { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
 
 
-@keyframes exhibit-rise {
-  from { opacity: .15; translate: 0 21px; }
-  to { opacity: 1; translate: 0 0; }
-}
 @keyframes cover-arrival {
-  from { opacity: .62; translate: 0 12px; }
-  to { opacity: 1; translate: 0 0; }
-}
-@keyframes exhibit-photo {
-  from { transform: scale(1.075); }
-  to { transform: scale(1); }
+  from { opacity: .86; translate: 0 8px; }
 }
 @keyframes scroll-reveal {
-  from { opacity: .24; translate: 0 var(--reveal-shift); }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: .78; translate: 0 10px; }
 }
-@keyframes exhibit-route {
-  from { stroke-dashoffset: 80; opacity: .25; }
-  to { stroke-dashoffset: 0; opacity: 1; }
+@keyframes menu-arrival {
+  from { opacity: .8; translate: 0 -6px; }
 }
+
 @media (prefers-reduced-motion: no-preference) {
-  .hero :is(.hero-eyebrow, h1 > *, .cover-subtitle, .hero-desc, .hero-actions) {
-    animation: cover-arrival .5s var(--exhibit-ease) var(--exhibit-delay, 0s) both;
+  .hero-v2 :is(.hero-eyebrow, h1 > *, .hero-tagline, .hero-desc, .hero-actions) {
+    animation: cover-arrival .44s var(--motion-out) var(--cover-delay, 0ms) backwards;
   }
-  .hero h1 > strong { --exhibit-delay: .10s; }
-  .cover-subtitle { --exhibit-delay: .13s; }
-  .hero-desc, .hero-actions { --exhibit-delay: .16s; }
-  .cover-frame .hero-photo { animation: exhibit-photo 2.1s var(--exhibit-ease) both; }
-  [data-reveal-entry="from-bottom"] { --reveal-shift: 24px; }
-  [data-reveal-entry="from-top"] { --reveal-shift: -24px; }
-  [data-reveal-entry]:not(:focus-within) {
-    animation: scroll-reveal .56s var(--exhibit-ease) var(--reveal-delay, 0ms) backwards;
+  .hero-v2 h1 > strong { --cover-delay: 45ms; }
+  .hero-v2 .hero-tagline { --cover-delay: 65ms; }
+  .hero-v2 .hero-desc { --cover-delay: 85ms; }
+  .hero-v2 .hero-actions:focus-within { animation: none; }
+
+  [data-reveal-entry] {
+    animation: scroll-reveal .46s var(--motion-out);
   }
-  .touch-tile img, .touch-arrow { transition: transform .45s var(--exhibit-ease), background-color .2s ease; }
-  .touch-tile:is(:hover, :focus-visible) img { transform: scale(1.065); }
+  .mobile-menu:not([hidden]) {
+    animation: menu-arrival .22s var(--motion-out);
+  }
+  .about-accordions details[open] > :not(summary):not(:focus) {
+    animation: scroll-reveal .26s var(--motion-out);
+  }
+
+  .touch-tile img, .touch-arrow { transition: transform .4s var(--motion-out), background-color .2s ease; }
+  .touch-tile:is(:hover, :focus-visible) img { transform: scale(1.05); }
   .touch-tile:is(:hover, :focus-visible) .touch-arrow { transform: translate(2px,-2px); }
-  .touch-tile:active { filter: brightness(.9); }
-  .map-canvas[data-reveal-entry] .map-route { animation: exhibit-route 1.65s var(--exhibit-ease) both; }
-  .point-enter .step-content { animation: exhibit-rise .45s var(--exhibit-ease) both; }
+  .touch-tile:active { filter: brightness(.94); }
 }
 
 @media (max-width: 1020px) {
@@ -528,11 +504,9 @@ dialog::backdrop {
 }
 .stamp-award-slot .icon { width: 13px; height: 13px; }
 @media (prefers-reduced-motion: no-preference) {
-  .step-enter { animation: step-appear 200ms ease-out both; }
   .compare-hint .compare-handle::after { animation: compare-nudge 550ms ease-in-out 250ms both; }
   .stamp-imprint { animation: stamp-press 450ms ease-out both; }
 }
-@keyframes step-appear { from { opacity: 0; transform: translateY(4px); } }
 @keyframes compare-nudge {
   40% { transform: translate(calc(-50% + 9px), -50%); }
   70% { transform: translate(calc(-50% - 4px), -50%); }
