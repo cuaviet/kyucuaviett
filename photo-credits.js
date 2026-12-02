@@ -30,6 +30,7 @@
     // .real-map: logo ghi nguồn (Cesium ion, Google) trong bản đồ thật, đã có ghi nguồn riêng
     if (img.closest('.creative-photo-preview,.creative-photo-card,.svg-library,.real-map')) return;
     if (img.classList.contains('hero-fg')) return; // lớp cây tách từ ảnh nền, đã ghi nguồn ở ảnh nền
+    if (img.closest('figure[data-original-caption]')) return;
     const photo = findPhoto(src) || unknown;
     const caption = photo.caption || img.alt;
     const button = img.closest('button[data-action="station-photo"],button[data-action="gallery"]');

@@ -60,7 +60,7 @@
     for (const [heading, ids] of placements) {
       const figures = photos.filter(photo => ids.includes(photo.id)).map(photo => {
         const caption = esc(photo.caption.replace(/^\d+\.\s*/, ''));
-        return `<figure><a href="${photo.src}" target="_blank" rel="noopener noreferrer"><img src="${photo.src}" alt="${caption}" loading="lazy" decoding="async"></a><figcaption>${caption}<small>Chú thích theo GHI CHÚ ẢNH.docx, ảnh số ${photo.id}. Tư liệu do nhóm nghiên cứu cung cấp.</small></figcaption></figure>`;
+        return `<figure data-original-caption><a href="${photo.src}" target="_blank" rel="noopener noreferrer"><img src="${photo.src}" alt="${caption}" loading="lazy" decoding="async"></a><figcaption>${caption}<small>Chú thích theo GHI CHÚ ẢNH.docx, ảnh số ${photo.id}. Tư liệu do nhóm nghiên cứu cung cấp.</small></figcaption></figure>`;
       }).join('');
       placeStationPhotos(template.content, heading, '<div class="tl126 tl126-grid">' + figures + '</div>');
     }

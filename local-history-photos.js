@@ -229,9 +229,9 @@ function placeStationPhotos(fragment, headingText, gallery) {
       const figures = photos.map(([id, caption, book]) => {
         const src = 'assets/tu-lieu-dia-phuong/Cua_Viet_' + two(id) + '.jpg';
         const source = book === 'shared'
-          ? 'Ảnh xuất hiện trong hai nhóm tư liệu: ' + books.viet + ' và ' + books.mai + '.'
+          ? 'Theo chú thích ảnh trên Zalo, ảnh có trong hai nhóm: ' + books.viet + ' và ' + books.mai + '.'
           : 'Nguồn: ' + books[book] + '.';
-        return `<figure class="station-monument">
+        return `<figure class="station-monument" data-original-caption>
           <a href="${src}" target="_blank" rel="noopener" aria-label="Mở ảnh lớn: ${esc(caption)}">
             <img src="${src}" alt="${esc(caption)}" loading="lazy" decoding="async" style="height:auto;object-fit:contain">
           </a>
