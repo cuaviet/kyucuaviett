@@ -183,13 +183,6 @@ document.addEventListener('submit', event => {
   status.textContent = 'Đã yêu cầu tải bài.';
 });
 
-const interviewPrompts = [
-  'Theo lời kể, điều gì đã thay đổi nhiều nhất ở vùng cửa biển?',
-  'Chi tiết nào trong lời kể giúp em hiểu thêm về Cửa Việt? Vì sao?',
-  'Nếu được hỏi thêm một câu, bạn muốn hỏi người kể chuyện điều gì?',
-  'Người kể đã nhắc đến những kinh nghiệm hoặc nếp sinh hoạt nào của cư dân làng biển?',
-  'Bạn muốn giới thiệu Cửa Việt với người lần đầu đến đây bằng câu chuyện nào?'
-];
 const geographicTopics = [
   ['Sông Thạch Hãn', 'Dòng sông dẫn nước từ đất liền về Cửa Việt rồi đổ ra biển Đông. Đường thủy gắn vùng cửa biển với các địa bàn ở phía trong.', {
     src: 'assets/toan-canh-cua-viet.webp',
@@ -545,15 +538,11 @@ stepMarkup = function (point) {
     return `<div class="station-body"><h3>Nghe người thật kể</h3>
       ${mediaShell('cham-2', 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền)')}
       ${mePhotoGallery()}
-      <div class="read-prompt"><strong>Sau khi xem</strong><p>${interviewPrompts[1]}</p></div>
       <div class="station-quicklinks"><button class="btn btn-outline" data-action="step" data-step="6">Ghi lại cảm nhận</button><button class="btn btn-outline" data-action="step" data-step="4">Mở phần khám phá</button></div></div>`;
   }
   if (currentStep === 3) {
-    const prompts = id >= 3 ? stationDocuments[id][4].html : '';
     return `<div class="station-body"><h3>Nghe người thật kể</h3>
       ${mediaShell('cham-' + id, videoTitles[id] || 'Nghe người thật kể — Chạm ' + two(id))}
-      <div class="read-prompt"><strong>Sau khi xem</strong><p>${interviewPrompts[id - 1]}</p></div>
-      ${prompts ? `<div class="station-topics"><section><h4>Gợi ý phỏng vấn</h4>${prompts}</section></div>` : ''}
       <div class="station-quicklinks"><button class="btn btn-outline" data-action="step" data-step="6">Ghi lại cảm nhận</button><button class="btn btn-outline" data-action="step" data-step="4">Mở phần khám phá</button></div></div>`;
   }
   if (currentStep === 4 && id === 1) {
