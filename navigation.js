@@ -536,14 +536,7 @@ stepMarkup = function (point) {
       <h3>Nghe người thật kể</h3>
       <video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=che-mat-toan-bo" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=che-mat-toan-bo" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video>
       <p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.</p>
-      <h4>Mỗi người kể một phần câu chuyện</h4>
-      <p>Thử hỏi những người gắn bó với Cửa Việt về một thay đổi họ đã chứng kiến. Chọn câu hỏi phù hợp với trải nghiệm của người kể.</p>
-      <ul>
-        <li><strong>Người từng sống qua chiến tranh hoặc trông nom di tích.</strong> Bác nhớ điều gì về địa điểm ấy? Bức ảnh hoặc trang sách nào giúp em hiểu thêm lời kể?</li>
-        <li><strong>Ngư dân hoặc người làm nghề chế biến cá.</strong> Thuyền, ngư cụ và cách liên lạc trên biển đã thay đổi ra sao từ khi bác vào nghề?</li>
-        <li><strong>Người tham gia sinh hoạt cộng đồng.</strong> Lễ cầu ngư, ngày hội hoặc việc học ở quê mình đã thay đổi như thế nào?</li>
-      </ul>
-      <div class="read-prompt"><strong>Lưu lại lời kể</strong><p>Xin phép trước khi ghi âm, ghi hình hoặc đăng tư liệu. Ghi người kể, nơi kể và ngày ghi, rồi đối chiếu tên địa danh và mốc thời gian với ảnh, sách hoặc tài liệu địa phương.</p></div>
+
       <div class="station-quicklinks"><a class="btn btn-outline" href="${stationHash(2, 4)}">Đối chiếu tư liệu ở Chạm 02</a></div>
     </div>`;
   }
