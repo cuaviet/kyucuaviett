@@ -49,7 +49,21 @@
   stepMarkup = function(point) {
     const markup = previous.apply(this, arguments);
     if (Number(point.id) !== 2 || currentStep !== 4) return markup;
-    const archive = groups.map(group => '<section class="tl126"><h4>'+esc(group.title)+'</h4><div class="tl126-grid">'+group.photos.map(photo => '<figure><a href="'+photo.src+'" target="_blank" rel="noopener noreferrer"><img src="'+photo.src+'" alt="'+esc(photo.caption)+'" loading="lazy" decoding="async"></a><figcaption>'+esc(photo.caption)+'<small>Tư liệu do nhóm nghiên cứu cung cấp; chú thích theo GHI CHÚ ẢNH.docx.</small></figcaption></figure>').join('')+'</div></section>').join('');
-    return markup+'<div class="station-body"><h3>Ảnh tư liệu lịch sử Cửa Việt</h3>'+archive+'</div>';
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const placements = [
+      ['địa bàn có vị trí chiến lược', ['30', '32', '33']],
+      ['Bến đò Mai Xá', ['50']],
+      ['Ý nghĩa lịch sử', ['51', '211']]
+    ];
+    const photos = groups.flatMap(group => group.photos);
+    for (const [heading, ids] of placements) {
+      const figures = photos.filter(photo => ids.includes(photo.id)).map(photo => {
+        const caption = esc(photo.caption.replace(/^\d+\.\s*/, ''));
+        return `<figure><a href="${photo.src}" target="_blank" rel="noopener noreferrer"><img src="${photo.src}" alt="${caption}" loading="lazy" decoding="async"></a><figcaption>${caption}<small>Chú thích theo GHI CHÚ ẢNH.docx, ảnh số ${photo.id}. Tư liệu do nhóm nghiên cứu cung cấp.</small></figcaption></figure>`;
+      }).join('');
+      placeStationPhotos(template.content, heading, '<div class="tl126 tl126-grid">' + figures + '</div>');
+    }
+    return template.innerHTML;
   };
 })();

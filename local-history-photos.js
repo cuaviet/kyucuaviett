@@ -1,3 +1,12 @@
+function placeStationPhotos(fragment, headingText, gallery) {
+  const headings = [...fragment.querySelectorAll('h3, h4')];
+  const heading = headings.find(item => item.textContent.includes(headingText)) || headings[0];
+  if (!heading) return;
+  const introduction = heading.nextElementSibling;
+  const anchor = introduction?.matches('p') ? introduction : heading;
+  anchor.insertAdjacentHTML('afterend', gallery);
+}
+
 (() => {
   const books = {
     hai: "Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)",
@@ -206,7 +215,17 @@
     const matches = groups.filter(([id, step]) => id === point.id && step === currentStep);
     if (!matches.length) return markup;
 
-    const sections = matches.map(([, , title, photos]) => {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const headings = {
+      'Tàu thuyền trong tư liệu địa phương': 'Cửa Việt xưa và nay',
+      'Hoạt động kháng chiến ở Gio Hải': 'địa bàn có vị trí chiến lược',
+      'Gio Mai trong những năm kháng chiến': 'Những địa chỉ lưu giữ lịch sử',
+      'Ký ức chiến tranh': 'Ký ức chiến tranh',
+      'Ký ức làng quê': 'Ký ức làng quê',
+      'Nghề biển và sinh hoạt cộng đồng': 'Khai thác và dịch vụ nghề cá'
+    };
+    for (const [, , title, photos] of matches) {
       const figures = photos.map(([id, caption, book]) => {
         const src = 'assets/tu-lieu-dia-phuong/Cua_Viet_' + two(id) + '.jpg';
         const source = book === 'shared'
@@ -219,11 +238,8 @@
           <figcaption>${esc(caption)} <small class="photo-reference">${esc(source)}</small></figcaption>
         </figure>`;
       }).join('');
-      return `<section class="archive-photo-section"><h4>${esc(title)}</h4><div class="station-gallery">${figures}</div></section>`;
-    }).join('');
-    return markup + `<details class="station-body archive-photo-details" style="margin-top:1rem">
-      <summary>Tư liệu từ sách lịch sử địa phương</summary>
-      ${sections}
-    </details>`;
+      placeStationPhotos(template.content, headings[title], '<div class="station-gallery">' + figures + '</div>');
+    }
+    return template.innerHTML;
   };
 })();
