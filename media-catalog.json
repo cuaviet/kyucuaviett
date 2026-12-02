@@ -1,19 +1,19 @@
 {
   "cham-1": [
     {
-      "path": "media/cham-1-nghe-nguoi-ke.mp4",
-      "poster": "media/posters/cham-1-nghe-nguoi-ke.webp?v=che-mat",
+      "path": "media/cham-1-nghe-nguoi-ke.mp4?v=che-mat-toan-bo",
+      "poster": "media/posters/cham-1-nghe-nguoi-ke.webp?v=che-mat-toan-bo",
       "start": 0,
       "end": 204
     }
   ],
   "cham-2": [
     {
-      "path": "media/interview-4733.mp4?v=hd",
+      "path": "media/interview-4733.mp4?v=che-mat-toan-bo",
       "start": 0,
       "end": 190,
       "title": "Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền)",
-      "poster": "media/posters/interview-4733.webp?v=che-mat"
+      "poster": "media/posters/interview-4733.webp?v=che-mat-toan-bo"
     }
   ],
   "cham-2-tu-lieu": [
@@ -27,8 +27,8 @@
   "cham-3": [],
   "cham-4": [
     {
-      "path": "media/cham-4-phong-van-bac-chien.mp4",
-      "poster": "media/posters/cham-4-phong-van-bac-chien.webp?v=che-mat",
+      "path": "media/cham-4-phong-van-bac-chien.mp4?v=che-mat-toan-bo",
+      "poster": "media/posters/cham-4-phong-van-bac-chien.webp?v=che-mat-toan-bo",
       "start": 0,
       "end": 362,
       "title": "Phỏng vấn bác Bùi Đình Chiến"
@@ -44,12 +44,12 @@
   ],
   "cham-3-quyen": [
     {
-      "path": "media/Cham_3_Kham_pha_Phan_A.mp4?v=hd",
-      "fallback": "media/interview-4745.mp4?v=hd",
+      "path": "media/Cham_3_Kham_pha_Phan_A.mp4?v=che-mat-toan-bo",
+      "fallback": "media/interview-4745.mp4?v=che-mat-toan-bo",
       "start": 0,
       "end": 214,
       "title": "Lời kể của ông Võ Linh Quyền",
-      "poster": "media/posters/Cham_3_Kham_pha_Phan_A.webp?v=che-mat"
+      "poster": "media/posters/Cham_3_Kham_pha_Phan_A.webp?v=che-mat-toan-bo"
     }
   ]
 }
