@@ -337,7 +337,7 @@ function chamFourDiscoveryMarkup(point) {
 let mediaCatalog;
 function loadMediaCatalog() {
   if (!mediaCatalog) {
-    mediaCatalog = fetch('media-catalog.json?v=18').then(response => {
+    mediaCatalog = fetch('media-catalog.json?v=19').then(response => {
       if (!response.ok) throw new Error('Không tải được danh sách video.');
       return response.json();
     }).catch(error => {
@@ -356,7 +356,7 @@ function formatTime(seconds) {
 const videoCaptions = {
   'cham-1': 'Lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-2': 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.',
-  'cham-2-tu-lieu': 'Video tư liệu do nhóm dự án cung cấp. Phát qua Google Drive.',
+  'cham-2-tu-lieu': 'Video tư liệu về trận Cửa Việt do nhóm dự án cung cấp.',
   'cham-3-quyen': 'Ký ức chiến tranh qua lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-4': 'Lời kể của bác Bùi Đình Chiến. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-5': 'Lời kể của bạn Phan Thị Diệu Mơ, học sinh lớp 12A2. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.'
@@ -527,7 +527,7 @@ stepMarkup = function (point) {
   if (id === 3 && currentStep === 3) {
     return `<div class="station-body">
       <h3>Nghe người thật kể</h3>
-      <video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=1" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video>
+      <video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=che-mat" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=hd" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video>
       <p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.</p>
       <h4>Mỗi người kể một phần câu chuyện</h4>
       <p>Thử hỏi những người gắn bó với Cửa Việt về một thay đổi họ đã chứng kiến. Chọn câu hỏi phù hợp với trải nghiệm của người kể.</p>

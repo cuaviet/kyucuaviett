@@ -1060,3 +1060,41 @@ html.w3d-is-night .closing .btn:hover {
 /* Keep page geometry stable when a dialog locks body scrolling. In particular,
    opening a Chạm must not resize the hero and rebuild its refraction canvases. */
 html { scrollbar-gutter: stable; }
+
+/* 16. Chế độ 3D: khối "Những điều chờ bạn khám phá" nằm trên tấm kính mờ,
+       chữ không còn đè thẳng lên cây, mái nhà của sa bàn (dễ đọc, trông chỉn chu hơn) */
+html.world-3d #points.point-section {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(22px, 3vw, 34px) clamp(20px, 3.2vw, 40px);
+  border-radius: 28px;
+  border: 1px solid rgb(255 255 255 / .7);
+  background: linear-gradient(135deg, rgb(255 255 255 / .74), rgb(240 249 252 / .6));
+  box-shadow: 0 24px 60px -28px rgb(10 50 70 / .45), inset 0 1px 0 rgb(255 255 255 / .9);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+html.world-3d #points.point-section :is(.section-heading h2, .result-count, .points-collapse > p) {
+  text-shadow: none;
+}
+
+html.w3d-is-night.world-3d #points.point-section {
+  border-color: rgb(160 200 255 / .22);
+  background: linear-gradient(135deg, rgb(12 30 58 / .72), rgb(8 22 44 / .6));
+  box-shadow: 0 24px 60px -28px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .08);
+}
+
+@media (max-width: 650px) {
+  html.world-3d #points.point-section {
+    border-radius: 22px;
+    margin-inline: 12px;
+    width: auto;
+  }
+}
+
+/* 17. Đêm sao: tên trang trên thanh đầu trang sáng lên, không chìm vào nền tối */
+html.w3d-is-night body:not(.on-hero) .site-header .brand {
+  color: #eef6ff;
+  text-shadow: 0 1px 10px rgb(0 10 30 / .6);
+}

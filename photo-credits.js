@@ -54,7 +54,8 @@
       }
       return;
     }
-    if (caption) img.alt = caption;
+    // Ảnh đại diện trong nút phát video giữ alt rỗng: tên nút đã nói đủ (khớp chữ hiển thị trên nút)
+    if (caption && !img.closest('.yt-facade')) img.alt = caption;
     if (img.closest('.compare-wrap')) return;
     const figure = img.closest('figure');
     if (figure) {

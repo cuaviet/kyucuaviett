@@ -1,9 +1,9 @@
 :is(.experience-dialog, .utility-dialog) {
   --station-ease-out: cubic-bezier(.2, .75, .25, 1);
-  --station-enter: 340ms;
-  --station-exit: 180ms;
-  --station-offset: 14px;
-  --station-scale: .987;
+  --station-enter: 420ms;
+  --station-exit: 200ms;
+  --station-offset: 18px;
+  --station-scale: .93;   /* mở Chạm: phóng nhẹ từ nhỏ lên (hiệu ứng thu phóng) */
   scrollbar-gutter: stable;
 }
 
@@ -116,7 +116,8 @@
     }
 
     :is(.experience-dialog, .utility-dialog) {
-      transform: translateY(9px);
+      transform: translateY(9px) scale(.97);
+      transform-origin: 50% 45%;
       transition: opacity var(--station-exit) ease-in,
                   transform var(--station-exit) ease-in,
                   display var(--station-exit) allow-discrete,

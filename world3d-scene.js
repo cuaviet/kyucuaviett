@@ -1841,8 +1841,32 @@ export async function createWorld(opts = {}) {
   }
   function markUsed() { hint?.classList.add('is-used'); }
 
+  /* Bấm một Chạm: máy quay thu phóng, bay sát tới cột mốc rồi mới mở nội dung; đóng lại thì lùi về toàn cảnh. */
+  let markerFlightTimer = 0;
+  function cancelMarkerFlight() {
+    if (!markerFlightTimer) return;
+    clearTimeout(markerFlightTimer);
+    markerFlightTimer = 0;
+  }
+  document.getElementById('experience-dialog')?.addEventListener('close', () => {
+    cancelMarkerFlight();
+    if (!tour.active && fly.goal) { fly.goal = 0; lastActivity = performance.now(); wake(); }
+  });
   function openMarker(m, opener) {
+    cancelMarkerFlight();
     if (tour.active) setTour(false);
+    if (!reduceMotion.matches && state.enabled && !modalOpen) {
+      fly.id = m.id;
+      fly.goal = 1;
+      lastActivity = performance.now();
+      markUsed();
+      wake();
+      markerFlightTimer = setTimeout(() => { markerFlightTimer = 0; openMarkerNow(m, opener); }, 640);
+      return;
+    }
+    openMarkerNow(m, opener);
+  }
+  function openMarkerNow(m, opener) {
     const { id } = m;
     if (typeof window.openPoint === 'function') {
       window.openPoint(id, 0, opener);
