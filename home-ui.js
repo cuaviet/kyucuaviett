@@ -42,13 +42,16 @@
     topBar.append(progressBar);
   }
   const navGroups = [...document.querySelectorAll('.desktop-nav, .mobile-bottom')].map(nav => {
-    const links = [...nav.querySelectorAll('a[href^="#"]')];
-    const items = links.map(link => ({ link, sec: document.getElementById(link.getAttribute('href').slice(1)) })).filter(x => x.sec);
-    return { links, items };
+    return [...nav.querySelectorAll('a[href^="#"]')].map(link => ({
+      link,
+      section: document.getElementById(link.hash.slice(1))
+    }));
   });
 
   if (hero && topBar) {
     let ticking = false;
+    let lastProgress = '';
+    const sections = [...new Set(navGroups.flat().map(item => item.section).filter(Boolean))];
     const update = () => {
       ticking = false;
       // Read geometry once, before changing classes/styles. Alternating layout
@@ -59,24 +62,19 @@
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const footerRect = toTopBtn && footerEl ? footerEl.getBoundingClientRect() : null;
       const mapRect = toTopBtn && mapCanvasEl && window.innerWidth <= 700 ? mapCanvasEl.getBoundingClientRect() : null;
-      const sectionTops = new Map();
-      for (const group of navGroups) for (const { sec } of group.items) {
-        if (!sectionTops.has(sec)) sectionTops.set(sec, sec.getBoundingClientRect().top);
-      }
       const onHero = y < limit;
+      const sectionTops = new Map();
+      if (!onHero) {
+        for (const section of sections) sectionTops.set(section, section.getBoundingClientRect().top);
+      }
       document.body.classList.toggle('on-hero', onHero);
       // Đã cuộn khỏi mép trên: thanh trên cùng thành tấm kính tối (chữ ảnh đầu trang không đè lên logo)
       document.body.classList.toggle('hero-scrolled', onHero && y > 6);
 
-      if (progressBar) {
-        const pct = Math.min(1, Math.max(0, y / maxScroll));
-        progressBar.style.setProperty('--scroll-progress', pct.toFixed(4));
-      }
-
-      if (hero.classList.contains('hero-v2')) {
-        const heroSpan = Math.max(240, heroHeight * 0.85);
-        const hp = Math.min(1, Math.max(0, y / heroSpan));
-        hero.style.setProperty('--hero-scroll', hp.toFixed(4));
+      const progress = Math.min(1, Math.max(0, y / maxScroll)).toFixed(4);
+      if (progressBar && progress !== lastProgress) {
+        lastProgress = progress;
+        progressBar.style.setProperty('--scroll-progress', progress);
       }
 
       if (toTopBtn) {
@@ -90,16 +88,18 @@
         const probeY = vh * 0.42;
         let navChanged = false;
         for (const group of navGroups) {
-          let currentId = '';
-          if (!onHero) {
-            const passed = group.items
-              .filter(({ sec }) => sectionTops.get(sec) <= probeY)
-              .sort((a, b) => sectionTops.get(a.sec) - sectionTops.get(b.sec));
-            if (passed.length) currentId = passed[passed.length - 1].sec.id;
-            else if (group.items[0] && sectionTops.get(group.items[0].sec) < vh) currentId = group.items[0].sec.id;
+          let current;
+          let closest = -Infinity;
+          for (const { link, section } of group) {
+            const top = sectionTops.get(section);
+            if (top <= probeY && top > closest) {
+              current = link;
+              closest = top;
+            }
           }
-          for (const link of group.links) {
-            const match = Boolean(!onHero && currentId && link.getAttribute('href') === `#${currentId}`);
+          if (!current && sectionTops.get(group[0]?.section) < vh) current = group[0].link;
+          for (const { link } of group) {
+            const match = link === current;
             if (link.classList.contains('is-current') !== match) {
               link.classList.toggle('is-current', match);
               navChanged = true;
@@ -114,133 +114,125 @@
     };
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
     update();
   }
 
-  /* 1c. Việc đặt rặng phi lao (máy tính) đã chuyển vào đoạn script nhỏ ngay sau phần đầu trang
-         trong index.html, để chạy trước lần vẽ đầu tiên và trang không bị nhảy bố cục (CLS). */
-  const photo = document.querySelector('.hero-v2 .hero-photo');
-  const trees = document.querySelector('.hero-v2 .hero-fg');
-  const title = document.getElementById('hero-heading');
-
-  /* 1d. Di chuột ở đầu trang: các lớp ảnh trượt theo với độ lệch khác nhau (chiều sâu),
-         thẻ kính nghiêng theo con trỏ. Chỉ bật trên máy có chuột. */
-  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (hero && photo && trees && title) {
-    const content = hero.querySelector('.hero-content');
-    const side = hero.querySelector('.hero-side');
-    const cards = [...hero.querySelectorAll('.hero-card')];
-    let tx = 0, ty = 0, x = 0, y = 0, frame = 0, moving = false;
-
-    const apply = () => {
-      x += (tx - x) * 0.1;
-      y += (ty - y) * 0.1;
-      photo.style.transform = `translate3d(${(x * -18).toFixed(2)}px, ${(y * -8).toFixed(2)}px, 0) scale(1.05)`;
-      trees.style.transform = `translate3d(${(x * -46).toFixed(2)}px, ${(y * -12).toFixed(2)}px, 0) scale(1.05)`;
-      if (content) content.style.transform = `translate3d(${(x * 14).toFixed(2)}px, ${(y * 7).toFixed(2)}px, 0)`;
-      if (side) side.style.transform = `translate3d(${(x * 20).toFixed(2)}px, ${(y * 9).toFixed(2)}px, 0)`;
-      if (Math.abs(tx - x) > 0.001 || Math.abs(ty - y) > 0.001) {
-        frame = requestAnimationFrame(apply);
-      } else {
-        frame = 0;
-        if (moving) { moving = false; document.dispatchEvent(new Event('lg:scrollend')); }
-      }
+  /* Các lớp ảnh dịch nhẹ theo chuột. Nội dung và vùng bấm giữ nguyên vị trí. */
+  const fineMotion = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const relativePointer = ({ clientX, clientY }, element) => {
+    const box = element.getBoundingClientRect();
+    const clamp = value => Math.max(-1, Math.min(1, value));
+    return {
+      x: clamp(2 * ((clientX - box.left) / Math.max(1, box.width)) - 1),
+      y: clamp(2 * ((clientY - box.top) / Math.max(1, box.height)) - 1)
     };
-    const kick = () => {
-      if (!moving) { moving = true; document.dispatchEvent(new Event('lg:scrollstart')); }
-      if (!frame) frame = requestAnimationFrame(apply);
-    };
+  };
 
-    // Máy rất yếu (2 nhân CPU trở xuống) chỉ giữ hiệu ứng nghiêng thẻ, không trượt ảnh.
-    const lowPower = (navigator.hardwareConcurrency || 8) <= 2;
-    hero.addEventListener('pointermove', event => {
-      if (lowPower || !canHover.matches || calm.matches || event.pointerType !== 'mouse') return;
-      const r = hero.getBoundingClientRect();
-      tx = ((event.clientX - r.left) / r.width - 0.5) * 2;
-      ty = ((event.clientY - r.top) / r.height - 0.5) * 2;
-      kick();
-    }, { passive: true });
-    hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+  if (hero && frame && (navigator.hardwareConcurrency || 8) > 2) {
+    let pointer = null;
+    let targetX = 0;
+    let targetY = 0;
+    let x = 0;
+    let y = 0;
+    let depthFrame = 0;
+    let previousTime = null;
 
-    for (const card of cards) {
-      card.addEventListener('pointermove', event => {
-        if (!canHover.matches || calm.matches || event.pointerType !== 'mouse') return;
-        const r = card.getBoundingClientRect();
-        const px = (event.clientX - r.left) / r.width - 0.5;
-        const py = (event.clientY - r.top) / r.height - 0.5;
-        card.style.setProperty('--tilt-x', (py * -12).toFixed(2) + 'deg');
-        card.style.setProperty('--tilt-y', (px * 14).toFixed(2) + 'deg');
-      }, { passive: true });
-      card.addEventListener('pointerleave', () => {
-        card.style.removeProperty('--tilt-x');
-        card.style.removeProperty('--tilt-y');
-      });
+    function stopFrame() {
+      if (previousTime === null) return;
+      previousTime = null;
+      document.dispatchEvent(new Event('lg:scrollend'));
     }
-  }
 
-  /* 1e. Nghiêng 3D nhẹ cho sổ Hộ chiếu và đếm số khi cuộn tới phần giới thiệu */
-  const passportBanner = document.querySelector('.passport-banner');
-  const passportBook = passportBanner?.querySelector('.passport-book');
-  if (passportBanner && passportBook && canHover.matches && !calm.matches) {
-    passportBanner.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse') return;
-      const r = passportBanner.getBoundingClientRect();
-      const px = (event.clientX - r.left) / r.width - 0.5;
-      const py = (event.clientY - r.top) / r.height - 0.5;
-      passportBook.style.setProperty('--book-rx', (py * -9).toFixed(2) + 'deg');
-      passportBook.style.setProperty('--book-ry', (px * 12).toFixed(2) + 'deg');
+    function paint(now) {
+      depthFrame = 0;
+      if (pointer) {
+        const offset = relativePointer(pointer, hero);
+        targetX = offset.x;
+        targetY = offset.y;
+        pointer = null;
+      }
+
+      if (previousTime === null) document.dispatchEvent(new Event('lg:scrollstart'));
+      const blend = 1 - Math.exp(-Math.min(40, now - (previousTime ?? now - 16)) / 72);
+      previousTime = now;
+      x += (targetX - x) * blend;
+      y += (targetY - y) * blend;
+
+      const settled = Math.abs(targetX - x) + Math.abs(targetY - y) < .01;
+      if (settled) {
+        x = targetX;
+        y = targetY;
+      }
+
+      frame.style.setProperty('--hero-depth-x', x.toFixed(3));
+      frame.style.setProperty('--hero-depth-y', y.toFixed(3));
+      const zoom = 1 + Math.max(Math.abs(x), Math.abs(y)) * .04;
+      frame.style.setProperty('--hero-depth-scale', zoom.toFixed(4));
+      hero.classList.toggle('has-pointer-depth', x !== 0 || y !== 0);
+      if (settled) stopFrame();
+      else depthFrame = requestAnimationFrame(paint);
+    }
+
+    function clearDepth() {
+      cancelAnimationFrame(depthFrame);
+      depthFrame = 0;
+      pointer = null;
+      x = y = targetX = targetY = 0;
+      hero.classList.remove('has-pointer-depth');
+      stopFrame();
+    }
+
+    hero.addEventListener('pointermove', event => {
+      if (!fineMotion.matches || event.pointerType !== 'mouse') return;
+      pointer = event;
+      if (!depthFrame) depthFrame = requestAnimationFrame(paint);
     }, { passive: true });
-    passportBanner.addEventListener('pointerleave', () => {
-      passportBook.style.removeProperty('--book-rx');
-      passportBook.style.removeProperty('--book-ry');
+
+    hero.addEventListener('pointerleave', () => {
+      pointer = null;
+      targetX = targetY = 0;
+      if (!depthFrame && (x !== 0 || y !== 0)) depthFrame = requestAnimationFrame(paint);
+    });
+    fineMotion.addEventListener('change', clearDepth);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearDepth();
     });
   }
 
-  const statsBox = document.querySelector('.editorial-stats');
-  if (statsBox && 'IntersectionObserver' in window && !calm.matches) {
-    const nums = [...statsBox.querySelectorAll('b')].map(el => ({
-      el,
-      target: parseInt(el.textContent.trim(), 10) || 0,
-      pad: el.textContent.trim().length,
-    })).filter(x => x.target > 0);
-    if (nums.length) {
-      const obs = new IntersectionObserver(entries => {
-        if (!entries.some(e => e.isIntersecting)) return;
-        obs.disconnect();
-        const start = performance.now(), dur = 620;
-        const step = now => {
-          const t = Math.min(1, (now - start) / dur);
-          const ease = 1 - Math.pow(1 - t, 3);
-          for (const item of nums) {
-            const val = Math.round(item.target * ease);
-            item.el.textContent = String(val).padStart(item.pad, '0');
-          }
-          if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }, { threshold: 0.4 });
-      obs.observe(statsBox);
+  function tilt(surface, artwork, property, pitch, yaw) {
+    let frame = 0;
+    let pointer;
+
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      artwork.style.removeProperty(property + '-x');
+      artwork.style.removeProperty(property + '-y');
     }
+
+    surface.addEventListener('pointermove', event => {
+      if (!fineMotion.matches || event.pointerType !== 'mouse') return;
+      pointer = event;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const offset = relativePointer(pointer, surface);
+        artwork.style.setProperty(property + '-x', (-offset.y * pitch).toFixed(2) + 'deg');
+        artwork.style.setProperty(property + '-y', (offset.x * yaw).toFixed(2) + 'deg');
+      });
+    }, { passive: true });
+    surface.addEventListener('pointerleave', reset);
+    fineMotion.addEventListener('change', reset);
   }
 
-  /* 1f. Lực hút nam châm nhẹ cho các nút hành động chính trên máy có chuột */
-  if (canHover.matches && !calm.matches) {
-    for (const btn of document.querySelectorAll('.hero.hero-v2 .hero-cta, .passport-cta .btn-primary, .closing .btn')) {
-      btn.addEventListener('pointermove', event => {
-        if (event.pointerType !== 'mouse') return;
-        const r = btn.getBoundingClientRect();
-        const dx = ((event.clientX - r.left) / r.width - 0.5) * 10;
-        const dy = ((event.clientY - r.top) / r.height - 0.5) * 6;
-        btn.style.setProperty('--mag-x', dx.toFixed(2) + 'px');
-        btn.style.setProperty('--mag-y', dy.toFixed(2) + 'px');
-      }, { passive: true });
-      btn.addEventListener('pointerleave', () => {
-        btn.style.removeProperty('--mag-x');
-        btn.style.removeProperty('--mag-y');
-      });
-    }
+  for (const card of document.querySelectorAll('.hero-card')) {
+    tilt(card, card, '--tilt', 4, 5);
   }
+  const passportBanner = document.querySelector('.passport-banner');
+  const passportBook = passportBanner?.querySelector('.passport-book');
+  if (passportBook) tilt(passportBanner, passportBook, '--book-tilt', 3.5, 5);
 
   /* 2. Danh sách 5 chạm */
   const section = document.getElementById('points');
@@ -257,7 +249,7 @@
   toggle.addEventListener('click', () => {
     const open = section.classList.contains('is-collapsed');
     setList(open);
-    if (!open) section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (!open) section.scrollIntoView({ block: 'start' });
   });
 
   // Nút "Hành trình" ở thanh dưới và mọi liên kết tới #points sẽ mở sẵn danh sách.
@@ -267,5 +259,6 @@
   window.addEventListener('hashchange', () => {
     if (location.hash === '#points') setList(true);
   });
-  if (location.hash === '#points') setList(true);
+  document.addEventListener('cv:mapfallback', () => setList(true));
+  if (location.hash === '#points' || !section.classList.contains('is-collapsed')) setList(true);
 })();

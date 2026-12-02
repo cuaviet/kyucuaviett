@@ -1,23 +1,20 @@
 (() => {
-  const header = document.querySelector('.site-header');
-  if (!header) return;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!('IntersectionObserver' in window) || reduceMotion.matches) return;
 
-  let frame = 0;
-  function updateProgress() {
-    frame = 0;
-    const page = document.documentElement;
-    const scrollable = page.scrollHeight - page.clientHeight;
-    const progress = scrollable > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollable)) : 0;
-    header.style.setProperty('--journey-progress', progress);
-  }
+  const headings = document.querySelectorAll(
+    'main .section-heading h2, .editorial-copy h3, .story-copy h2, .passport-copy h2, .about-intro h2, .closing h2'
+  );
+  const seen = new WeakSet();
+  const appear = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      const alreadyObserved = seen.has(target);
+      seen.add(target);
+      if (!isIntersecting) continue;
+      appear.unobserve(target);
+      if (alreadyObserved && !reduceMotion.matches) target.dataset.revealEntry = '';
+    }
+  }, { rootMargin: '0px 0px -18px', threshold: .16 });
 
-  function scheduleProgress() {
-    if (!frame) frame = requestAnimationFrame(updateProgress);
-  }
-
-  window.addEventListener('scroll', scheduleProgress, { passive: true });
-  window.addEventListener('resize', scheduleProgress);
-  window.addEventListener('pageshow', scheduleProgress);
-  if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(document.body);
-  updateProgress();
+  headings.forEach(heading => appear.observe(heading));
 })();

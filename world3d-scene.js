@@ -14,19 +14,14 @@ import * as THREE from './vendor/three/three.module.min.js';
 /* ------------------------------------------------------------------ Tiện ích */
 const PI = Math.PI;
 const FOV = 30;
-const INTRO_MS = 2200;
+const HALF_FOV_TAN = Math.tan(FOV * PI / 360);
+const INTRO_MS = 1160;
+const CHIP_CARD_WIDTH = 210;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const wrapAngle = a => { a %= 2 * PI; if (a > PI) a -= 2 * PI; if (a < -PI) a += 2 * PI; return a; };
 const two = n => String(n).padStart(2, '0');
-const easeOutBounce = t => {
-  const n = 7.5625, d = 2.75;
-  if (t < 1 / d) return n * t * t;
-  if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75;
-  if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375;
-  return n * (t -= 2.625 / d) * t + 0.984375;
-};
 const idle = () => new Promise(resolve => ('requestIdleCallback' in window
   ? requestIdleCallback(() => resolve(), { timeout: 120 })
   : setTimeout(resolve, 16)));
@@ -229,6 +224,12 @@ const REAL_MAP_SHOTS = {
 const CAM_KEYS = ['tx', 'ty', 'tz', 'az', 'el', 'dist', 'ax', 'ay', 'tod', 'veil', 'markers', 'show'];
 const CAM_EPS = { tx: 0.002, ty: 0.002, tz: 0.002, az: 0.0006, el: 0.0006, dist: 0.004, ax: 0.35, ay: 0.35, tod: 0.001, veil: 0.002, markers: 0.003, show: 0.01 };
 const ISLAND_BOX = [-13.6, 13.6, -1.55, 0.95, -9.6, 9.6];
+const ISLAND_CORNERS = [];
+for (const x of ISLAND_BOX.slice(0, 2)) {
+  for (const y of ISLAND_BOX.slice(2, 4)) {
+    for (const z of ISLAND_BOX.slice(4, 6)) ISLAND_CORNERS.push(new THREE.Vector3(x, y, z));
+  }
+}
 const HEAD_Y = 1.32;   // độ cao đầu cột mốc Chạm
 
 function pickQuality() {
@@ -240,7 +241,8 @@ function pickQuality() {
   const low = mem <= 2 || cores <= 3;
   return {
     mobile, low,
-    dpr: Math.min(dpr, mobile ? 1.6 : 1.5) * (low ? 0.8 : 1),   // máy chậm sẽ tự hạ thêm (watchSpeed)
+    dpr: Math.min(dpr, mobile ? 1.6 : 1.5) * (low ? 0.8 : 1),
+    pixelBudget: mobile ? 1000000 : 2100000,
     antialias: dpr < 1.5,
     shadows: !low,
     shadowSize: mobile || low ? 1024 : 1536,
@@ -285,9 +287,14 @@ export async function createWorld(opts = {}) {
   duskLayer.className = 'w3d-dusk';
   const veilLayer = document.createElement('div');
   veilLayer.className = 'w3d-veil';
-  const renderer = new THREE.WebGLRenderer({ antialias: Q.antialias, alpha: true, stencil: false, powerPreference: 'default' });
+  const renderer = new THREE.WebGLRenderer({
+    antialias: Q.antialias,
+    alpha: true,
+    stencil: false,
+    powerPreference: 'default',
+    failIfMajorPerformanceCaveat: !opts.allowSoftware,
+  });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Q.dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = Q.shadows;
@@ -1618,11 +1625,13 @@ export async function createWorld(opts = {}) {
   const ui = document.createElement('div');
   ui.className = 'world3d-ui';
   ui.id = 'world3d-ui';
+  ui.style.setProperty('--w3d-chip-card-width', `${CHIP_CARD_WIDTH}px`);
   const hoverCards = matchMedia('(hover: hover)').matches;
   for (const m of markers) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'world-chip';
+    b.inert = true;
     b.dataset.id = String(m.id);
     b.style.setProperty('--pin-color', `#${m.baseColor.getHexString()}`);
     // Tên đọc bắt đầu bằng đúng chữ đang hiện trên nhãn (số + tên ngắn), rồi mới tới tên đầy đủ (WCAG 2.5.3)
@@ -1642,7 +1651,7 @@ export async function createWorld(opts = {}) {
     b.addEventListener('pointerleave', () => { m.hover = false; wake(); });
     b.addEventListener('focus', () => { loadImg(); m.hover = true; wake(); });
     b.addEventListener('blur', () => { m.hover = false; wake(); });
-    b.addEventListener('click', () => openMarker(m));
+    b.addEventListener('click', () => openMarker(m, b));
     m.chip = b;
     m.loadImg = loadImg;
     ui.append(b);
@@ -1678,7 +1687,7 @@ export async function createWorld(opts = {}) {
     realTodBtn.setAttribute('aria-label', `Theo giờ ngoài đời (${info.clock}, ${info.label})`);
   }
   function setOrbit(on) {
-    autoOrbit = Boolean(on);
+    autoOrbit = Boolean(on) && !reduceMotion.matches;
     if (orbitBtn) orbitBtn.setAttribute('aria-pressed', String(autoOrbit));
     if (autoOrbit) lastActivity = performance.now();
     wake();
@@ -1697,7 +1706,7 @@ export async function createWorld(opts = {}) {
       setTour(true, (tour.step + 1) % markers.length);
     }, 6400);
   }
-  function setTour(on, stepIdx = tour.step, keepFlight = false) {
+  function setTour(on, stepIdx = tour.step) {
     clearTimeout(tour.timer);
     if (!on) {
       tour.active = false;
@@ -1705,12 +1714,10 @@ export async function createWorld(opts = {}) {
       if (tourHud) tourHud.hidden = true;
       if (tourBtn) tourBtn.setAttribute('aria-pressed', 'false');
       mapCard?.classList.remove('is-touring');
-      if (!keepFlight && !document.querySelector('#experience-dialog[open]')) fly.goal = 0;
+      fly.goal = 0;
       wake();
       return;
     }
-    cancelMarkerFlight();
-    autoOrbit = false;
     setOrbit(false);
     tour.active = true;
     tour.step = ((stepIdx % markers.length) + markers.length) % markers.length;
@@ -1756,6 +1763,7 @@ export async function createWorld(opts = {}) {
       <button type="button" data-w3d="reset" aria-label="Về góc nhìn ban đầu">${icon('M4 11.5 12 5l8 6.5M6.5 10v9h11v-9')}</button>`;
     tourBtn = tools.querySelector('[data-w3d="tour"]');
     orbitBtn = tools.querySelector('[data-w3d="orbit"]');
+    orbitBtn.disabled = reduceMotion.matches;
 
     tourHud = document.createElement('div');
     tourHud.className = 'world-tour-hud';
@@ -1827,23 +1835,19 @@ export async function createWorld(opts = {}) {
       else if (act === 'stop') setTour(false);
       else if (act === 'open') {
         const m = markers[tour.step];
-        if (m) { setTour(false, tour.step, true); clickPin(m.id); }
+        if (m) openMarker(m, tourBtn);
       }
     });
   }
   function markUsed() { hint?.classList.add('is-used'); }
 
-  /* Bấm một Chạm: bay tới cột mốc trước khi mở nội dung. */
-  let markerFlightTimer = 0;
-  function cancelMarkerFlight() {
-    if (!markerFlightTimer) return;
-    clearTimeout(markerFlightTimer);
-    markerFlightTimer = 0;
-    fly.goal = 0;
-    wake();
-  }
-
-  function clickPin(id) {
+  function openMarker(m, opener) {
+    if (tour.active) setTour(false);
+    const { id } = m;
+    if (typeof window.openPoint === 'function') {
+      window.openPoint(id, 0, opener);
+      return;
+    }
     const pin = document.querySelector(`#map-pins .map-pin[data-id="${id}"]`);
     if (pin) { pin.click(); return; }
     const temp = document.createElement('button');
@@ -1854,40 +1858,26 @@ export async function createWorld(opts = {}) {
     temp.click();
     temp.remove();
   }
-  function openMarker(m) {
-    cancelMarkerFlight();
-    if (tour.active) setTour(false, tour.step, true);
-    if (reduceMotion.matches) {
-      clickPin(m.id);
-      return;
-    }
-    fly.id = m.id;
-    fly.goal = 1;
-    lastActivity = performance.now();
-    wake();
-    markerFlightTimer = setTimeout(() => {
-      markerFlightTimer = 0;
-      clickPin(m.id);
-    }, 560);
-  }
-
   /* ================================================================ Camera và cảnh quay */
   const view = { w: 1, h: 1, userAz: 0, userEl: 0, userZoom: 1, px: 0, py: 0 };
   const cur = {}, goal = {}, shotA = {}, shotB = {}, flyShot = {};
   let firstFrame = true, layoutDirty = true, activeShots = [], mapWeight = 0, showWeight = 0;
-  let mapBounds = null, mapAnimating = false;
+  let mapBounds = null, mapAnimating = false, qualityScale = 1;
   const fly = { id: 0, weight: 0, goal: 0 };
-  const fitCache = new Map(), fitCam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 400), tmp = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
+
+  function resizeBuffer() {
+    const baseRatio = Math.min(Q.dpr, Math.sqrt(Q.pixelBudget / (view.w * view.h)));
+    renderer.setDrawingBufferSize(view.w, view.h, baseRatio * qualityScale);
+    renderDirty = true;
+  }
 
   function resize(force) {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    if (!force && Math.abs(w - view.w) < 1 && Math.abs(h - view.h) < 120) return;
+    if (!force && w === view.w && h === view.h) return;
     view.w = w; view.h = h;
-    renderer.setSize(w, h, false);
+    resizeBuffer();
     camera.aspect = w / h;
-    fitCam.aspect = w / h;
-    fitCam.updateProjectionMatrix();
-    fitCache.clear();
     layoutDirty = true;
     measureChips();
   }
@@ -1896,9 +1886,9 @@ export async function createWorld(opts = {}) {
   document.addEventListener('cv:mapmode', event => {
     realMap = Boolean(event.detail?.real);
     if (realMap) {
-      cancelMarkerFlight();
       if (tour.active) setTour(false);
       if (autoOrbit) setOrbit(false);
+      clearMapPointer();
     }
     layoutDirty = true;
     wake();
@@ -1924,28 +1914,22 @@ export async function createWorld(opts = {}) {
     }
     activeShots.sort((p, q) => p.a - q.a);
   }
-  function hfov() { return 2 * Math.atan(Math.tan((FOV / 2) * PI / 180) * view.w / view.h); }
+  function horizontalTan() { return HALF_FOV_TAN * view.w / view.h; }
   function fitDistance(az, el, t, boxW, boxH) {
-    const key = `${az.toFixed(2)}|${el.toFixed(2)}|${Math.round(boxW / 4)}|${Math.round(boxH / 4)}|${t.join(',')}`;
-    const hit = fitCache.get(key);
-    if (hit) return hit;
-    let R = 40;
-    for (let k = 0; k < 4; k++) {
-      const ce = Math.cos(el);
-      fitCam.position.set(t[0] + R * Math.sin(az) * ce, t[1] + R * Math.sin(el), t[2] + R * Math.cos(az) * ce);
-      fitCam.lookAt(t[0], t[1], t[2]);
-      fitCam.updateMatrixWorld();
-      let mx = 0, my = 0;
-      for (const x of [ISLAND_BOX[0], ISLAND_BOX[1]]) for (const y of [ISLAND_BOX[2], ISLAND_BOX[3]]) for (const z of [ISLAND_BOX[4], ISLAND_BOX[5]]) {
-        tmp.set(x, y, z).project(fitCam);
-        mx = Math.max(mx, Math.abs(tmp.x) * view.w / 2);
-        my = Math.max(my, Math.abs(tmp.y) * view.h / 2);
-      }
-      R *= Math.max(mx / (boxW / 2), my / (boxH / 2));
+    // Chiếu tám góc lên hệ trục máy quay để tính khoảng cách vừa khung ngay trong một lượt.
+    const sinAz = Math.sin(az), cosAz = Math.cos(az), sinEl = Math.sin(el), cosEl = Math.cos(el);
+    const widthScale = view.h / (Math.max(1, boxW) * HALF_FOV_TAN);
+    const heightScale = view.h / (Math.max(1, boxH) * HALF_FOV_TAN);
+    let distance = 0;
+    for (const corner of ISLAND_CORNERS) {
+      const x = corner.x - t[0], y = corner.y - t[1], z = corner.z - t[2];
+      const depth = x * sinAz + z * cosAz;
+      const across = x * cosAz - z * sinAz;
+      const up = y * cosEl - depth * sinEl;
+      distance = Math.max(distance, depth * cosEl + y * sinEl
+        + Math.max(Math.abs(across) * widthScale, Math.abs(up) * heightScale));
     }
-    if (fitCache.size > 300) fitCache.clear();
-    fitCache.set(key, R);
-    return R;
+    return distance;
   }
   let mapRect = null;
   function evalShot(s, out) {
@@ -1974,7 +1958,7 @@ export async function createWorld(opts = {}) {
     } else {
       const a = narrow ? [0.5, s.anchor[1]] : s.anchor;
       out.ax = a[0] * vw; out.ay = a[1] * vh;
-      out.dist = (narrow ? s.mSpan || s.span : s.span) / (2 * Math.tan(hfov() / 2));
+      out.dist = (narrow ? s.mSpan || s.span : s.span) / (2 * horizontalTan());
     }
     out.az = az; out.el = el;
     [out.tx, out.ty, out.tz] = s.target;
@@ -1989,6 +1973,7 @@ export async function createWorld(opts = {}) {
     // Vị trí tài liệu chỉ đổi khi bố cục đổi; cuộn chỉ trừ scrollY.
     // Tránh ép trình duyệt tính lại layout sau các cập nhật nhãn ở khung hình trước.
     mapRect = mapAnimating ? mapCard.getBoundingClientRect() : mapBounds && { ...mapBounds, top: mapBounds.top - y, bottom: mapBounds.bottom - y };
+    trackMapPointer();
     let A = activeShots[0], B = A, t = 0;
     if (y > A.b) {
       A = B = activeShots[activeShots.length - 1];
@@ -2003,10 +1988,8 @@ export async function createWorld(opts = {}) {
     goal.tod = todMode === 'real' ? getRealTimeInfo().tod : userTod;
     mapWeight = (A.map ? 1 - t : 0) + (B !== A && B.map ? t : 0);
     showWeight = goal.show;
-    if (!Q.mobile && !reduceMotion.matches) {
-      goal.az += view.px * 0.05;
-      goal.el += view.py * 0.03;
-    }
+    goal.az += view.px * 0.032 * mapWeight;
+    goal.el += view.py * 0.02 * mapWeight;
     if (fly.weight > 0.001) {
       const m = markers.find(mm => mm.id === fly.id);
       if (m) {
@@ -2014,24 +1997,42 @@ export async function createWorld(opts = {}) {
         Object.assign(flyShot, goal);
         flyShot.tx = m.x; flyShot.ty = m.y + 0.6; flyShot.tz = m.z;
         if (tour.active) flyShot.az = goal.az + tour.orbit;
-        flyShot.el = 0.6; flyShot.dist = (5.5 / (2 * Math.tan(hfov() / 2))) * view.userZoom;
+        flyShot.el = 0.6; flyShot.dist = (5.5 / (2 * horizontalTan())) * view.userZoom;
         flyShot.ax = view.w / 2; flyShot.ay = innerHeight * (view.w < 700 ? 0.45 : 0.42); flyShot.veil = 0; flyShot.markers = 1;
         mix(goal, flyShot, f, goal);
         goal.el = clamp(goal.el + Math.sin(f * PI) * 0.14, 0.35, 1.38);
       }
     }
   }
+  function advanceFlight(dt) {
+    const flightDelta = fly.goal - fly.weight;
+    const flying = Math.abs(flightDelta) > 0.002;
+    fly.weight = flying && !reduceMotion.matches ? fly.weight + flightDelta * (1 - Math.exp(-dt * 5)) : fly.goal;
+    if (flightDelta && !flying) renderDirty = true;
+    return flying && !reduceMotion.matches;
+  }
   function approach(dt) {
-    fly.weight += (fly.goal - fly.weight) * (1 - Math.exp(-dt * 3.4));
-    if (firstFrame) { Object.assign(cur, goal); firstFrame = false; return true; }
+    if (firstFrame || reduceMotion.matches) {
+      Object.assign(cur, goal);
+      firstFrame = false;
+      return false;
+    }
     if (Math.abs(goal.tod - cur.tod) > 1.4) cur.tod = goal.tod;
-    const k = 1 - Math.exp(-dt * (reduceMotion.matches ? 30 : 6));
-    const kTurn = drag?.moved ? 1 - Math.exp(-dt * 16) : k;   // đang kéo xoay: sa bàn bám tay, không trễ
-    let moving = Math.abs(fly.goal - fly.weight) > 0.002;
+    const k = 1 - Math.exp(-dt * 9);
+    const kAnchor = 1 - Math.exp(-dt * 17);
+    const kTurn = drag?.moved ? 1 - Math.exp(-dt * 27) : k;
+    let moving = false;
     for (const key of CAM_KEYS) {
       const d = key === 'az' ? wrapAngle(goal.az - cur.az) : goal[key] - cur[key];
-      if (Math.abs(d) > CAM_EPS[key]) moving = true;
-      cur[key] += d * (key === 'az' || key === 'el' ? kTurn : k);
+      if (Math.abs(d) > CAM_EPS[key]) {
+        moving = true;
+        const weight = key === 'ax' || key === 'ay' ? kAnchor
+          : key === 'az' || key === 'el' || key === 'dist' ? kTurn : k;
+        cur[key] += d * weight;
+      } else if (d) {
+        cur[key] = goal[key];
+        renderDirty = true;
+      }
     }
     return moving;
   }
@@ -2061,11 +2062,11 @@ export async function createWorld(opts = {}) {
   const sunGoal = new THREE.Vector3(), vSunNight = new THREE.Vector3(14, 21, -11);
   let sunMoved = true;
   let lastTod = -1, lastShadow = -1e9, lastVeil = -1, lastDusk = -1, lastNight = -1, lastNightClass = null;
-  // Đặt mặt trời và vẽ lại bóng đổ. Vẽ bóng đổ tốn kém: lúc máy quay đang lướt thì tối đa 1,5 giây một lần
+  // Đặt mặt trời và vẽ lại bóng đổ. Lúc máy quay đang lướt, chờ ít nhất 1,8 giây giữa hai lần vẽ bóng.
   // (trước đây 0,2 giây một lần — gây giật nhẹ đều đặn khi cuộn), dừng lại thì cập nhật ngay.
   function placeSun(now, moving) {
     if (!sunMoved || intro.state === 'playing') return;
-    if (Q.shadows && moving && now - lastShadow < 1500) return;
+    if (Q.shadows && moving && now - lastShadow < 1800) return;
     sunMoved = false;
     sun.position.copy(sunGoal);
     fill.position.set(-sunGoal.x, 12, -sunGoal.z);
@@ -2191,23 +2192,24 @@ export async function createWorld(opts = {}) {
   const tangent = new THREE.Vector3();
   function animate(t) {
     const mw = cur.markers ?? 1, grow = uniforms.uGrow.value;
-    const drop = easeOutBounce(smooth(0.74, 0.97, grow));   // cột mốc rơi xuống sau khi sa bàn dựng xong
+    const drop = 1 - (1 - smooth(0.62, 0.96, grow)) ** 3;
+    const markerScale = Math.max(0.001, smooth(0, 1, mw));
+    const shown = markerScale * smooth(0.62, 0.73, grow);
     if (plinthShadowMat) plinthShadowMat.opacity = 0.56 * smooth(0, 0.45, grow);
     for (const m of markers) {
-      const shown = smooth(0, 1, mw) * (grow < 1 ? smooth(0.72, 0.8, grow) : 1);
       m.group.visible = mw > 0.02 && shown > 0.01;
-      m.group.scale.setScalar(Math.max(0.001, smooth(0, 1, mw)));
-      m.group.position.y = m.y + (1 - drop) * 3.2;
+      if (!m.group.visible) continue;
+      m.group.scale.setScalar(markerScale);
+      m.group.position.y = m.y + (1 - drop) * 1.3;
       const bob = Math.sin(t * 1.8 + m.id) * 0.04;
-      const target = m.hover ? 1.32 : m.active ? 1.15 : 1;
-      m.scale += (target - m.scale) * 0.25;
+      m.scale = m.hover ? 1.22 : m.active ? 1.13 : 1;
       const lift = (m.scale - 1) * 0.35;
       m.head.position.y = m.ring.position.y = m.halo.position.y = m.glow.position.y = HEAD_Y + bob + lift;
       m.halo.rotation.y = t * (m.hover ? 1.7 : 0.95) + m.id;
       m.halo.rotation.x = PI * 0.34 + Math.sin(t * 1.2 + m.id) * 0.14;
       const k = (t * 0.55 + m.id * 0.21) % 1;
       m.pulse.scale.setScalar(1 + k * 2.4);
-      m.pulse.material.opacity = (1 - k) * (m.filtered ? 0.1 : m.hover ? 0.72 : 0.5);
+      m.pulse.material.opacity = (1 - k) * (m.filtered ? 0.1 : m.hover ? 0.54 : 0.38);
       m.beam.material.opacity = (m.filtered ? 0.06 : m.hover ? 0.68 : 0.28 + Math.sin(t * 2 + m.id) * 0.05) * drop;
       m.head.scale.setScalar(m.scale);
       m.ring.scale.setScalar(m.scale);
@@ -2337,13 +2339,11 @@ export async function createWorld(opts = {}) {
       c.rotation.y = -a;
     }
   }
-  const islandCorners = [];
-  for (const x of [ISLAND_BOX[0], ISLAND_BOX[1]]) for (const y of [ISLAND_BOX[2], ISLAND_BOX[3]]) for (const z of [ISLAND_BOX[4], ISLAND_BOX[5]]) islandCorners.push(new THREE.Vector3(x, y, z));
   function hideCloudsNearView() {
     if (cloudMat.opacity < 0.02) { for (const c of clouds) c.visible = false; return; }
     // Mây bay phía trước sa bàn mà chồng lên hình sa bàn trên màn hình thì thu nhỏ dần cho khỏi che làng, biển
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const v of islandCorners) {
+    for (const v of ISLAND_CORNERS) {
       tmp.copy(v).project(camera);
       x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y);
     }
@@ -2362,45 +2362,74 @@ export async function createWorld(opts = {}) {
   function measureChips() {
     for (const m of markers) { m.cw = m.chip.offsetWidth || 120; m.ch = m.chip.offsetHeight || 32; }
   }
+  function setChipShown(m, visible) {
+    if (m.chipShown === visible) return;
+    m.chipShown = visible;
+    m.chip.inert = !visible;
+    m.chip.classList.toggle('is-shown', visible);
+  }
+  let lastClip = '';
   function updateChips() {
     const narrow = view.w < 700;
     const visTop = mapRect ? Math.max(mapRect.top, narrow ? 72 : 82) : 0;
     const visBot = mapRect ? Math.min(mapRect.bottom, innerHeight - 10) : 0;
-    const show = state.enabled && mapWeight > 0.72 && fly.weight < 0.28 && uniforms.uGrow.value > 0.88 && mapRect &&
+    const show = state.enabled && mapWeight > 0.72 && fly.weight < 0.28 && uniforms.uGrow.value > 0.78 && mapRect &&
       (visBot - visTop) >= Math.min(mapRect.height * 0.58, 240);
-    if (show && mapRect) {
-      const cTop = Math.max(0, Math.round(visTop));
-      const cRight = Math.max(0, Math.round(view.w - Math.min(mapRect.right, view.w)));
-      const cBot = Math.max(0, Math.round(innerHeight - Math.min(mapRect.bottom, innerHeight)));
-      const cLeft = Math.max(0, Math.round(Math.max(mapRect.left, 0)));
-      ui.style.clipPath = `inset(${cTop}px ${cRight}px ${cBot}px ${cLeft}px)`;
-    } else {
-      ui.style.clipPath = '';
+    if (!show) {
+      if (lastClip) { lastClip = ''; ui.style.clipPath = ''; }
+      for (const m of markers) setChipShown(m, false);
+      return;
     }
+    const cTop = Math.max(0, Math.round(visTop));
+    const cRight = Math.max(0, Math.round(view.w - Math.min(mapRect.right, view.w)));
+    const cBot = Math.max(0, Math.round(innerHeight - Math.min(mapRect.bottom, innerHeight)));
+    const cLeft = Math.max(0, Math.round(Math.max(mapRect.left, 0)));
+    const clip = `inset(${cTop}px ${cRight}px ${cBot}px ${cLeft}px)`;
+    if (clip !== lastClip) { lastClip = clip; ui.style.clipPath = clip; }
     const placed = [];
     for (const m of markers) {
-      tmp.set(m.x, m.group.position.y + m.head.position.y + 0.24, m.z).project(camera);
+      tmp.set(m.x, m.group.position.y + HEAD_Y + 0.24, m.z).project(camera);
       m.sx = (tmp.x + 1) / 2 * view.w;
       m.sy = (1 - tmp.y) / 2 * view.h;
       m.onScreen = tmp.z < 1 && (!mapRect || (m.sx > mapRect.left + 16 && m.sx < mapRect.right - 16 && m.sy > mapRect.top + 16 && m.sy < mapRect.bottom - 10));
     }
     // Nhãn ở thấp xếp trước; nhãn nào đè lên nhãn đã xếp thì đẩy lên trên
     const order = [...markers].sort((a, b) => b.sy - a.sy);
+    const topLimit = Math.max(visTop + 26, mapRect.top + (narrow ? 118 : 34));
+    const botLimit = Math.min(visBot - 6, mapRect.bottom - (narrow ? 44 : 18));
+    const leftLimit = Math.max(mapRect.left, 0) + 5;
+    const rightLimit = Math.min(mapRect.right, view.w) - 5;
     for (const m of order) {
+      if (!m.onScreen) {
+        setChipShown(m, false);
+        continue;
+      }
+      const x = clamp(m.sx, leftLimit + m.cw / 2, rightLimit - m.cw / 2);
       let y = m.sy;
       for (const p of placed) {
-        if (Math.abs(p.x - m.sx) < (p.w + m.cw) / 2 + 6 && Math.abs(p.y - y) < m.ch + 4) y = p.y - m.ch - 4;
+        if (Math.abs(p.x - x) < (p.w + m.cw) / 2 + 6 && Math.abs(p.y - y) < m.ch + 4) y = p.y - m.ch - 4;
       }
-      placed.push({ x: m.sx, y, w: m.cw });
-      const topLimit = mapRect ? Math.max(visTop + 26, mapRect.top + (narrow ? 118 : 34)) : 0;
-      const botLimit = mapRect ? Math.min(visBot - 6, mapRect.bottom - (narrow ? 44 : 18)) : innerHeight;
-      const inBox = m.onScreen && (!mapRect || (y >= topLimit && y <= botLimit));
-      const visible = Boolean(show && inBox);
-      if (m.chipShown !== visible) { m.chipShown = visible; m.chip.classList.toggle('is-shown', visible); }
+      placed.push({ x, y, w: m.cw });
+      const visible = y >= topLimit && y <= botLimit;
+      setChipShown(m, visible);
       if (visible) {
-        const tx = Math.round(m.sx * 10) / 10, ty = Math.round(y * 10) / 10;
+        const tx = Math.round(x * 10) / 10, ty = Math.round(y * 10) / 10;
         if (tx !== m.lastX || ty !== m.lastY) { m.lastX = tx; m.lastY = ty; m.chip.style.transform = `translate3d(${tx}px, ${ty}px, 0)`; }
-        m.chip.classList.toggle('is-top', ty < 320);
+        const pointerOffset = Math.round(m.sx - x);
+        if (pointerOffset !== m.pointerOffset) {
+          m.pointerOffset = pointerOffset;
+          m.chip.style.setProperty('--w3d-chip-pointer-offset', `${pointerOffset}px`);
+        }
+        if (hoverCards) {
+          const cardX = clamp(x, leftLimit + CHIP_CARD_WIDTH / 2, rightLimit - CHIP_CARD_WIDTH / 2);
+          const cardOffset = Math.round(cardX - x);
+          if (cardOffset !== m.cardOffset) {
+            m.cardOffset = cardOffset;
+            m.chip.style.setProperty('--w3d-chip-card-offset', `${cardOffset}px`);
+          }
+        }
+        const isTop = ty < 320;
+        if (m.isTop !== isTop) { m.isTop = isTop; m.chip.classList.toggle('is-top', isTop); }
       }
     }
   }
@@ -2417,15 +2446,11 @@ export async function createWorld(opts = {}) {
       m.chip.classList.toggle('is-filtered', m.filtered);
       m.chip.classList.toggle('is-stamped', m.stamped);
     }
-    const open = document.querySelector('#experience-dialog[open]');
-    const active = markers.find(m => m.active);
     const wasModalOpen = modalOpen;
     modalOpen = !!document.querySelector('dialog[open]');
-    if (modalOpen) cancelMarkerFlight();
-    if (open && active) { fly.id = active.id; fly.goal = reduceMotion.matches ? 0 : 1; }
-    else if (!open && !tour.active && !markerFlightTimer) { fly.goal = 0; }
     if (wasModalOpen !== modalOpen) layoutDirty = true;
     if (modalOpen) {
+      clearMapPointer();
       cancelAnimationFrame(rafId);
       rafId = 0;
       setGlassBusy(false);
@@ -2436,65 +2461,112 @@ export async function createWorld(opts = {}) {
   /* ---------------- Tương tác trong khung bản đồ: kéo xoay, rê và bấm cột mốc */
   const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const hitTargets = markers.map(m => m.hit);
+  const hits = [];
   function pick(x, y) {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    if (realMap || !mapRect || uniforms.uGrow.value < 0.78
+        || x < mapRect.left || x > mapRect.right || y < mapRect.top || y > mapRect.bottom) return null;
+    ndc.set((x / view.w) * 2 - 1, -(y / view.h) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const hit = raycaster.intersectObjects(hitTargets, false)[0];
-    return hit ? hit.object.userData.marker : null;
+    hits.length = 0;
+    raycaster.intersectObjects(hitTargets, false, hits);
+    return hits.find(hit => hit.object.userData.marker.group.visible)?.object.userData.marker || null;
   }
-  let drag = null, hovered = null;
+  let drag = null, hovered = null, pointer = null;
   function setHover(m) {
     if (hovered === m) return;
     if (hovered) { hovered.hover = false; hovered.chip.classList.remove('is-hover'); }
     hovered = m;
     if (m) { m.hover = true; m.loadImg(); m.chip.classList.add('is-hover'); }
-    if (mapCard) mapCard.style.cursor = m ? 'pointer' : '';
-    wake();
+    mapCard?.classList.toggle('is-marker-hovered', Boolean(m));
+    renderDirty = true;
+  }
+  function clearMapPointer() {
+    const hadPointer = Boolean(pointer || hovered || view.px || view.py || drag);
+    pointer = null;
+    drag = null;
+    view.px = view.py = 0;
+    setHover(null);
+    mapCard?.classList.remove('is-dragging');
+    if (hadPointer) wake();
+  }
+  function trackMapPointer() {
+    if (!pointer || pointer.overControl || !mapRect || realMap || drag) {
+      view.px = view.py = 0;
+      if (!drag) setHover(null);
+      return;
+    }
+    const { x, y } = pointer;
+    if (!reduceMotion.matches && !Q.mobile) {
+      view.px = clamp(((x - mapRect.left) / mapRect.width - 0.5) * 2, -1, 1);
+      view.py = clamp(((y - mapRect.top) / mapRect.height - 0.5) * 2, -1, 1);
+    }
+    if (pointer.updated) {
+      pointer.updated = false;
+      setHover(pick(x, y));
+    }
   }
   if (mapCard) {
     mapCard.addEventListener('pointerdown', e => {
-      if (!state.enabled || e.button > 0 || e.target.closest('button, a')) return;
+      if (!state.enabled || realMap || !e.isPrimary || e.button !== 0 || e.target.closest('button, a')) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, az: view.userAz, el: view.userEl, moved: false, type: e.pointerType };
+      if (e.pointerType === 'mouse') {
+        try { mapCard.setPointerCapture(e.pointerId); } catch { /* Con trỏ đã rời khung. */ }
+      }
     });
     mapCard.addEventListener('pointermove', e => {
-      if (!state.enabled) return;
+      if (!state.enabled || realMap || !e.isPrimary) return;
       if (drag && e.pointerId === drag.id) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) > 7) {
           if (drag.type !== 'mouse' && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   // vuốt dọc: để trang cuộn
           drag.moved = true;
-          try { mapCard.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+          if (!mapCard.hasPointerCapture(e.pointerId)) {
+            try { mapCard.setPointerCapture(e.pointerId); } catch { /* Cử chỉ đã bị trình duyệt hủy. */ }
+          }
+          pointer = null;
+          mapCard.classList.add('is-dragging');
+          setHover(null);
+          if (tour.active) setTour(false);
+          if (autoOrbit) setOrbit(false);
           markUsed();
         }
         if (drag.moved) {
-          if (tour.active) setTour(false);
-          if (autoOrbit) setOrbit(false);
-          view.userAz = drag.az - dx * 0.0065;
+          view.userAz = drag.az - dx * (drag.type === 'mouse' ? 0.0065 : 0.009);
           if (drag.type === 'mouse') view.userEl = clamp(drag.el + dy * 0.003, -0.35, 0.4);
+          lastActivity = performance.now();
           wake();
         }
       } else if (e.pointerType === 'mouse') {
-        setHover(pick(e.clientX, e.clientY));
+        pointer = { x: e.clientX, y: e.clientY, updated: true, overControl: Boolean(e.target.closest('button, a')) };
+        lastActivity = performance.now();
+        wake(false);
       }
-    });
+    }, { passive: true });
+    function finishDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      mapCard.classList.remove('is-dragging');
+      if (moved) wake();
+      return moved;
+    }
     let suppressClick = false;   // vừa kéo xoay xong thì không tính là bấm
     mapCard.addEventListener('pointerup', e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (drag.moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
-      drag = null;
+      if (finishDrag(e)) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
     });
-    mapCard.addEventListener('pointercancel', () => { drag = null; });
-    mapCard.addEventListener('pointerleave', () => { if (!drag) setHover(null); });
+    mapCard.addEventListener('pointercancel', finishDrag);
+    mapCard.addEventListener('lostpointercapture', finishDrag);
+    mapCard.addEventListener('pointerleave', () => { if (!drag) clearMapPointer(); });
     mapCard.addEventListener('click', e => {
-      if (!state.enabled || suppressClick || e.target.closest('button, a')) return;
+      if (!state.enabled || realMap || suppressClick || e.target.closest('button, a')) return;
       const m = pick(e.clientX, e.clientY);
-      if (m) openMarker(m);
+      if (m) openMarker(m, m.chipShown ? m.chip : tourBtn);
     });
   }
 
   /* ---------------- Vòng vẽ: chỉ vẽ khi camera đang di chuyển hoặc cảnh đang "sống" */
-  let rafId = 0, last = 0, lastRender = 0, idleFrames = 0, time = 0, modalOpen = false, lastActivity = performance.now();
+  let rafId = 0, last = 0, lastRender = 0, time = 0, modalOpen = false, lastActivity = performance.now();
+  let renderDirty = true;
   let glassCalm = true, slowFrames = 0, frameCount = 0, degraded = 0;
   // Nhịp cảnh nền (sóng, thuyền, cột mốc) khi đứng yên: bắt đầu như cũ, lên 60 nếu lúc lướt máy đạt gần đủ 60 khung/giây
   let ambientFps = Q.ambientFps;
@@ -2509,70 +2581,79 @@ export async function createWorld(opts = {}) {
     if (busy) document.dispatchEvent(new Event('lg:scrollstart'));
     else document.dispatchEvent(new Event('lg:scrollend'));
   }
-  function wake() {
+  function wake(redraw = true) {
+    if (redraw) renderDirty = true;
     if (!rafId && state.enabled && !document.hidden && !modalOpen) {
-      last = performance.now();
+      last = 0;
       rafId = requestAnimationFrame(frame);
     }
   }
   function runIntro(now) {
+    if (intro.state === 'done') return false;
+    if (reduceMotion.matches || (mapRect && mapRect.bottom <= 0)) {
+      uniforms.uGrow.value = 1;
+      intro.state = 'done';
+      setCasting(true);
+      renderDirty = true;
+      return false;
+    }
     if (intro.state === 'waiting' && mapRect && mapRect.top < innerHeight * 0.9) {
       intro.state = 'playing';
       intro.start = now;
     }
     if (intro.state !== 'playing') return false;
     const g = clamp((now - intro.start) / INTRO_MS, 0, 1);
-    uniforms.uGrow.value = g;
+    uniforms.uGrow.value = smooth(0, 1, g);
     if (g >= 1) { intro.state = 'done'; setCasting(true); }
     return true;
   }
   // ban-do-thuc.js báo khi khung bản đồ thật đang nằm trên màn hình
   let bgPaused = false;
-  document.addEventListener('cv:mapvisible', e => { bgPaused = Boolean(e.detail?.visible); if (!bgPaused) { last = performance.now(); wake(); } });
+  document.addEventListener('cv:mapvisible', e => { bgPaused = Boolean(e.detail?.visible); wake(); });
   function frame(ts) {
     rafId = 0;
-    if (!state.enabled || modalOpen || document.hidden) return;
+    if (!state.enabled || modalOpen || document.hidden || compiling) return;
     // Mốc thời gian của khung hình (rAF) đều hơn performance.now() đo giữa chừng → máy quay trôi đều, không rung
-    const now = Number.isFinite(ts) ? Math.max(ts, last) : performance.now();
-    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    const now = ts;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     if (autoOrbit && !tour.active && !modalOpen && mapWeight > 0.45 && !drag?.moved && !fly.goal) view.userAz += dt * 0.16;
-    if (tour.active && !modalOpen && !drag?.moved) tour.orbit += dt * 0.22;
+    if (tour.active && !reduceMotion.matches && !drag?.moved) tour.orbit += dt * 0.22;
+    const flying = advanceFlight(dt);
     computeGoal();
     if (!activeShots.length) return;
-    let moving = approach(dt);
+    let moving = approach(dt) || flying;
     if (runIntro(now)) moving = true;
-    if (!moving && pendingDegrade && !compiling) degrade();
-    if (compiling) { rafId = requestAnimationFrame(frame); return; }   // đang chuẩn bị shader mới (máy yếu tắt bóng đổ)
+    if (!moving && pendingDegrade) degrade();
+    if (compiling) { setGlassBusy(false); return; }
     // Bản đồ thật đang hiện: sa bàn nền thôi chuyển động sóng/mây (vẫn vẽ khi máy quay còn đang di chuyển,
     // để kịp lùi khỏi khung bản đồ và ẩn nhãn — dừng sớm làm nhãn, sa bàn đứng chồng lên trang)
     const ambient = !bgPaused && ambientActive(now);
-    const interval = moving ? 0 : ambient ? 1000 / ambientFps - 3 : Infinity;
-    if (now - lastRender >= interval || firstRender) {
-      if (ambient || moving) time += Math.min(0.1, (now - (lastRender || now)) / 1000);
+    const ambientFrame = ambient && now - lastRender >= 1000 / ambientFps - 3;
+    setGlassBusy(ambient || moving);
+    if (moving || ambientFrame || renderDirty || (sunMoved && intro.state !== 'playing')) {
+      if (!reduceMotion.matches && (ambient || moving)) time += Math.min(0.1, (now - (lastRender || now)) / 1000);
       render(now, moving);
       if (moving) watchSpeed(now); else prevRenderAt = 0;
     }
-    setGlassBusy(ambient || moving);
-    if (moving || ambient) { idleFrames = 0; rafId = requestAnimationFrame(frame); }
-    else if (++idleFrames < 4) rafId = requestAnimationFrame(frame);
-    else setGlassBusy(false);
+    if (moving || ambient) rafId = requestAnimationFrame(frame);
   }
-  let firstRender = true, prevRenderAt = 0;
+  let prevRenderAt = 0;
   function render(now, moving = false) {
-    firstRender = false;
+    const repositionChips = moving || renderDirty;
+    renderDirty = false;
     uniforms.uTime.value = time;
+    applyTimeOfDay(cur.tod);
     animate(time);
     applyCamera();
     cloudMat.opacity = 0.92 * (1 - smooth(0.2, 0.8, mapWeight));
     hideCloudsNearView();
-    applyTimeOfDay(cur.tod);
     placeSunDisk();
     const v = Math.round(cur.veil * 1000) / 1000;
     if (v !== lastVeil) { lastVeil = v; host.style.setProperty('--w3d-veil', String(v)); }
     placeSun(now, moving);
     renderer.render(scene, camera);
-    updateChips();
+    if (repositionChips) updateChips();
     lastRender = now;
   }
   let pendingDegrade = false, compiling = false;
@@ -2607,38 +2688,51 @@ export async function createWorld(opts = {}) {
       Q.shadows = false; renderer.shadowMap.enabled = false; sun.castShadow = false;
       scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
       compiling = true;
-      Promise.resolve(renderer.compileAsync(scene, camera)).catch(() => {}).finally(() => { compiling = false; firstRender = true; wake(); });
+      renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { compiling = false; wake(); });
       return;
     }
-    renderer.setPixelRatio(Math.max(0.7, renderer.getPixelRatio() * 0.8));
-    renderer.setSize(view.w, view.h, false);
-    firstRender = true;
+    qualityScale *= 0.82;
+    resizeBuffer();
   }
 
   /* ---------------- Sự kiện trang */
-  const onScroll = () => { lastActivity = performance.now(); wake(); };
-  const onPointer = e => {
+  const onScroll = () => {
     lastActivity = performance.now();
-    if (e.pointerType === 'mouse') { view.px = (e.clientX / innerWidth - 0.5) * 2; view.py = (e.clientY / innerHeight - 0.5) * 2; }
+    if (pointer) pointer.updated = true;
     wake();
   };
   const onResize = () => { resize(false); layoutDirty = true; wake(); };
   const onVisibility = () => {
-    if (document.hidden) { cancelMarkerFlight(); return; }
+    if (document.hidden) {
+      clearMapPointer();
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      setGlassBusy(false);
+      return;
+    }
     lastActivity = performance.now();
     wake();
   };
+  reduceMotion.addEventListener('change', () => {
+    if (orbitBtn) orbitBtn.disabled = reduceMotion.matches;
+    if (reduceMotion.matches) {
+      setOrbit(false);
+      clearMapPointer();
+      tour.orbit = 0;
+    }
+    scheduleTourNext();
+    wake();
+  });
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('pointermove', onPointer, { passive: true });
   addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onVisibility);
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') cancelMarkerFlight(); });
   let roRaf = 0;
   const ro = new ResizeObserver(() => {
     if (roRaf) return;
     roRaf = requestAnimationFrame(() => { roRaf = 0; layoutDirty = true; wake(); });
   });
   ro.observe(document.body);
+  if (mapCard) ro.observe(mapCard);
   // Một hiệu ứng xuất hiện có transform riêng: theo khung thật trong thời gian
   // ngắn này, rồi trở lại cache khi hiệu ứng kết thúc.
   if (mapCard) {
@@ -2687,7 +2781,6 @@ export async function createWorld(opts = {}) {
       state.enabled = true;
       root.classList.add('world-3d');
       layoutDirty = true;
-      firstRender = true;
       syncClockBtn();
       clearInterval(clockTimer);
       clockTimer = setInterval(() => {
@@ -2702,7 +2795,7 @@ export async function createWorld(opts = {}) {
     },
     disable() {
       state.enabled = false;
-      cancelMarkerFlight();
+      clearMapPointer();
       clearInterval(clockTimer);
       clockTimer = 0;
       setTour(false);
@@ -2710,8 +2803,10 @@ export async function createWorld(opts = {}) {
       root.classList.remove('world-3d', 'w3d-is-night');
       cancelAnimationFrame(rafId);
       rafId = 0;
-      for (const m of markers) { m.chipShown = false; m.chip.classList.remove('is-shown', 'is-hover'); }
-      if (mapCard) mapCard.style.cursor = '';
+      for (const m of markers) {
+        setChipShown(m, false);
+        m.chip.classList.remove('is-hover');
+      }
       setGlassBusy(false);
     },
     get enabled() { return state.enabled; },

@@ -15,7 +15,7 @@ try { localStorage.removeItem(KEY); } catch { /* chế độ riêng tư */ }
 function hasWebGL2() {
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2');
+    const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: forced !== '1' });
     if (!gl) return false;
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return true;
@@ -50,15 +50,17 @@ function showFallbackNote() {
   const note = document.querySelector('.map-fallback-note');
   if (note) note.hidden = false;
   document.getElementById('points')?.classList.remove('is-collapsed');
+  document.dispatchEvent(new Event('cv:mapfallback'));
 }
 
 function load() {
   if (world) return Promise.resolve(world);
   if (!loading) {
-    loading = whenPageAvailable().then(() => import('./world3d-scene.js?v=24'))
+    loading = whenPageAvailable().then(() => import('./world3d-scene.js?v=20261202-motion'))
       .then(mod => mod.createWorld({
         onFail: error => giveUp(error),
         whenAvailable: whenPageAvailable,
+        allowSoftware: forced === '1',
       }))
       .then(created => (world = created));
   }
@@ -85,7 +87,7 @@ async function startWorld() {
   }
 }
 
-/* Tải ngay khi trình duyệt rảnh sau khi vẽ xong phần đầu trang, hoặc ngay lập tức khi có tương tác */
+/* Bắt đầu sau khi vẽ phần đầu trang, chờ một nhịp rảnh sau khi cuộn hoặc bấm. */
 function scheduleStart() {
   let done = false;
   const events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -111,10 +113,6 @@ function scheduleStart() {
     startWorld();
   };
   for (const name of events) addEventListener(name, enqueue, { passive: true });
-  if (scrollY > 20 || (location.hash && location.hash !== '#home')) {
-    enqueue();
-    return;
-  }
   enqueue();
 }
 

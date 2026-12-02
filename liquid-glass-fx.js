@@ -11,13 +11,17 @@
   const header = document.querySelector('.site-header');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
+  let headerHeight = -1;
 
   /* 1. Chiều cao thanh trên cùng */
   function syncHeader() {
     if (!header) return;
     const style = getComputedStyle(header);
     const height = header.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
-    root.style.setProperty('--lg-header-h', Math.round(height) + 'px');
+    const nextHeight = Math.round(height);
+    if (nextHeight === headerHeight) return;
+    headerHeight = nextHeight;
+    root.style.setProperty('--lg-header-h', nextHeight + 'px');
   }
   syncHeader();
   if (header && 'ResizeObserver' in window) {
@@ -31,21 +35,37 @@
   /* 1b. Đánh dấu lúc đang cuộn để tạm tắt hiệu ứng nặng */
   let scrollTimer = 0;
   let motionDepth = 0;
-  let pauseLenses = () => {};
-  let resumeLenses = () => {};
-  const effectsBusy = () => motionDepth > 0 || Boolean(scrollTimer)
-    || Boolean(document.querySelector('dialog[open]'));
+  let dialogOpen = Boolean(document.querySelector('dialog[open]'));
+  let refreshLenses = () => {};
+  const effectsBusy = () => document.hidden || dialogOpen || motionDepth > 0
+    || Boolean(scrollTimer) || reduceTransparency.matches;
+  let effectsPaused = effectsBusy();
+
+  function syncEffects() {
+    const next = effectsBusy();
+    if (next === effectsPaused) return;
+    effectsPaused = next;
+    if (next) clearSheen();
+    refreshLenses();
+  }
+
   // Cuộn trang, rê ảnh và điều khiển sa bàn có thể diễn ra cùng lúc.
   // Chỉ bật lại khúc xạ khi tất cả thao tác đã kết thúc.
-  document.addEventListener('lg:scrollstart', () => { motionDepth++; pauseLenses(); });
+  document.addEventListener('lg:scrollstart', () => {
+    motionDepth++;
+    syncEffects();
+  });
   document.addEventListener('lg:scrollend', () => {
     motionDepth = Math.max(0, motionDepth - 1);
-    if (!effectsBusy()) resumeLenses();
+    syncEffects();
   });
-  new MutationObserver(() => {
-    if (effectsBusy()) pauseLenses();
-    else resumeLenses();
+  new MutationObserver(records => {
+    if (!records.some(record => record.target.localName === 'dialog')) return;
+    dialogOpen = Boolean(document.querySelector('dialog[open]'));
+    syncEffects();
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  document.addEventListener('visibilitychange', syncEffects);
+  reduceTransparency.addEventListener('change', syncEffects);
   window.addEventListener('scroll', () => {
     if (!scrollTimer) {
       root.classList.add('is-scrolling');
@@ -68,35 +88,53 @@
   ].join(',');
   let pending = null;
   let frame = 0;
+  let highlighted = null;
+
+  function resetHighlight() {
+    if (!highlighted) return;
+    highlighted.style.removeProperty('--lg-x');
+    highlighted.style.removeProperty('--lg-y');
+    highlighted = null;
+  }
+
+  function clearSheen() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    pending = null;
+    resetHighlight();
+  }
 
   function paintSheen() {
     frame = 0;
-    if (!pending || effectsBusy()) return;
-    const { el, x, y } = pending;
-    const box = el.getBoundingClientRect();
-    if (!box.width || !box.height) return;
+    if (!pending || effectsPaused) return;
+    const { target, x, y } = pending;
+    pending = null;
+    const el = target.closest(SHINE);
+    const box = el?.getBoundingClientRect();
+    const visible = box?.width > 0 && box.height > 0;
+    if (el !== highlighted || !visible) resetHighlight();
+    if (!visible) return;
+    highlighted = el;
     el.style.setProperty('--lg-x', ((x - box.left) / box.width * 100).toFixed(1) + '%');
     el.style.setProperty('--lg-y', ((y - box.top) / box.height * 100).toFixed(1) + '%');
   }
 
-  function track(event) {
-    if (reduceMotion.matches || effectsBusy() || !event.target.closest) return;
-    const el = event.target.closest(SHINE);
-    if (!el) return;
-    pending = { el, x: event.clientX, y: event.clientY };
+  function track(event, target = event.target) {
+    if (reduceMotion.matches || effectsPaused || !(target instanceof Element)) return;
+    pending = { target, x: event.clientX, y: event.clientY };
     if (!frame) frame = requestAnimationFrame(paintSheen);
   }
 
-  document.addEventListener('pointermove', track, { passive: true });
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse') track(event);
+  }, { passive: true });
   document.addEventListener('pointerdown', track, { passive: true });
   document.addEventListener('pointerout', event => {
-    if (!event.target.closest) return;
-    const el = event.target.closest(SHINE);
-    if (el && !el.contains(event.relatedTarget)) {
-      el.style.removeProperty('--lg-x');
-      el.style.removeProperty('--lg-y');
-    }
+    if (event.relatedTarget instanceof Element && event.pointerType === 'mouse') track(event, event.relatedTarget);
+    else clearSheen();
   }, { passive: true });
+  document.addEventListener('pointercancel', clearSheen, { passive: true });
+  reduceMotion.addEventListener('change', clearSheen);
 
   /* 3. Khúc xạ mép kính (Chromium) */
   const brands = navigator.userAgentData?.brands || [];
@@ -130,6 +168,7 @@
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext('2d');
+    if (!context) return null;
     const image = context.createImageData(width, height);
     const data = image.data;
     const halfW = width / 2;
@@ -177,19 +216,30 @@
     return canvas.toDataURL();
   }
 
-  function buildLens(el, bezel, scale) {
-    const width = Math.round(el.offsetWidth);
-    const height = Math.round(el.offsetHeight);
-    if (width < 8 || height < 8) return;
-    const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-    const signature = [width, height, radius].join('x');
-    let lens = lenses.get(el);
-    if (lens && lens.signature === signature) return;
+  function applyLens(el, lens) {
+    const active = Boolean(!effectsPaused && lens.visible && lens.signature);
+    if (active === lens.active) return;
+    lens.active = active;
+    if (active) el.style.setProperty('--lg-refract', `url(#${lens.filter.id})`);
+    else el.style.removeProperty('--lg-refract');
+  }
 
-    if (!lens) {
-      const id = 'lg-lens-' + (++uid);
+  function buildLens(el, lens) {
+    const width = el.offsetWidth;
+    const height = el.offsetHeight;
+    if (width < 8 || height < 8) return;
+    const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, width / 2, height / 2);
+    const bezel = Math.min(lens.bezel, width / 2, height / 2);
+    const signature = [width, height, radius, bezel].join('x');
+    if (lens.signature === signature) return;
+
+    const existing = [...lenses.values()].find(item => item.signature === signature);
+    const source = existing?.source || displacementMap(width, height, radius, bezel);
+    if (!source) return;
+
+    if (!lens.filter) {
       const filter = document.createElementNS(SVG, 'filter');
-      filter.id = id;
+      filter.id = 'lg-lens-' + (++uid);
       filter.setAttribute('filterUnits', 'userSpaceOnUse');
       filter.setAttribute('primitiveUnits', 'userSpaceOnUse');
       filter.setAttribute('color-interpolation-filters', 'sRGB');
@@ -201,21 +251,21 @@
       shift.setAttribute('in2', 'map');
       shift.setAttribute('xChannelSelector', 'R');
       shift.setAttribute('yChannelSelector', 'G');
+      shift.setAttribute('scale', lens.scale);
       filter.append(map, shift);
       svg.append(filter);
-      lens = { id, filter, map, shift };
-      lenses.set(el, lens);
+      lens.filter = filter;
+      lens.map = map;
     }
 
     lens.signature = signature;
+    lens.source = source;
     for (const [name, value] of [['x', 0], ['y', 0], ['width', width], ['height', height]]) {
       lens.filter.setAttribute(name, value);
       lens.map.setAttribute(name, value);
     }
-    lens.map.setAttribute('href', displacementMap(width, height, radius, Math.min(bezel, width / 2, height / 2)));
-    lens.shift.setAttribute('scale', scale);
-    el.style.setProperty('--lg-refract', `url(#${lens.id})`);
-    el.classList.add('lg-refract');
+    lens.map.setAttribute('href', source);
+    applyLens(el, lens);
   }
 
   let lensJob = null;
@@ -227,65 +277,61 @@
     lensJob = null;
   }
   function scheduleBuild() {
-    if (lensJob !== null || effectsBusy() || reduceTransparency.matches || !queuedLenses.size) return;
+    if (lensJob !== null || effectsPaused || !queuedLenses.size) return;
     const run = () => {
       lensJob = null;
-      if (effectsBusy() || reduceTransparency.matches) return;
+      if (effectsPaused) return;
       // Mỗi lượt rảnh dựng một tấm kính, tránh dồn nhiều vòng lặp điểm ảnh
       // và mã hóa PNG vào cùng một tác vụ dài.
       const el = queuedLenses.values().next().value;
       queuedLenses.delete(el);
-      const config = el?.__lgLens;
-      if (config && el.isConnected) buildLens(el, config[0], config[1]);
+      const lens = lenses.get(el);
+      if (lens?.visible && el.isConnected) buildLens(el, lens);
       scheduleBuild();
     };
     lensJob = 'requestIdleCallback' in window
       ? requestIdleCallback(run, { timeout: 1200 })
       : setTimeout(run, 80);
   }
-  const observer = new ResizeObserver(entries => {
-    for (const entry of entries) queuedLenses.add(entry.target);
+  const resize = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      if (lenses.get(target)?.visible) queuedLenses.add(target);
+    }
     scheduleBuild();
   });
+  const intersection = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      const lens = lenses.get(target);
+      if (!lens) continue;
+      lens.visible = isIntersecting;
+      if (isIntersecting) queuedLenses.add(target);
+      else queuedLenses.delete(target);
+      applyLens(target, lens);
+    }
+    scheduleBuild();
+  }) : null;
 
   function attach() {
-    if (reduceTransparency.matches) return;
     for (const [selector, bezel, scale] of LENSES) {
       for (const el of document.querySelectorAll(selector)) {
-        if (!el.__lgLens) {
-          el.__lgLens = [bezel, scale];
-          observer.observe(el);
-        }
-        queuedLenses.add(el);
+        if (lenses.has(el)) continue;
+        lenses.set(el, { bezel, scale, visible: !intersection, active: false });
+        if (intersection) intersection.observe(el);
+        else queuedLenses.add(el);
+        resize.observe(el);
       }
     }
     scheduleBuild();
   }
 
-  function detach() {
-    cancelBuild();
-    for (const [el, lens] of lenses) {
-      lens.signature = '';
-      el.style.removeProperty('--lg-refract');
-      el.classList.remove('lg-refract');
-    }
-  }
-
   // Giữ bản đồ khúc xạ đã dựng để dùng lại; yêu cầu đổi kích thước vẫn
   // nằm trong hàng chờ khi đang cuộn hoặc mở hộp thoại.
-  pauseLenses = () => {
-    cancelBuild();
-    for (const [el] of lenses) el.style.removeProperty('--lg-refract');
-  };
-  resumeLenses = () => {
-    if (effectsBusy() || reduceTransparency.matches) return;
-    for (const [el, lens] of lenses) if (lens.signature) el.style.setProperty('--lg-refract', `url(#${lens.id})`);
+  refreshLenses = () => {
+    if (effectsPaused) cancelBuild();
+    for (const [el, lens] of lenses) applyLens(el, lens);
     scheduleBuild();
   };
 
-  reduceTransparency.addEventListener('change', () => (reduceTransparency.matches ? detach() : attach()));
   if (document.readyState === 'complete') attach();
-  else window.addEventListener('load', attach);
-  // Chú thích ảnh đầu trang được tạo sau khi trang tải.
-  setTimeout(attach, 1500);
+  else window.addEventListener('load', attach, { once: true });
 })();

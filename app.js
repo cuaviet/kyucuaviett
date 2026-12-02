@@ -127,7 +127,12 @@ async function narrate() {
 function waveMarkup(){return Array.from({length:40},(_,i)=>`<i style="--h:${3+(i*7%14)}px;--d:${i*.07}s"></i>`).join('');}
 $$('.waveform').forEach(e=>e.innerHTML=waveMarkup());
 function showDialog(dialog){if(!dialog.open)dialog.showModal();document.body.classList.add('dialog-open');}
-function closeDialog(dialog){stopNarration();dialog.close();if(dialog===experience)resetMapFocus(true);if(!$$('dialog[open]').length)document.body.classList.remove('dialog-open');}
+function closeDialog(dialog) {
+  stopNarration();
+  dialog.close();
+  if (dialog === experience && (mapFocusOwnerOpen || mapFocusTimer !== null)) resetMapFocus(true);
+  if (!$('dialog[open]')) document.body.classList.remove('dialog-open');
+}
 function showUtility(title,html){stopNarration();$('#utility-content').innerHTML=`<h2 id="utility-title">${title}</h2>${html}`;showDialog(utility);utility.scrollTop=0;}
 function openPoint(id,step=0){
  const p=points.find(p=>p.id===id);if(!p)return;
@@ -152,7 +157,80 @@ function resetMapFocus(restoreFocus=false){
  scene.getBoundingClientRect();scene.style.removeProperty('transition');
  if(restoreFocus&&returnId&&!$$('dialog[open]').length)$(`.map-pin[data-id="${returnId}"]`)?.focus({preventScroll:true});
 }
-function renderExperience(focus=false){const p=points.find(p=>p.id===currentPoint);const earned=visitStep(p.id,currentStep);$('#experience-content').innerHTML=`<div class="experience-head" data-point="${p.id}"><img src="${embeddedImages[p.image]}" alt="Ảnh Cửa Việt hiện tại minh họa chủ đề"><p class="eyebrow">CHẠM ${two(p.id)}</p><h2 id="experience-title">${p.title}</h2><button class="icon-btn" data-action="close" aria-label="Đóng điểm chạm">${icon('close')}</button></div><div class="experience-layout"><div class="step-nav" role="tablist" aria-label="Các bước trải nghiệm" aria-orientation="${window.matchMedia('(max-width:650px)').matches?'horizontal':'vertical'}">${steps.map((s,i)=>`<button class="step-tab ${i===currentStep?'active':((state.visited[p.id]||[]).includes(i)?'done':'')}" id="step-tab-${i}" role="tab" aria-selected="${i===currentStep}" aria-controls="step-panel" tabindex="${i===currentStep?0:-1}" data-action="step" data-step="${i}"><span>${two(i+1)}</span>${s}</button>`).join('')}</div><div class="step-content" id="step-panel" role="tabpanel" aria-labelledby="${matchMedia('(max-width: 800px)').matches ? 'mobile-step-title' : 'step-tab-'+currentStep}" tabindex="0"><p class="mobile-step-title" id="mobile-step-title">Bước ${currentStep+1}/8 · ${steps[currentStep]}</p><div class="step-body ${focus ? 'step-enter' : ''}"><p class="eyebrow desktop-step-count">BƯỚC ${two(currentStep+1)} / 08</p>${stepMarkup(p)}<div id="stamp-award" class="stamp-award" role="status"></div></div><div class="step-footer"><span>${state.stamps[p.id]?'✓ Đã nhận huy hiệu':'Khám phá theo nhịp của bạn'}</span><div>${currentStep>0?'<button class="btn btn-outline" data-action="step" data-step="'+(currentStep-1)+'">Quay lại</button>':''}${currentStep<7?'<button class="btn btn-primary" data-action="step" data-step="'+(currentStep+1)+'">Tiếp theo '+icon('arrow')+'</button>':'<button class="btn btn-primary" data-action="passport">Hộ chiếu '+icon('book')+'</button>'}</div></div></div></div>`;hintComparison();if(currentStep===7)showStampAward(p.id,earned);if(focus){$('#step-panel').focus({preventScroll:true});}}
+const compactSteps = matchMedia('(max-width: 800px)');
+const experienceContent = $('#experience-content');
+
+function labelStepPanel() {
+  const panel = $('#step-panel', experienceContent);
+  if (panel) panel.setAttribute('aria-labelledby', compactSteps.matches ? 'mobile-step-title' : 'step-tab-' + currentStep);
+}
+
+compactSteps.addEventListener?.('change', labelStepPanel);
+
+function renderExperience(focus = false) {
+  const point = points.find(point => point.id === currentPoint);
+  const earned = visitStep(point.id, currentStep);
+  const cover = $('.experience-head', experienceContent);
+  const pointChanged = cover?.dataset.point !== String(point.id);
+  if (pointChanged) {
+    experienceContent.innerHTML = `<div class="station-dialog-actions">
+      <button class="icon-btn station-close" data-action="close" aria-label="Đóng điểm chạm">${icon('close')}</button>
+    </div>
+    <div class="experience-head" data-point="${point.id}">
+      <img src="${embeddedImages[point.image]}" decoding="async" alt="Ảnh Cửa Việt hiện tại minh họa chủ đề">
+      <p class="eyebrow">CHẠM ${two(point.id)}</p>
+      <h2 id="experience-title">${point.title}</h2>
+    </div>
+    <div class="experience-layout">
+      <div class="step-nav" role="tablist" aria-label="Các bước trải nghiệm" aria-orientation="vertical">
+        ${steps.map((step, index) => `<button class="step-tab" id="step-tab-${index}" role="tab" aria-controls="step-panel" data-action="step" data-step="${index}"><span>${two(index + 1)}</span>${step}</button>`).join('')}
+      </div>
+      <div class="step-content" id="step-panel" role="tabpanel" tabindex="0">
+        <p class="mobile-step-title" id="mobile-step-title"></p>
+        <div class="step-body"></div>
+        <div class="step-footer"></div>
+      </div>
+    </div>`;
+  }
+
+  const panel = $('#step-panel', experienceContent);
+  const previousStep = Number(panel.dataset.step);
+  const stepChanged = experience.open && !pointChanged && previousStep !== currentStep;
+  const previousScroll = stepChanged ? experience.scrollTop : 0;
+  // Keep the start of the new step in view when advancing from lower in the story.
+  const stepStart = previousScroll > 0 ? panel.offsetTop : 0;
+  const direction = currentStep < previousStep ? 'back' : 'forward';
+
+  $$('.step-tab', experienceContent).forEach((tab, index) => {
+    const active = index === currentStep;
+    tab.classList.toggle('active', active);
+    tab.classList.toggle('done', !active && state.visited[point.id].includes(index));
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+  });
+  labelStepPanel();
+  panel.dataset.step = String(currentStep);
+  panel.style.setProperty('--station-progress', (currentStep + 1) / steps.length);
+  $('.mobile-step-title', panel).textContent = `Bước ${currentStep + 1}/${steps.length} · ${steps[currentStep]}`;
+  $('.step-body', panel).outerHTML = `<div class="step-body"${stepChanged ? ` data-step-motion="${direction}"` : ''}>
+    <p class="eyebrow desktop-step-count">BƯỚC ${two(currentStep + 1)} / ${two(steps.length)}</p>
+    ${stepMarkup(point)}
+    <div id="stamp-award" class="stamp-award" role="status"></div>
+  </div>`;
+  $('.step-footer', panel).innerHTML = `<span>${state.stamps[point.id] ? '✓ Đã nhận huy hiệu' : 'Khám phá theo nhịp của bạn'}</span>
+    <div>
+      ${currentStep > 0 ? `<button class="btn btn-outline" data-action="step" data-step="${currentStep - 1}">Quay lại</button>` : ''}
+      ${currentStep < steps.length - 1
+        ? `<button class="btn btn-primary" data-action="step" data-step="${currentStep + 1}">Tiếp theo ${icon('arrow')}</button>`
+        : `<button class="btn btn-primary" data-action="passport">Hộ chiếu ${icon('book')}</button>`}
+    </div>`;
+
+  if (stepChanged && previousScroll > stepStart) experience.scrollTop = stepStart;
+  hintComparison();
+  if (currentStep === steps.length - 1) showStampAward(point.id, earned);
+  if (focus) panel.focus({ preventScroll: true });
+  experienceContent.dispatchEvent(new Event('station-rendered'));
+}
 function quizMarkup(p,kind){const previous=quizResponses[kind][p.id];return `<h3>${kind==='guess'?'Bạn thử đoán xem?':'Bạn còn nhớ điều gì?'}</h3><p>${p.q}</p><div class="quiz-options">${p.options.map((o,i)=>`<button class="quiz-option ${previous===i?(i===p.correct?'correct':'incorrect'):''}" data-action="answer" data-id="${p.id}" data-answer="${i}" data-kind="${kind}"><span>${String.fromCharCode(65+i)}</span>${o}</button>`).join('')}</div><div id="quiz-feedback" aria-live="polite">${previous!==undefined?feedbackMarkup(p,previous,kind):''}</div>${kind==='memory'?'<div class="info-box"><p>Thử trả lời để ghi nhớ điều vừa khám phá. Hoàn thành đủ 8 bước của Chạm để nhận huy hiệu.</p></div>':''}`;}
 function feedbackMarkup(p,answer,kind){if(answer===p.correct)return `<div class="feedback">${icon('check')} Chính xác. ${p.explain}</div>`;return '<div class="feedback wrong">Chưa đúng rồi. Hãy xem lại phần Khám phá hoặc thử một đáp án khác. Mỗi lần thử là một lần tìm hiểu.</div>';}
 function stepMarkup(p){switch(currentStep){
@@ -216,11 +294,21 @@ function downloadCertificate(){
 function showSources(){showUtility('Tư liệu tạo nên hành trình',`<p>CHẠM CỬA VIỆT là không gian trải nghiệm tương tác, kết nối người xem với lịch sử, văn hóa và con người vùng cửa biển qua hình ảnh, câu chuyện cùng các hoạt động khám phá.</p><h3>Năm điểm chạm – năm câu chuyện</h3><p>Hành trình đưa bạn từ không gian cửa biển đến dấu ấn lịch sử, lời kể của người dân, bản sắc làng biển và những sáng tạo của thế hệ trẻ. Hình ảnh được giới thiệu cùng chú thích, thông tin nguồn đã có; chi tiết chưa được xác minh sẽ không tự suy đoán.</p><h3>Nguồn tham khảo và hình ảnh</h3><p><a href="nguon-anh.html" target="_blank" rel="noopener noreferrer">Mở bảng đối chiếu từng ảnh theo điểm chạm</a></p><ul><li><a href="${sourceUrls.coast}" target="_blank" rel="noopener noreferrer">Báo Nông nghiệp và Môi trường — Cửa Việt, biển xanh, cát trắng, nắng vàng (27/04/2024)</a></li><li><a href="${sourceUrls.fishing}" target="_blank" rel="noopener noreferrer">XANH EWEC — Một sớm mai hối hả ở cảng cá lớn nhất Quảng Trị (02/07/2021)</a></li><li><a href="${sourceUrls.boats}" target="_blank" rel="noopener noreferrer">VOV — Ngư dân Quảng Trị và cửa biển Cửa Việt (20/05/2018)</a></li><li><a href="${sourceUrls.harbor}" target="_blank" rel="noopener noreferrer">Báo Đầu tư — Quảng Trị có thêm 3 cảng biển được áp dụng thị thực điện tử (<span style="white-space:nowrap">e&#8209;visa</span>) (04/12/2025)</a></li><li><a href="https://www.youtube.com/watch?v=dxXMQmYV5es" target="_blank" rel="noopener noreferrer">Báo và Phát thanh, Truyền hình Quảng Trị — Một thoáng quê hương: Biển Cửa Việt (video trên YouTube, 1:52)</a></li></ul><h3>Phạm vi trải nghiệm</h3><p>Mỗi điểm chạm gắn với một địa điểm có thật ở Cửa Việt (toạ độ ghi ở Bước 1 và hiện trên Bản đồ thật); sa bàn 3D chỉ mang tính minh họa. Hình ảnh ngày nay góp phần minh họa bối cảnh, không thay thế tư liệu lịch sử. Chạm 01–02 giới thiệu hình ảnh về Cửa Việt năm 1967 và dấu mốc tháng 1/1973 bên cạnh cảnh quan hiện nay. Những cặp ảnh này không nhất thiết được chụp tại cùng vị trí hoặc góc máy. Chạm 03–05 mở rộng trải nghiệm qua lời kể, đời sống văn hóa và hoạt động sáng tạo.</p><h3>Phỏng vấn do nhóm dự án thực hiện</h3><ul><li>Chạm 01 · Bước 4 — ông Võ Linh Quyền</li><li>Chạm 02 · Bước 4 — mệ Trần Thị Lành (bí danh Trần Thị Quyền)</li><li>Chạm 03 · Bước 4 — ông Võ Văn Dũng</li><li>Chạm 03 · Bước 5, mục a — ông Võ Linh Quyền</li><li>Chạm 03 · Bước 5, mục d (lễ cầu ngư) — ông Vũ Mạnh Thi</li><li>Chạm 04 · Bước 4 — bác Bùi Đình Chiến</li><li>Chạm 05 · Bước 4 — bạn Phan Thị Diệu Mơ, học sinh lớp 12A2</li></ul><p>Video phỏng vấn được đặt ở bước Nghe người thật kể của mỗi chạm; Chạm 03 có thêm hai video trong bước Khám phá. Tư liệu video về trận Cửa Việt năm 1973 nằm ở bước Khám phá của Chạm 02. Dấu hộ chiếu là tiến trình học tập cá nhân; website thống kê thao tác ẩn danh và có tùy chọn tắt trong mục Quyền riêng tư; không thu nội dung ghi chép hay câu trả lời tự luận.</p>`);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const id=Number(b.dataset.id);switch(b.dataset.action){
 case'menu':{const menu=$('#mobile-menu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));b.setAttribute('aria-label',menu.hidden?'Mở menu':'Đóng menu');break;}
-case'route':applyFilter(Number(b.dataset.route),true);$('#memory-map').scrollIntoView({behavior:'smooth'});break;
+case'route':applyFilter(Number(b.dataset.route),true);$('#memory-map').scrollIntoView();break;
 case'filter':applyFilter(Number(b.dataset.route));break;
 case'reset-filter':applyFilter(0,true);break;
 case'open-point':openPoint(id);break;
-case'step':stopNarration();currentStep=Math.max(0,Math.min(7,Number(b.dataset.step)));renderExperience(true);break;
+case 'step': {
+  const nextStep = Math.max(0, Math.min(steps.length - 1, Number(b.dataset.step)));
+  const inTabList = b.matches('.step-tab');
+  if (nextStep !== currentStep) {
+    stopNarration();
+    currentStep = nextStep;
+    renderExperience(!inTabList);
+  }
+  if (inTabList) b.focus({ preventScroll: true });
+  break;
+}
 case'close':closeDialog(b.closest('dialog'));break;
 case'passport':openPassport();break;
 case'continue':openPoint((points.find(p=>!state.stamps[p.id])||points[0]).id);break;
@@ -250,7 +338,7 @@ case'intro':
 case'transcript':showUtility('Một phút chạm Cửa Việt',`<p>${intro}</p><div class="info-box"><p>Nội dung biên soạn cho trải nghiệm. Lời dẫn sử dụng giọng đọc tổng hợp tiếng Việt.</p></div>`);break;
 case'sources':showSources();break;
 case'privacy':showUtility('Hành trình này là của bạn',`<p>Dấu hộ chiếu và ghi chép riêng đã lưu trước đây vẫn nằm trên trình duyệt hiện tại. Bạn có thể tải nhật ký trong Hộ chiếu để giữ bản riêng.</p><p>Chỉ khi bạn chọn “Đăng công khai”, tích đồng ý và gửi bài, nội dung mới xuất hiện trên Bảng ký ức chung với tên hiển thị tự chọn hoặc dưới tên ẩn danh. Đừng ghi họ tên, lớp, mã học sinh hay thông tin riêng tư trong bài. Bạn có thể sửa hoặc xóa bài bằng phiên trình duyệt đã đăng. Xóa dữ liệu trình duyệt có thể làm mất ghi chép và quyền quản lý bài đã đăng.</p><p>Các liên kết bài báo và Google Maps mở trang bên ngoài; dịch vụ đó có chính sách riêng. Video của Truyền hình Quảng Trị ở Chạm 05 phát qua YouTube (chế độ không cookie) và chỉ tải khi bạn bấm phát. Video tư liệu ở Chạm 02 phát qua Google Drive và cũng chỉ tải trình phát khi bạn bấm xem; Google có chính sách riêng. Trang không yêu cầu quyền truy cập vị trí, micro hoặc camera.</p><p>Phông chữ được đóng gói cùng giao diện, không cần tải từ dịch vụ phông chữ bên ngoài khi sử dụng.</p>`);break;
-case'top':window.scrollTo({top:0,behavior:'smooth'});break;
+case'top':window.scrollTo({top:0});break;
 }});
 document.addEventListener('input', e => {
   const input = e.target;
@@ -269,7 +357,40 @@ document.addEventListener('input', e => {
   if (input.id === 'memory-note') $('#note-length').textContent = input.value.length;
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='note-form')return;e.preventDefault();const t=$('#memory-note').value.trim();if(t.length<3){toast('Hãy viết ít nhất 3 ký tự để lưu cảm nhận.');$('#memory-note').focus();return;}state.notes[currentPoint]={text:t.slice(0,800),at:new Date().toISOString()};const ok=persist();$('#note-feedback').innerHTML='<div class="note-saved">'+(ok?'Đã lưu cảm nhận của bạn. Bạn có thể xem và tải trong Hộ chiếu.':'Cảm nhận đang được giữ trong phiên này. Hãy tải nhật ký để lưu một bản.')+'</div>';});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapFocusTimer!==null){resetMapFocus(true);return;}const t=e.target.closest('.step-tab');if(!t)return;let n=currentStep;switch(e.key){case'ArrowDown':case'ArrowRight':n=(currentStep+1)%8;break;case'ArrowUp':case'ArrowLeft':n=(currentStep+7)%8;break;case'Home':n=0;break;case'End':n=7;break;default:return;}e.preventDefault();stopNarration();currentStep=n;renderExperience();$('.step-tab.active').focus({preventScroll:true});$('.step-tab.active').scrollIntoView({block:'nearest',inline:'nearest'});});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && mapFocusTimer !== null) {
+    resetMapFocus(true);
+    return;
+  }
+  if (!event.target.closest('.step-tab')) return;
+  let nextStep;
+  switch (event.key) {
+    case 'ArrowDown':
+    case 'ArrowRight':
+      nextStep = (currentStep + 1) % steps.length;
+      break;
+    case 'ArrowUp':
+    case 'ArrowLeft':
+      nextStep = (currentStep + steps.length - 1) % steps.length;
+      break;
+    case 'Home':
+      nextStep = 0;
+      break;
+    case 'End':
+      nextStep = steps.length - 1;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  if (nextStep === currentStep) return;
+  stopNarration();
+  currentStep = nextStep;
+  renderExperience();
+  const activeTab = $('.step-tab.active', experienceContent);
+  activeTab.focus({ preventScroll: true });
+  activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+});
 $$('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d);});d.addEventListener('close',()=>{if(d===experience&&mapFocusOwnerOpen&&!experience.open)resetMapFocus(true);stopNarration();if(!$$('dialog[open]').length)document.body.classList.remove('dialog-open');});});
 $$('#mobile-menu a').forEach(a=>a.addEventListener('click',()=>{$('#mobile-menu').hidden=true;const b=$('[data-action="menu"]');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Mở menu');}));
 window.addEventListener('scroll',()=>{$('.to-top').hidden=window.scrollY<650;},{passive:true});
