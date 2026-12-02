@@ -325,13 +325,20 @@ function chamFourDiscoveryMarkup(point) {
     <h4>Kinh tế và sinh kế</h4>${topicMarkup(chamFourLivelihoodTopics)}
     <h4>Văn hóa và đời sống cộng đồng</h4>`;
   const communityLife = `<p>Nếp sống văn minh còn thể hiện trong việc cưới, việc tang và sinh hoạt xóm giềng: tổ chức phù hợp, tiết kiệm, giữ vệ sinh, tôn trọng người xung quanh và gìn giữ những phong tục tốt đẹp. Theo bạn, một gia đình hoặc học sinh có thể góp phần bằng việc làm cụ thể nào?</p>`;
-  const contemporaryLife = `<h4>f. Giáo dục và văn nghệ trong đời sống hôm nay</h4>
+  const contemporaryLife = `<h4>Giáo dục và văn nghệ trong đời sống hôm nay</h4>
     <p>Những tiết học về quê hương, hoạt động văn nghệ và sinh hoạt cộng đồng giúp kết nối câu chuyện làng biển với người trẻ. Hãy giới thiệu một hoạt động bạn đã tham gia hoặc tìm hiểu trực tiếp, ghi rõ thời gian, địa điểm và người tổ chức; chọn hình ảnh, lời kể đã được đồng ý cho sử dụng.</p>
     <div class="read-prompt"><strong>Dừng lại một chút:</strong><p>${esc(point.prompt)}</p><p>Chọn hai công việc thuộc hai lĩnh vực khác nhau ở Cửa Việt. Chúng liên quan với nhau thế nào? Bạn muốn hỏi người làm nghề điều gì?</p></div>`;
-  return originalStationMarkup(point)
+  const markup = originalStationMarkup(point)
     .replace(/<h3>[^<]*<\/h3>/, overview)
-    .replace('<h4>c. Phong tục tập quán – Nét đẹp trong đời sống cộng đồng</h4>', '<h4>c. Phong tục tập quán – Nét đẹp trong đời sống cộng đồng</h4>' + communityLife)
+    .replace(/<h4>(?:[a-z]\. |\d+\. )?Phong tục tập quán – Nét đẹp trong đời sống cộng đồng<\/h4>/, match => match + communityLife)
     .replace(/<\/div>$/, contemporaryLife + '</div>');
+  // Number every discovery topic, including the livelihood topics, in visual order.
+  let number = 0;
+  return markup.replace(/<h4>([^<]+)<\/h4>/g, (match, heading) => {
+    if (heading === 'Kinh tế và sinh kế' || heading === 'Văn hóa và đời sống cộng đồng') return match;
+    const title = heading.replace(/^(?:[a-zđ]|\d+)\.\s*/i, '');
+    return '<h4>' + (++number) + '. ' + title + '</h4>';
+  });
 }
 
 let mediaCatalog;
