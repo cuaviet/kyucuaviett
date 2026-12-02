@@ -562,7 +562,7 @@ stepMarkup = function (point) {
       <h4>Cửa Việt qua các thời kỳ</h4>${topicMarkup(geographyTimeline)}
       <h4>Xã Cửa Việt sau sáp nhập năm 2025</h4>
       <p>Ngày 16/6/2025, Ủy ban Thường vụ Quốc hội ban hành Nghị quyết số 1680/NQ-UBTVQH15. Theo khoản 30 Điều 1, toàn bộ địa bàn và dân cư của thị trấn Cửa Việt, xã Gio Mai và xã Gio Hải được hợp nhất thành xã Cửa Việt. Vì vậy, khi đọc ảnh và sách lịch sử trên website, em vẫn gặp tên Gio Mai và Gio Hải trong chú thích tư liệu xưa.</p>
-      <p>Sau sáp nhập, xã có hơn 50 km², trên 27.000 người và 11 thôn, khu phố. Theo bài tổng quan của xã, trụ sở UBND xã đặt tại trụ sở cũ của thị trấn Cửa Việt. Hai bãi tắm Cửa Việt và Gio Hải là những điểm du lịch của địa phương.</p>
+      <p>Sau sáp nhập, xã có hơn 50 km², trên 27.000 người và <button type="button" class="text-btn" data-action="village-list" aria-haspopup="dialog">11 thôn và khu phố</button>. Theo bài tổng quan của xã, trụ sở UBND xã đặt tại trụ sở cũ của thị trấn Cửa Việt. Hai bãi tắm Cửa Việt và Gio Hải là những điểm du lịch của địa phương.</p>
       <section class="timeline-entry"><h4>Mục tiêu phát triển đến năm 2030</h4>
         <p><strong>Kinh tế.</strong> Xã đặt mục tiêu giá trị sản xuất tăng 8,7–10% mỗi năm và thu ngân sách tăng 10–15% mỗi năm. Trong cơ cấu kinh tế dự kiến, nông – lâm – ngư nghiệp chiếm 30%, công nghiệp – xây dựng 25%, thương mại – dịch vụ – du lịch 45%.</p>
         <p><strong>Đời sống và giáo dục.</strong> Thu nhập bình quân đầu người phấn đấu đạt 90–95 triệu đồng, tỷ lệ hộ nghèo dưới 3% và tỷ lệ trường đạt chuẩn quốc gia từ 65% đến 70%. Mục tiêu tham gia bảo hiểm y tế là trên 96% người dân, bảo hiểm xã hội là trên 60% lao động.</p>
@@ -683,3 +683,25 @@ document.addEventListener('keydown', event => {
 $('#story-shortcuts').innerHTML = '<p>Video lời kể theo điểm chạm</p><ul>' + points.map(point =>
   `<li><a href="${stationHash(point.id, 3)}" aria-label="Video Chạm ${two(point.id)}: ${esc(point.title)}"><span class="shortcut-word">Chạm</span> <span class="shortcut-no">${two(point.id)}</span></a></li>`).join('') + '</ul>';
 openAddress();
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('[data-action="village-list"]')) return;
+  showUtility('11 thôn của xã Cửa Việt', `
+    <p>Theo Điều 1 trong văn bản được chụp lại, 22 thôn được sắp xếp thành 11 thôn. Bảy thôn hình thành từ các thôn cũ, bốn thôn giữ nguyên.</p>
+    <div class="station-table" style="overflow-x:auto"><table>
+      <thead><tr><th scope="col">Thôn sau sắp xếp</th><th scope="col">Thôn cũ (số hộ)</th><th scope="col">Số hộ sau sắp xếp</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Trung Minh</th><td>Tân Minh (123), Nhĩ Trung (304)</td><td>427</td></tr>
+        <tr><th scope="row">Xuân Hoàng</th><td>Hoàng Hà (125), Tân Xuân (333)</td><td>458</td></tr>
+        <tr><th scope="row">Gio Việt</th><td>Xuân Ngọc (386), Xuân Lộc (335), Xuân Tiến (297)</td><td>1.018</td></tr>
+        <tr><th scope="row">Long Hà An</th><td>Long Hà 1 (181), Long Hà 2 (202), Long An (305)</td><td>688</td></tr>
+        <tr><th scope="row">Tân Lộc</th><td>Đại Lộc (150), Tân Lợi (247), Hải Lộc (197), Hà Lộc (219)</td><td>813</td></tr>
+        <tr><th scope="row">Gio Hải 1</th><td>Thôn 4 (244), Thôn 5 (188)</td><td>432</td></tr>
+        <tr><th scope="row">Gio Hải</th><td>Thôn 6 (287), Tân Hải (302)</td><td>589</td></tr>
+        <tr><th scope="row">Mai Xá</th><td>Giữ nguyên</td><td>732</td></tr>
+        <tr><th scope="row">Mai Đông</th><td>Giữ nguyên</td><td>435</td></tr>
+        <tr><th scope="row">Lâm Xuân</th><td>Giữ nguyên</td><td>468</td></tr>
+        <tr><th scope="row">Nhĩ Hạ</th><td>Giữ nguyên</td><td>447</td></tr>
+      </tbody></table></div>
+    <p class="source-note">Nguồn: Điều 1 trong ảnh chụp văn bản do nhóm dự án cung cấp, đăng trên trang CỬA VIỆT 24h. Số hộ tính theo văn bản.</p>`);
+});
