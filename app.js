@@ -167,6 +167,15 @@ function labelStepPanel() {
 
 compactSteps.addEventListener?.('change', labelStepPanel);
 
+function visibleStepMarkup(point) {
+  // All reading sections are visible when their step opens.
+  return stepMarkup(point)
+    .replace(/<details\b([^>]*)>/gi, '<section$1>')
+    .replace(/<\/details>/gi, '</section>')
+    .replace(/<summary\b[^>]*>/gi, '<h4>')
+    .replace(/<\/summary>/gi, '</h4>');
+}
+
 function renderExperience(focus = false) {
   const point = points.find(point => point.id === currentPoint);
   const earned = visitStep(point.id, currentStep);
@@ -214,7 +223,7 @@ function renderExperience(focus = false) {
   $('.mobile-step-title', panel).textContent = `Bước ${currentStep + 1}/${steps.length} · ${steps[currentStep]}`;
   $('.step-body', panel).outerHTML = `<div class="step-body"${stepChanged ? ` data-step-motion="${direction}"` : ''}>
     <p class="eyebrow desktop-step-count">BƯỚC ${two(currentStep + 1)} / ${two(steps.length)}</p>
-    ${stepMarkup(point)}
+    ${visibleStepMarkup(point)}
     <div id="stamp-award" class="stamp-award" role="status"></div>
   </div>`;
   $('.step-footer', panel).innerHTML = `<span>${state.stamps[point.id] ? '✓ Đã nhận huy hiệu' : 'Khám phá theo nhịp của bạn'}</span>

@@ -656,10 +656,9 @@ document.addEventListener('click', event => {
   if (['step', 'project'].includes(button.dataset.action)) {
     writeStationAddress();
     if (button.hasAttribute('data-open-survey')) {
-      const survey = $('#station-survey', experience)?.closest('details');
+      const survey = $('#station-survey', experience);
       if (survey) {
-        survey.open = true;
-        $('summary', survey)?.focus({ preventScroll: true });
+        survey.querySelector('textarea')?.focus({ preventScroll: true });
         survey.scrollIntoView({ block: 'start' });
       }
     }
