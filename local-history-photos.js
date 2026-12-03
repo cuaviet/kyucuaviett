@@ -14,18 +14,7 @@ function placeStationPhotos(fragment, headingText, gallery) {
     mai: "Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)"
   };
   const groups = [
-  [
-    1,
-    2,
-    "Tàu thuyền trong tư liệu địa phương",
-    [
-      [
-        9,
-        "Tàu thuyền trên mặt nước ven biển.",
-        "shared"
-      ]
-    ]
-  ],
+
   [
     2,
     4,
