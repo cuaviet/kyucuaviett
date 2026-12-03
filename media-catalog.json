@@ -36,10 +36,24 @@
   ],
   "cham-5": [
     {
-      "path": "media/cham-5-1.mp4?v=che-mat-ban-nu",
-      "poster": "media/posters/cham-5-1.webp?v=che-mat-ban-nu",
+      "parts": [
+        "media/cham5-20261203/part-00.bin",
+        "media/cham5-20261203/part-01.bin",
+        "media/cham5-20261203/part-02.bin",
+        "media/cham5-20261203/part-03.bin",
+        "media/cham5-20261203/part-04.bin",
+        "media/cham5-20261203/part-05.bin",
+        "media/cham5-20261203/part-06.bin",
+        "media/cham5-20261203/part-07.bin",
+        "media/cham5-20261203/part-08.bin",
+        "media/cham5-20261203/part-09.bin",
+        "media/cham5-20261203/part-10.bin",
+        "media/cham5-20261203/part-11.bin",
+        "media/cham5-20261203/part-12.bin"
+      ],
+      "bytes": 7411368,
       "start": 0,
-      "end": 216
+      "end": 144.878333
     }
   ],
   "cham-3-quyen": [

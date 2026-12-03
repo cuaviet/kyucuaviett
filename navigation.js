@@ -337,7 +337,7 @@ function chamFourDiscoveryMarkup(point) {
 let mediaCatalog;
 function loadMediaCatalog() {
   if (!mediaCatalog) {
-    mediaCatalog = fetch('media-catalog.json?v=21').then(response => {
+    mediaCatalog = fetch('media-catalog.json?v=20261203-cham5-direct').then(response => {
       if (!response.ok) throw new Error('Không tải được danh sách video.');
       return response.json();
     }).catch(error => {
@@ -423,6 +423,27 @@ function initPlayer(container) {
     if (key === 'cham-3-quyen') {
       const oldPhotos = container.previousElementSibling;
       if (oldPhotos && oldPhotos.classList.contains('war-old-media')) oldPhotos.remove();
+    }
+    // Local GitHub Pages video: reassemble byte-exact parts once per page session.
+    if (clips.length === 1 && Array.isArray(clips[0].parts) && !clips[0].path) {
+      const clip = clips[0];
+      if (!clip.localVideoPromise) {
+        clip.localVideoPromise = Promise.all(clip.parts.map(async path => {
+          const response = await fetch(path);
+          if (!response.ok) throw new Error('Không tải được video.');
+          return response.arrayBuffer();
+        })).then(buffers => {
+          const blob = new Blob(buffers, {type: 'video/mp4'});
+          if (blob.size !== clip.bytes) throw new Error('Video tải chưa đầy đủ.');
+          clip.path = URL.createObjectURL(blob);
+          return clip.path;
+        }).catch(error => {
+          delete clip.localVideoPromise;
+          throw error;
+        });
+      }
+      await clip.localVideoPromise;
+      if (!container.isConnected) return;
     }
     const title = container.dataset.videoTitle;
     if (clips.length === 1 && /^[\w-]{10,100}$/.test(clips[0].driveId || '')) {
