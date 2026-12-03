@@ -1098,3 +1098,27 @@ html.w3d-is-night body:not(.on-hero) .site-header .brand {
   color: #eef6ff;
   text-shadow: 0 1px 10px rgb(0 10 30 / .6);
 }
+
+/* 18. Rà soát 03/12: chữ không nhỏ hơn mức dễ đọc ở Bước 7 (Ký ức của bạn) và Bước 8 (Chọn đường đi tiếp) */
+.next-point strong {
+  font-size: 13px;
+}
+
+.next-point small {
+  font-size: 11.5px;
+  color: #5d6c55;   /* tương phản ≥ 4,5:1 trên nền trắng (trước #839077 chỉ 3,6:1) */
+}
+
+.step-footer > span {
+  font-size: 11.5px;
+  color: #5f6d57;
+}
+
+.community-touch .community-note {
+  font-size: 12px;
+}
+
+.community-touch .btn,
+.community-touch .note-form .btn {
+  font-size: 13px;
+}

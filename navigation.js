@@ -191,7 +191,7 @@ const geographicTopics = [
     caption: 'Cửa sông Thạch Hãn tại Cửa Việt nhìn từ trên cao.'
   }],
   ['Cảng Cửa Việt', 'Vị trí ở cửa sông giúp cảng kết nối vận tải đường biển, vận chuyển hàng hóa và dịch vụ phục vụ kinh tế địa phương.', {
-    src: 'https://cdn.congluan.vn/images/eK-uuSns_cDGy6VYdfZhUFXXZk7nVbY8TrzVSIE-c5k/anh-41.jpg.avif',
+    src: 'assets/bao-chi/congluan-ho-dan-song-mon.webp',
     width: 1000,
     height: 586,
     caption: 'Hoạt động bốc xếp hàng hóa tại cảng Cửa Việt.',

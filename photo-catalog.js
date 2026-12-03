@@ -17,13 +17,12 @@ const photoCatalog = {
     "locations": ["Chạm 3"]
   },
   "assets/cham-2-tran-cua-viet-1973.jpg": {"caption":"Quân Giải phóng truy kích trong trận Cửa Việt (31/1/1973).","label":"Thông tấn xã Việt Nam – Trận Cửa Việt (31/1/1973)","url":"https://nvsk.vnanet.vn/tran-cua-viet-31-1-1973-1-33439.vna","locations":["Chạm 2"]},
-  "assets/cham-2-bien-cua-viet-hien-nay.jpg": {"caption":"Bờ biển Cửa Việt nhìn từ trên cao.","label":"Báo Nhân Dân – Du lịch Gio Linh bứt phá","url":"https://nhandan.vn/special/du-lich-Gio-Linh-but-pha/index.html","locations":["Chạm 2"]},
+  "assets/cham-2-bien-cua-viet-hien-nay.jpg": {"caption":"Bờ biển Cửa Việt nhìn từ trên cao.","label":"Báo Nhân Dân – Du lịch Gio Linh bứt phá","url":"https://nhandan.vn/special/du-lich-Gio-Linh-but-pha/index.html","locations":["Chạm 2","Chạm 5"]},
 
   "https://baoquangtri.vn/file/2c97e081942a2a4401942a2ce33c0003/062026/1_18_20260607063130.jpg": {
     "caption": "Toàn cảnh cảng cá và cửa biển Cửa Việt.",
     "label": "Nguyễn Hải / Báo Quảng Trị, 07/06/2026",
-    "url": "https://baoquangtri.vn/phong-su-ky-su/phong-su-anh/202606/phoi-ca-o-cua-viet-bef28fc/",
-    "locations": ["Chạm 4"]
+    "url": "https://baoquangtri.vn/phong-su-ky-su/phong-su-anh/202606/phoi-ca-o-cua-viet-bef28fc/"
   },
   "assets/bien-cua-viet.webp": {
     "caption": "Dải bờ biển Cửa Việt nhìn từ trên cao.",
@@ -36,10 +35,7 @@ const photoCatalog = {
   },
   "assets/anh-nhom/img-3986.webp": {
     "caption": "Cổng chào Cửa Việt và đoàn xe trên đường ven biển.",
-    "label": "Bộ sưu tập của dự án. Chưa xác định người chụp và thời điểm chụp.",
-    "locations": [
-      "Trang chủ"
-    ]
+    "label": "Bộ sưu tập của dự án. Chưa xác định người chụp và thời điểm chụp."
   },
   "assets/toan-canh-cua-viet.webp": {
     "caption": "Cửa sông, cầu và khu dân cư ven biển trong ảnh toàn cảnh tại điểm “Biển Cửa Việt”.",
@@ -80,7 +76,7 @@ const photoCatalog = {
       "Chạm 5"
     ]
   },
-  "https://baolaichau.vn/uploaded/post/2025/04/26/2ca9b30a-2103-4f94-9322-ce83c0503513.jpg": {
+  "assets/bao-chi/dai-chien-thang-ton-tao-baolaichau.webp": {
     "label": "Báo Lai Châu điện tử, 26/4/2025",
     "url": "https://baolaichau.vn/ninh-quoc-phong/hoan-thanh-cong-trinh-ton-tao-chinh-trang-tuong-dai-chien-thang-dac-cong-hai-quan-tai-cua-viet-1157850",
     "caption": "Lễ dâng hoa, dâng hương tại Đài chiến thắng Đặc công Hải quân ở Cửa Việt.",
@@ -104,12 +100,7 @@ const photoCatalog = {
   "assets/cang-cua-viet.webp": {
     "label": "Ngọc Tân / Báo Đầu tư, 04/12/2025 (ngày đăng)",
     "url": "https://baodautu.vn/quang-tri-co-them-3-cang-bien-duoc-ap-dung-thi-thuc-dien-tu-e-visa-d451059.html",
-    "caption": "Khu cảng Cửa Việt nhìn từ trên cao.",
-    "locations": [
-      "Trang chủ",
-      "Chạm 1",
-      "Chạm 3"
-    ]
+    "caption": "Khu cảng Cửa Việt nhìn từ trên cao."
   },
   "assets/anh-chup-ban-do.webp": {
     "caption": "Toàn cảnh tại điểm “Biển Cửa Việt” trên Google Maps. Khung thông tin hiển thị tháng 5/2026.",
@@ -119,7 +110,7 @@ const photoCatalog = {
       "Chạm 1"
     ]
   },
-  "https://cdn.congluan.vn/images/eK-uuSns_cDGy6VYdfZhUFXXZk7nVbY8TrzVSIE-c5k/anh-41.jpg.avif": {
+  "assets/bao-chi/congluan-ho-dan-song-mon.webp": {
     "caption": "Bốc xếp hàng tại cảng Cửa Việt, khu phố 6.",
     "label": "V.T, Báo Nhà báo và Công luận",
     "url": "https://congluan.vn/quang-tri-hang-chuc-ho-dan-song-mon-vi-du-an-mo-rong-cang-cua-viet-post326674.html",
@@ -140,10 +131,7 @@ const photoCatalog = {
   "https://media-cdn.xanhx.vn/storage/newsportal/2025/5/7/31352/Chien-Cong-Hien-Hach.jpg": {
     "caption": "Đài Chiến thắng Đặc công Hải quân ở bờ Bắc Cửa Việt.",
     "label": "Đ.T, ảnh đăng trên XANH EWEC ngày 8/5/2025",
-    "url": "https://xanhx.vn/ky-su/nhung-chien-cong-hien-hach-tren-chien-truong-quang-tri-31352.html",
-    "locations": [
-      "Chạm 2"
-    ]
+    "url": "https://xanhx.vn/ky-su/nhung-chien-cong-hien-hach-tren-chien-truong-quang-tri-31352.html"
   },
   "assets/cham-3-anh-tu-lieu/ba-tu-lieu-bang-khen.webp": {
     "caption": "Giấy chứng nhận khen thưởng ghi tên Trần Thị Lành và hình thức Bằng khen của Ủy ban Nhân dân cách mạng tỉnh Quảng Trị.",
@@ -184,7 +172,7 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "https://images2.thanhnien.vn/thumb_w/640/528068263637045248/2026/2/10/1-177073105100487332040.jpg": {
+  "assets/bao-chi/thanhnien-vo-van-dung.webp": {
     "caption": "Ông Võ Văn Dũng bên bờ biển Cửa Việt, theo phóng sự của Thanh Niên.",
     "label": "Thanh Lộc, Thanh Niên",
     "url": "https://thanhnien.vn/nguoi-hung-tren-bien-cua-viet-18526021020471931.htm",
@@ -200,16 +188,13 @@ const photoCatalog = {
       "Chạm 3"
     ]
   },
-  "https://cdn.tuoitre.vn/thumb_w/730/471584752817336320/2024/4/2/30-03-baoin-cau-ngu-1-002-read-only-1712072311902825682329.jpg": {
+  "assets/bao-chi/tuoitre-cau-ngu-1.webp": {
     "caption": "Ngư dân Gio Việt làm lễ cầu ngư trên tàu ở vùng cửa biển Cửa Việt.",
     "label": "Phóng sự của Hoàng Táo, Tuổi Trẻ · bài đăng 3/4/2024",
     "url": "https://tuoitre.vn/le-cau-ngu-linh-thieng-giua-bien-khoi-20240402231440858.htm",
     "locations": [
       "Chạm 3",
       "Chạm 4"
-    ],
-    "aliases": [
-      "https://cdn.tuoitre.vn/thumb_w/960/471584752817336320/2024/4/2/30-03-baoin-cau-ngu-1-002-read-only-1712072311902825682329.jpg"
     ]
   },
   "https://cdn.tuoitre.vn/thumb_w/730/471584752817336320/2024/4/2/30-03-baoin-cau-ngu-2-002-read-only-1712072311908219645188.jpg": {
@@ -221,10 +206,10 @@ const photoCatalog = {
       "Chạm 4"
     ],
     "aliases": [
-      "https://cdn.tuoitre.vn/thumb_w/960/471584752817336320/2024/4/2/30-03-baoin-cau-ngu-2-002-read-only-1712072311908219645188.jpg"
+      "assets/bao-chi/tuoitre-cau-ngu-2.webp"
     ]
   },
-  "https://media.vov.vn/sites/default/files/styles/large_watermark/public/2026-01/chuan_bi_ngu_cu_cho_phien_bien_moi.jpg": {
+  "assets/bao-chi/vov-chuan-bi-ngu-cu.webp": {
     "caption": "Ngư cụ được chuẩn bị cho chuyến biển ở Cửa Việt.",
     "label": "Phóng sự của Vinh Thông, VOV miền Trung",
     "url": "https://vov.vn/kinh-te/tu-nghi-quyet-den-ngu-truong-ron-rang-phien-bien-cuoi-nam-o-cua-viet-quang-tri-post1264316.vov",
@@ -232,7 +217,7 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "https://media-cdn.xanhx.vn/storage/newsportal/2022/11/30/21268/Ruoc-Bien.jpg": {
+  "assets/bao-chi/xanhx-ruoc-bien.webp": {
     "caption": "Thuyền đánh bắt ruốc gần bờ biển Cửa Việt, sáng 30/11/2022.",
     "label": "Lê Trường, XANH EWEC",
     "url": "https://xanhx.vn/du-lich-az/phong-su-anh-duoc-mua-ruoc-bien-21268.html",
@@ -240,13 +225,13 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "https://cdn.congluan.vn/images/7ff2bcc12de97b34c15f66d2ae8be67c6ce3ede8007ee23e7552d294ef2b52d4/anh-1-2-.jpg.avif": {
+  "assets/bao-chi/congluan-di-doi-ho-dan.webp": {
     "caption": "Cá cơm sau khi hấp chín được phơi khô tại xã Cửa Việt, Quảng Trị.",
     "label": "Viết Hảo / Báo Nhà báo & Công luận, 23/3/2026 (ngày đăng)",
     "url": "https://congluan.vn/quang-tri-can-khan-truong-di-doi-hang-chuc-ho-dan-hap-ca-ra-khoi-khu-dan-cu-post339397.html",
     "locations": ["Chạm 4"]
   },
-  "https://vnanet.vn/Data/Articles/2025/08/10/8201100/vna_potal_ngu_dan_quang_tri_co_thu_nhap_cao_nho_danh_bat_luong_lon_ca_com_ca_nuc_stand.jpg": {
+  "assets/bao-chi/ttxvn-ngu-dan-thu-nhap-cao.webp": {
     "caption": "Thương lái mua cá cơm ở bến cá Bắc Cửa Việt, tháng 8/2025.",
     "label": "Tường Vi, TTXVN",
     "url": "https://vnanet.vn/vi/anh/anh-thoi-su-trong-nuoc-1014/ngu-dan-quang-tri-trung-dam-ca-com-ca-nuc-8201110.html",
@@ -254,14 +239,14 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "https://cdnphoto.dantri.com.vn/U32ipBdtofAJLDtOWyo23Ltj40U=/thumb_w/1020/2026/04/17/lang-que-nhieu-nha-dep-nho-di-lao-dong-nuoc-ngoainhat-anh-3-1776385689201.jpg": {
+  "assets/bao-chi/dantri-nha-dan-ven-bien.webp": {
     "caption": "Nhà dân dọc tuyến đường ven biển thuộc xã Cửa Việt.",
     "label": "Nhật Anh, Dân trí",
     "url": "https://dantri.com.vn/lao-dong-viec-lam/nhung-biet-phu-moc-len-noi-lang-bien-20260416115604416.htm",
     "locations": [
       "Chạm 4"
     ],
-    "previewSrc": "https://cdnphoto.dantri.com.vn/U32ipBdtofAJLDtOWyo23Ltj40U=/thumb_w/1020/2026/04/17/lang-que-nhieu-nha-dep-nho-di-lao-dong-nuoc-ngoainhat-anh-3-1776385689201.jpg?watermark=v1"
+    "previewSrc": "assets/bao-chi/dantri-nha-dan-ven-bien.webp"
   },
   "assets/cho-ca.webp": {
     "label": "XANH EWEC, chùm ảnh của Thiên Sơn, 02/07/2021 (ngày đăng)",
@@ -274,12 +259,9 @@ const photoCatalog = {
   "assets/tu-lieu-40.webp": {
     "caption": "Lễ trao giải đua thuyền truyền thống huyện Gio Linh tại Cửa Việt. Phông sân khấu ghi ngày 29/3/2024.",
     "label": "Chưa rõ người chụp. Bản tin huyện Gio Linh xác nhận sự kiện.",
-    "url": "https://giolinh.quangtri.gov.vn/vi/chi-tiet-tin/-/view-article/1/1648460448051/1711934163536",
-    "locations": [
-      "Chạm 4"
-    ]
+    "url": "https://giolinh.quangtri.gov.vn/vi/chi-tiet-tin/-/view-article/1/1648460448051/1711934163536"
   },
-  "https://cdn2.tuoitre.vn/thumb_w/960/471584752817336320/2026/2/6/base64-1770365888426535547236.jpeg": {
+  "assets/bao-chi/tuoitre-dong-thuyen-tat-nien.webp": {
     "caption": "Các tàu của một tổ đội ghép lại để làm lễ tất niên tại cửa biển Cửa Việt.",
     "label": "Hoàng Táo, Tuổi Trẻ · bài đăng 6/2/2026",
     "url": "https://tuoitre.vn/dan-chai-dong-thuyen-cung-tat-nien-o-cua-bien-20260206151811611.htm",
@@ -287,7 +269,7 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "https://bcp.cdnchinhphu.vn/Uploaded/buithuhuong/2018_03_30/Anh%20QT.jpg": {
+  "assets/bao-chi/baochinhphu-vu-ca-nam.webp": {
     "caption": "Tàu cá bước vào vụ cá Nam tại Cửa Việt, tháng 3/2018.",
     "label": "Minh Trang, Báo Điện tử Chính phủ",
     "url": "https://baochinhphu.vn/ngu-dan-quang-tri-hi-vong-boi-thu-vu-ca-nam-102236711.htm",
@@ -322,18 +304,7 @@ const photoCatalog = {
   },
   "assets/anh-nhom/img-3961.webp": {
     "caption": "Cổng chào Cửa Việt nhìn từ trên cao, phía sau là đường và khu dân cư.",
-    "label": "Bộ sưu tập của dự án. Chưa xác định người chụp và thời điểm chụp.",
-    "locations": [
-      "Chạm 5"
-    ]
-  },
-  "https://bizweb.dktcdn.net/100/467/540/articles/khach-san-tai-bien-cua-viet-1.jpg": {
-    "caption": "Cổng chào hình con tôm ở biển Cửa Việt.",
-    "label": "Ảnh từ bài viết về khách sạn tại biển Cửa Việt (bizweb.dktcdn.net)",
-    "url": "https://bizweb.dktcdn.net/100/467/540/articles/khach-san-tai-bien-cua-viet-1.jpg?v=1759637739973",
-    "locations": [
-      "Chạm 5"
-    ]
+    "label": "Bộ sưu tập của dự án. Chưa xác định người chụp và thời điểm chụp."
   },
   "assets/cham-4-mon-an-muc-hap-gung.webp": {
     "caption": "Mực hấp gừng, món hải sản ở Cửa Việt dịp Tết 2022.",
@@ -405,10 +376,10 @@ Object.assign(photoCatalog, {
   "assets/tu-lieu-dia-phuong/Cua_Viet_10.jpg": {"caption":"Ngư dân làm việc bên mẻ cá và ngư cụ.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018) và Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 4"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_11.jpg": {"caption":"Mẻ cá trong lưới kéo trên biển.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018)","locations":["Chạm 4"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_12.jpg": {"caption":"Thuyền trang trí cờ trong sinh hoạt cộng đồng trên mặt nước.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018)","locations":["Chạm 4"]},
-  "assets/tu-lieu-doan-126/30.webp": {"caption":"Nhân dân huyện Gio Linh, tỉnh Quảng Trị đưa cán bộ Đoàn 126 qua sông đánh tàu địch.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 30. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/32.webp": {"caption":"Chị Lành, du kích xã Do Hà, Gio Linh, Quảng Trị che dấu cán bộ, chiến sĩ Đoàn 126 tại cơ sở cách mạng tại Gio Linh.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 32. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/33.webp": {"caption":"Tổ du kích xã Gio Linh, Quảng Trị phối hợp với chiến sĩ Đoàn 126 vận chuyển vũ khí đi đánh địch, năm 1968 - 1972.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 33. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/50.webp": {"caption":"Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó, trận đánh tiêu biểu ngày 01/02/1968 đã làm nên một “Bạch Đằng trên sông Hiếu”. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 50. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/51.webp": {"caption":"Đồng chí Phó Đô đốc Nguyễn Văn Tình, Anh hùng LLVTND, nguyên UVBCHTW Đảng, UVĐUQSTW, Bí thư Đảng ủy, Chính ủy Quân chủng Hải quân, nguyên Đoàn trưởng Đoàn 126 cùng các đại biểu và bà con nhân dân huyện Gio Linh tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 51. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/211.webp": {"caption":"Các AHLLVTND của Lữ đoàn Đặc công Hải quân 126 kể truyện truyền thống tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 211. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]}
+  "assets/tu-lieu-doan-126/30.webp": {"caption":"Nhân dân huyện Gio Linh, tỉnh Quảng Trị đưa cán bộ Đoàn 126 qua sông đánh tàu địch.","label":"Ảnh tư liệu số 30 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/32.webp": {"caption":"Chị Lành, du kích xã Do Hà, Gio Linh, Quảng Trị che dấu cán bộ, chiến sĩ Đoàn 126 tại cơ sở cách mạng tại Gio Linh.","label":"Ảnh tư liệu số 32 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/33.webp": {"caption":"Tổ du kích xã Gio Linh, Quảng Trị phối hợp với chiến sĩ Đoàn 126 vận chuyển vũ khí đi đánh địch, năm 1968 - 1972.","label":"Ảnh tư liệu số 33 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/50.webp": {"caption":"Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó, trận đánh tiêu biểu ngày 01/02/1968 đã làm nên một “Bạch Đằng trên sông Hiếu”. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.","label":"Ảnh tư liệu số 50 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/51.webp": {"caption":"Đồng chí Phó Đô đốc Nguyễn Văn Tình, Anh hùng LLVTND, nguyên UVBCHTW Đảng, UVĐUQSTW, Bí thư Đảng ủy, Chính ủy Quân chủng Hải quân, nguyên Đoàn trưởng Đoàn 126 cùng các đại biểu và bà con nhân dân huyện Gio Linh tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Ảnh tư liệu số 51 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/211.webp": {"caption":"Các AHLLVTND của Lữ đoàn Đặc công Hải quân 126 kể truyện truyền thống tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Ảnh tư liệu số 211 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]}
 });
