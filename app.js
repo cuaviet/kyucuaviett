@@ -169,12 +169,54 @@ compactSteps.addEventListener?.('change', labelStepPanel);
 
 function visibleStepMarkup(point) {
   // All reading sections are visible when their step opens.
-  return stepMarkup(point)
+  const markup = stepMarkup(point)
     .replace(/<details\b([^>]*)>/gi, '<section$1>')
     .replace(/<\/details>/gi, '</section>')
     .replace(/<summary\b[^>]*>/gi, '<h4>')
     .replace(/<\/summary>/gi, '</h4>');
+  if (currentStep !== 4 || ![2, 4].includes(point.id)) return markup;
+
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  const content = template.content;
+  const title = content.querySelector('h3');
+  if (!title) return markup;
+  const headings = [...content.querySelectorAll('h3, h4')].filter(heading => {
+    if (point.id === 2) return heading !== title &&
+      (heading.matches('h3') || /^[a-d]\. /i.test(heading.textContent));
+    return ['Kinh tế và sinh kế', 'Văn hóa và đời sống cộng đồng'].includes(heading.textContent.trim());
+  });
+  const links = headings.map((heading, index) => {
+    heading.id ||= `discovery-${point.id}-${index}`;
+    heading.tabIndex = -1;
+    const label = heading.textContent.trim().replace(/^[a-d]\. /i, '');
+    return `<button type="button" data-station-jump="${heading.id}">${esc(label)}</button>`;
+  });
+  title.insertAdjacentHTML('afterend', `<nav class="station-reading-index" aria-label="Mục lục Khám phá">${links.join('')}</nav>`);
+
+  for (const gallery of content.querySelectorAll('.station-gallery, .tl126-grid, .station-topic-photos')) {
+    const figures = [...gallery.children].filter(child => child.matches('figure'));
+    if (figures.length <= 1) continue;
+    const details = document.createElement('details');
+    details.className = 'station-more-photos';
+    const summary = document.createElement('summary');
+    summary.textContent = `Xem thêm ${figures.length - 1} ảnh`;
+    const rest = gallery.cloneNode(false);
+    rest.append(...figures.slice(1));
+    details.append(summary, rest);
+    gallery.after(details);
+  }
+  return template.innerHTML;
 }
+
+experienceContent.addEventListener('click', event => {
+  const button = event.target.closest('[data-station-jump]');
+  if (!button) return;
+  const target = document.getElementById(button.dataset.stationJump);
+  if (!target || !experienceContent.contains(target)) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start' });
+});
 
 function renderExperience(focus = false) {
   const point = points.find(point => point.id === currentPoint);
@@ -195,7 +237,15 @@ function renderExperience(focus = false) {
         ${steps.map((step, index) => `<button class="step-tab" id="step-tab-${index}" role="tab" aria-controls="step-panel" data-action="step" data-step="${index}"><span>${two(index + 1)}</span>${step}</button>`).join('')}
       </div>
       <div class="step-content" id="step-panel" role="tabpanel" tabindex="0">
-        <p class="mobile-step-title" id="mobile-step-title"></p>
+        <div class="mobile-step-bar">
+          <p class="mobile-step-title" id="mobile-step-title"></p>
+          <details class="mobile-step-picker">
+            <summary>Mục lục 8 bước</summary>
+            <nav aria-label="Chọn bước trải nghiệm">
+              ${steps.map((step, index) => `<button type="button" data-action="step" data-step="${index}">${two(index + 1)} · ${step}</button>`).join('')}
+            </nav>
+          </details>
+        </div>
         <div class="step-body"></div>
         <div class="step-footer"></div>
       </div>
@@ -221,6 +271,12 @@ function renderExperience(focus = false) {
   panel.dataset.step = String(currentStep);
   panel.style.setProperty('--station-progress', (currentStep + 1) / steps.length);
   $('.mobile-step-title', panel).textContent = `Bước ${currentStep + 1}/${steps.length} · ${steps[currentStep]}`;
+  const picker = $('.mobile-step-picker', panel);
+  picker.open = false;
+  $$('button', picker).forEach((button, index) => {
+    if (index === currentStep) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
   $('.step-body', panel).outerHTML = `<div class="step-body"${stepChanged ? ` data-step-motion="${direction}"` : ''}>
     <p class="eyebrow desktop-step-count">BƯỚC ${two(currentStep + 1)} / ${two(steps.length)}</p>
     ${visibleStepMarkup(point)}
@@ -310,6 +366,11 @@ case'open-point':openPoint(id);break;
 case 'step': {
   const nextStep = Math.max(0, Math.min(steps.length - 1, Number(b.dataset.step)));
   const inTabList = b.matches('.step-tab');
+  const picker = b.closest('.mobile-step-picker');
+  if (picker) {
+    picker.open = false;
+    if (nextStep === currentStep) $('summary', picker).focus({ preventScroll: true });
+  }
   if (nextStep !== currentStep) {
     stopNarration();
     currentStep = nextStep;

@@ -36,22 +36,8 @@
   ],
   "cham-5": [
     {
-      "parts": [
-        "media/cham5-20261203/part-00.bin",
-        "media/cham5-20261203/part-01.bin",
-        "media/cham5-20261203/part-02.bin",
-        "media/cham5-20261203/part-03.bin",
-        "media/cham5-20261203/part-04.bin",
-        "media/cham5-20261203/part-05.bin",
-        "media/cham5-20261203/part-06.bin",
-        "media/cham5-20261203/part-07.bin",
-        "media/cham5-20261203/part-08.bin",
-        "media/cham5-20261203/part-09.bin",
-        "media/cham5-20261203/part-10.bin",
-        "media/cham5-20261203/part-11.bin",
-        "media/cham5-20261203/part-12.bin"
-      ],
-      "bytes": 7411368,
+      "path": "media/cham-5-phong-van-20261203.mp4",
+      "poster": "media/posters/cham-5-phong-van-20261203.webp",
       "start": 0,
       "end": 144.878333
     }

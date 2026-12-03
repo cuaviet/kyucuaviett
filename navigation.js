@@ -337,7 +337,7 @@ function chamFourDiscoveryMarkup(point) {
 let mediaCatalog;
 function loadMediaCatalog() {
   if (!mediaCatalog) {
-    mediaCatalog = fetch('media-catalog.json?v=20261203-cham5-direct').then(response => {
+    mediaCatalog = fetch('media-catalog.json?v=20261203-doc-de-hon').then(response => {
       if (!response.ok) throw new Error('Không tải được danh sách video.');
       return response.json();
     }).catch(error => {
@@ -411,7 +411,7 @@ document.addEventListener('click', event => {
 });
 
 function initPlayer(container) {
-  loadMediaCatalog().then(async catalog => {
+  loadMediaCatalog().then(catalog => {
     if (!container.isConnected) return;
     const key = container.dataset.video;
     const clips = catalog[key];
@@ -423,27 +423,6 @@ function initPlayer(container) {
     if (key === 'cham-3-quyen') {
       const oldPhotos = container.previousElementSibling;
       if (oldPhotos && oldPhotos.classList.contains('war-old-media')) oldPhotos.remove();
-    }
-    // Local GitHub Pages video: reassemble byte-exact parts once per page session.
-    if (clips.length === 1 && Array.isArray(clips[0].parts) && !clips[0].path) {
-      const clip = clips[0];
-      if (!clip.localVideoPromise) {
-        clip.localVideoPromise = Promise.all(clip.parts.map(async path => {
-          const response = await fetch(path);
-          if (!response.ok) throw new Error('Không tải được video.');
-          return response.arrayBuffer();
-        })).then(buffers => {
-          const blob = new Blob(buffers, {type: 'video/mp4'});
-          if (blob.size !== clip.bytes) throw new Error('Video tải chưa đầy đủ.');
-          clip.path = URL.createObjectURL(blob);
-          return clip.path;
-        }).catch(error => {
-          delete clip.localVideoPromise;
-          throw error;
-        });
-      }
-      await clip.localVideoPromise;
-      if (!container.isConnected) return;
     }
     const title = container.dataset.videoTitle;
     if (clips.length === 1 && /^[\w-]{10,100}$/.test(clips[0].driveId || '')) {
@@ -601,7 +580,15 @@ stepMarkup = function (point) {
     // Mở sẵn bốn khu vực tải ảnh; không giấu biểu mẫu trong các thẻ details đóng.
     // Giữ nguyên chức năng lưu ảnh vào Firebase và duyệt của giáo viên.
     return `<div class="station-body cham-five-explore"><h3>Bốn không gian sáng tạo</h3>
-      <figure class="station-monument"><img src="${stationAssets['5_image1']}" width="1080" height="720" alt="Dải bờ biển Cửa Việt nhìn từ trên cao" loading="lazy" decoding="async"><figcaption>Bờ biển Cửa Việt · Góc nhìn hôm nay.</figcaption></figure>
+      <nav class="station-reading-index" aria-label="Chọn một không gian sáng tạo">${creativeTopics.map(([title], index) =>
+        `<button type="button" data-station-jump="cham-five-upload-title-${index}">${two(index + 1)} · ${esc(title)}</button>`).join('')}</nav>
+      <p class="cham-five-upload-guide">Chọn một trong bốn chủ đề dưới đây để chia sẻ ảnh hoặc ảnh chụp sản phẩm của bạn, kèm ghi chú về điều đã học và việc đã làm.</p>
+      <div class="cham-five-upload-grid">${creativeTopics.map(([title, description], index) =>
+        `<section class="cham-five-upload-card" aria-labelledby="cham-five-upload-title-${index}">
+          <h4 id="cham-five-upload-title-${index}" tabindex="-1"><span class="cham-five-upload-number">${String(index + 1).padStart(2, '0')}</span> ${esc(title)}</h4>
+          <p class="cham-five-upload-description">${esc(description)}</p>
+          ${chamFivePhotoForm(index)}
+        </section>`).join('')}</div>
       <p>Cửa Việt trong mắt người trẻ còn có trường học, gia đình, di sản và những việc mình có thể góp sức. Tình yêu quê hương có thể bắt đầu từ việc hiểu đúng một câu chuyện, học cách dùng công nghệ và làm một điều có ích.</p>
       <section class="info-box" aria-labelledby="youth-action-heading">
         <h4 id="youth-action-heading">Khoa học, công nghệ và việc làm của bạn</h4>
@@ -611,13 +598,6 @@ stepMarkup = function (point) {
           <li><strong>Hành động:</strong> chọn một việc vừa sức để gìn giữ di sản, bảo vệ môi trường hoặc giúp cộng đồng. Nêu ai cùng làm và cách kiểm tra kết quả.</li>
         </ul>
       </section>
-      <p class="cham-five-upload-guide">Chọn một trong bốn chủ đề dưới đây để chia sẻ ảnh hoặc ảnh chụp sản phẩm của bạn, kèm ghi chú về điều đã học và việc đã làm.</p>
-      <div class="cham-five-upload-grid">${creativeTopics.map(([title, description], index) =>
-        `<section class="cham-five-upload-card" aria-labelledby="cham-five-upload-title-${index}">
-          <h4 id="cham-five-upload-title-${index}"><span class="cham-five-upload-number">${String(index + 1).padStart(2, '0')}</span> ${esc(title)}</h4>
-          <p class="cham-five-upload-description">${esc(description)}</p>
-          ${chamFivePhotoForm(index)}
-        </section>`).join('')}</div>
       <button class="btn btn-primary" data-action="step" data-step="7" data-open-survey>Mở phiếu khảo sát ${icon('arrow')}</button>
       <p class="station-source">Mỗi chủ đề có chọn ảnh, xem trước, ghi chú và gửi ảnh để giáo viên duyệt trước khi công khai.</p></div>`;
   }
@@ -692,7 +672,7 @@ document.addEventListener('keydown', event => {
 
 $('#story-shortcuts').innerHTML = '<p>Video lời kể theo điểm chạm</p><ul>' + points.map(point =>
   `<li><a href="${stationHash(point.id, 3)}" aria-label="Video Chạm ${two(point.id)}: ${esc(point.title)}"><span class="shortcut-word">Chạm</span> <span class="shortcut-no">${two(point.id)}</span></a></li>`).join('') + '</ul>';
-openAddress();
+document.addEventListener('DOMContentLoaded', openAddress, { once: true });
 
 document.addEventListener('click', event => {
   if (!event.target.closest('[data-action="village-list"]')) return;

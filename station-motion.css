@@ -59,9 +59,9 @@
     --station-scale: 1;
   }
 
-  .experience-dialog .mobile-step-title { padding-inline-end: 42px; }
+  .experience-dialog .mobile-step-bar { padding-inline-end: 42px; }
 
-  .experience-dialog .mobile-step-title::after {
+  .experience-dialog .mobile-step-bar::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
@@ -96,7 +96,7 @@
     animation: station-step-marker 230ms var(--station-ease-out);
   }
 
-  .experience-dialog .mobile-step-title::after {
+  .experience-dialog .mobile-step-bar::after {
     transition: transform 300ms var(--station-ease-out);
   }
 

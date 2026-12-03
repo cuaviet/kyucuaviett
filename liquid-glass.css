@@ -756,7 +756,7 @@ dialog::backdrop {
   }
 
   @media (max-width: 800px) {
-    .experience-dialog :is(.mobile-step-title, .step-footer) {
+    .experience-dialog :is(.mobile-step-bar, .step-footer) {
       -webkit-backdrop-filter: blur(7px) saturate(120%);
       backdrop-filter: blur(7px) saturate(120%);
     }
