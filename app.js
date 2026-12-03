@@ -1150,7 +1150,7 @@ stepMarkup=function(p){
     label: p.id === 1 ? 'Cửa Việt nay · 2026' : 'Hiện nay'
   };
   if (p.id === 1) {
-    return `<h3>Cửa Việt xưa và nay</h3><p>Ngày 15/3/1967, bức ảnh tư liệu ghi lại những chiếc xuồng đổ bộ trên sông Cửa Việt. Trong ảnh Google Earth do nhóm dự án chụp màn hình ngày 25/11/2026, em có thể nhìn bao quát cửa sông và khu vực cảng.</p><p>Kéo thanh trượt để xem hai góc chụp. Hãy tìm một chi tiết trong mỗi ảnh cho thấy con người sử dụng đường thủy như thế nào.</p>${photoComparison(past, present, true, 'compare-range', true)}`;
+    return `<h3>Cửa Việt xưa và nay</h3><p>Kéo thanh trượt để xem hai góc chụp. Hãy tìm một chi tiết trong mỗi ảnh cho thấy con người sử dụng đường thủy như thế nào.</p>${photoComparison(past, present, true, 'compare-range', true)}`;
   }
   return `<h3>Quan sát hai bức ảnh</h3><p>Kéo thanh trượt để xem ảnh tư liệu trận Cửa Việt năm 1973 và cảnh biển Cửa Việt hiện nay. Hai ảnh ghi lại những góc nhìn khác nhau.</p>${photoComparison(past, present, p.id===1, "compare-range", true)}`;
  }
