@@ -382,3 +382,33 @@ function findPhoto(path) {
   const clean = (path || '').replace(/^\.\//, '').split(/[?#]/)[0];
   return photoCatalog[photoAliases.get(clean) || clean];
 }
+
+// Ảnh mới đã có chú thích tại các Chạm theo tài liệu của nhóm.
+Object.assign(photoCatalog, {
+  "assets/tu-lieu-dia-phuong/Cua_Viet_09.jpg": {"caption":"Tàu thuyền trên mặt nước ven biển.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018) và Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 1"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_02.jpg": {"caption":"Anh hùng Nguyễn Ngọc Lê thao tác chế tạo mìn.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_03.jpg": {"caption":"Du kích Gio Hải thu chiến lợi phẩm sau trận đánh.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_04.jpg": {"caption":"Du kích Gio Hải chuẩn bị cho cuộc đấu tranh chính trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_05.jpg": {"caption":"Bia tưởng niệm các liệt sĩ và đồng bào hy sinh trong trận bom B52 ở thôn Điềm Hà Hạ.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_13.jpg": {"caption":"Hình ảnh làng xóm bốc cháy trong tư liệu Gio Mai.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_17.jpg": {"caption":"Đội thuyền vận chuyển phục vụ chiến dịch giải phóng Quảng Trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_20.jpg": {"caption":"Tư liệu về trận địa Bạch Đằng trên sông Hiếu.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_21.jpg": {"caption":"Lực lượng địa phương và Đặc công Lữ đoàn 126 Hải quân.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_22.jpg": {"caption":"Ban chỉ huy kiểm tra công tác xây dựng trận địa.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_23.jpg": {"caption":"Công tác chuẩn bị trước khi bước vào chiến dịch.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_06.jpg": {"caption":"Chân dung Anh hùng Trương Quang Thọ.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 3"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_16.jpg": {"caption":"Lãnh đạo xã họp bàn công tác phục vụ chiến dịch giải phóng Thành cổ Quảng Trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 3"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_18.jpg": {"caption":"Cán bộ, du kích xã Gio Hải tham gia phục vụ chiến dịch bảo vệ Thành cổ Quảng Trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 3"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_19.jpg": {"caption":"Cảnh hướng dẫn đồng đội sử dụng vũ khí trong tư liệu Gio Mai.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 3"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_07.jpg": {"caption":"Đồng chí Nguyễn Phú Trọng thăm và làm việc tại Gio Hải.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 3"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_08.jpg": {"caption":"Đồng chí Trần Đức Lương thăm và tặng quà Mẹ Việt Nam Anh hùng tại Gio Hải.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 3"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_10.jpg": {"caption":"Ngư dân làm việc bên mẻ cá và ngư cụ.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018) và Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 4"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_11.jpg": {"caption":"Mẻ cá trong lưới kéo trên biển.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018)","locations":["Chạm 4"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_12.jpg": {"caption":"Thuyền trang trí cờ trong sinh hoạt cộng đồng trên mặt nước.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018)","locations":["Chạm 4"]},
+  "assets/tu-lieu-doan-126/30.webp": {"caption":"Nhân dân huyện Gio Linh, tỉnh Quảng Trị đưa cán bộ Đoàn 126 qua sông đánh tàu địch.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 30. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/32.webp": {"caption":"Chị Lành, du kích xã Do Hà, Gio Linh, Quảng Trị che dấu cán bộ, chiến sĩ Đoàn 126 tại cơ sở cách mạng tại Gio Linh.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 32. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/33.webp": {"caption":"Tổ du kích xã Gio Linh, Quảng Trị phối hợp với chiến sĩ Đoàn 126 vận chuyển vũ khí đi đánh địch, năm 1968 - 1972.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 33. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/50.webp": {"caption":"Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó, trận đánh tiêu biểu ngày 01/02/1968 đã làm nên một “Bạch Đằng trên sông Hiếu”. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 50. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/51.webp": {"caption":"Đồng chí Phó Đô đốc Nguyễn Văn Tình, Anh hùng LLVTND, nguyên UVBCHTW Đảng, UVĐUQSTW, Bí thư Đảng ủy, Chính ủy Quân chủng Hải quân, nguyên Đoàn trưởng Đoàn 126 cùng các đại biểu và bà con nhân dân huyện Gio Linh tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 51. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/211.webp": {"caption":"Các AHLLVTND của Lữ đoàn Đặc công Hải quân 126 kể truyện truyền thống tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Chú thích theo GHI CHÚ ẢNH.docx, ảnh số 211. Tư liệu do nhóm nghiên cứu cung cấp.","locations":["Chạm 2"]}
+});

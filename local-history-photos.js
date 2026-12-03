@@ -202,8 +202,8 @@ function placeStationPhotos(fragment, headingText, gallery) {
         <a href="${planningNotice}" target="_blank" rel="noopener noreferrer">Thông tin hội nghị lấy ý kiến của UBND xã</a>.</p>
     </section>`;
     if (pointId === 5) {
-      const uploadGuide = '<p class="cham-five-upload-guide">';
-      if (markup.includes(uploadGuide)) return markup.replace(uploadGuide, section + uploadGuide);
+      const survey = '<button class="btn btn-primary" data-action="step" data-step="7" data-open-survey>';
+      if (markup.includes(survey)) return markup.replace(survey, section + survey);
     }
     return markup + `<div class="station-body">${section}</div>`;
   }
