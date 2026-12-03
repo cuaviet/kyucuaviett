@@ -356,7 +356,6 @@ function findPhoto(path) {
 
 // Ảnh mới đã có chú thích tại các Chạm theo tài liệu của nhóm.
 Object.assign(photoCatalog, {
-  "assets/tu-lieu-dia-phuong/Cua_Viet_09.jpg": {"caption":"Tàu thuyền trên mặt nước ven biển.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018) và Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 1"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_02.jpg": {"caption":"Anh hùng Nguyễn Ngọc Lê thao tác chế tạo mìn.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_03.jpg": {"caption":"Du kích Gio Hải thu chiến lợi phẩm sau trận đánh.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_04.jpg": {"caption":"Du kích Gio Hải chuẩn bị cho cuộc đấu tranh chính trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
