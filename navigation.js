@@ -456,6 +456,9 @@ function chamFourDiscoveryMarkup(point) {
       processingHeading.parentElement.append(processingGallery);
     }
   }
+  const farmingHeading = [...template.content.querySelectorAll('.station-topics > section > h4')]
+    .find(heading => heading.textContent.trim() === 'Trồng trọt, chăn nuôi và nuôi trồng thủy sản');
+  farmingHeading?.parentElement.insertAdjacentHTML('beforeend', "<div class=\"station-gallery\"><figure class=\"station-monument\"><a href=\"assets/cham-4-nong-nghiep/thu-hoach-lua.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Xem ảnh lớn: Người dân thu hoạch lúa trên cánh đồng.\"><img src=\"assets/cham-4-nong-nghiep/thu-hoach-lua.jpg\" alt=\"Người dân thu hoạch lúa trên cánh đồng.\" width=\"1280\" height=\"960\" loading=\"lazy\" decoding=\"async\"></a><figcaption>Người dân thu hoạch lúa trên cánh đồng.</figcaption></figure><figure class=\"station-monument\"><a href=\"assets/cham-4-nong-nghiep/cham-soc-rau.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Xem ảnh lớn: Người dân chăm sóc rau trên luống.\"><img src=\"assets/cham-4-nong-nghiep/cham-soc-rau.jpg\" alt=\"Người dân chăm sóc rau trên luống.\" width=\"1280\" height=\"960\" loading=\"lazy\" decoding=\"async\"></a><figcaption>Người dân chăm sóc rau trên luống.</figcaption></figure></div>");
   const sectionStart = '<h4 class="history-section-heading">';
   return template.innerHTML.split(sectionStart).map((section, index) => {
     if (index === 0) return section;
