@@ -38,7 +38,7 @@ const photoCatalog = {
     "label": "Bộ sưu tập của dự án. Chưa xác định người chụp và thời điểm chụp."
   },
   "assets/toan-canh-cua-viet.webp": {
-    "caption": "Cửa sông, cầu và khu dân cư ven biển trong ảnh toàn cảnh tại điểm “Biển Cửa Việt”.",
+    "caption": "Cửa sông, cầu và khu dân cư ven biển trong ảnh toàn cảnh tại điểm “Biển Cửa Việt”. Nhóm dự án CHẠM CỬA VIỆT chụp lại từ Google Maps.",
     "label": "Ảnh toàn cảnh trên Google Maps của tài khoản KTSMAP Bùi Hải Giang. Xem ảnh có thông tin người đóng góp.",
     "url": "assets/anh-chup-ban-do.webp",
     "locations": [
