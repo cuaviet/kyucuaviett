@@ -142,7 +142,8 @@ function placeStationPhotos(fragment, headingText, gallery) {
         12,
         "Thuyền trang trí cờ trong sinh hoạt cộng đồng trên mặt nước.",
         "viet"
-      ]
+      ],
+      [null,"Khu neo đậu tránh trú bão kết hợp cảng cá Bắc Cửa Việt, tháng 5/2025.","Nguyên Lý, TTXVN",{"src":"assets/bao-chi/ttxvn-ha-tang-cang-ca-bac-cua-viet.jpg","url":"https://vnanet.vn/vi/anh/anh-thoi-su-trong-nuoc-1014/quang-tri-gap-rut-hoan-thanh-cac-du-an-ha-tang-nghe-ca-8062109.html"}]
     ]
   ]
 ];
@@ -220,8 +221,8 @@ function placeStationPhotos(fragment, headingText, gallery) {
       'Nghề biển và sinh hoạt cộng đồng': 'Khai thác và dịch vụ nghề cá'
     };
     for (const [, , title, photos] of matches) {
-      const figures = photos.map(([id, caption, book]) => {
-        const src = 'assets/tu-lieu-dia-phuong/Cua_Viet_' + two(id) + '.jpg';
+      const figures = photos.map(([id, caption, book, article]) => {
+        const src = article?.src || 'assets/tu-lieu-dia-phuong/Cua_Viet_' + two(id) + '.jpg';
         const source = book === 'shared'
           ? 'Nguồn tư liệu: ' + books.viet + ' và ' + books.mai + '.'
           : 'Nguồn: ' + books[book] + '.';
@@ -229,7 +230,7 @@ function placeStationPhotos(fragment, headingText, gallery) {
           <a href="${src}" target="_blank" rel="noopener" aria-label="Mở ảnh lớn: ${esc(caption)}">
             <img src="${src}" alt="${esc(caption)}" loading="lazy" decoding="async" style="height:auto;object-fit:contain">
           </a>
-          <figcaption>${esc(caption)} <small class="photo-reference">${esc(source)}</small></figcaption>
+          <figcaption>${esc(caption)} <small class="photo-reference">${article ? `<a href="${esc(article.url)}" target="_blank" rel="noopener noreferrer">${esc(book)}</a>` : esc(source)}</small></figcaption>
         </figure>`;
       }).join('');
       placeStationPhotos(template.content, headings[title], '<div class="station-gallery">' + figures + '</div>');
