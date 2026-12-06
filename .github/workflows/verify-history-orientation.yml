@@ -1,0 +1,97 @@
+name: Verify and correct PDF page orientation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-history-orientation.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            assets/ho-so-di-tich
+            navigation.js
+            index.html
+          sparse-checkout-cone-mode: false
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install pymupdf==1.26.7
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-osd
+      - name: Correct actual PDFs (orientation detection only)
+        run: |
+          python - <<'PY'
+          import fitz, pathlib, subprocess, re, os, concurrent.futures
+          root=pathlib.Path('assets/ho-so-di-tich')
+          dest=root/'scan-chuan'
+          names=['dinh-lang-mai-xa','ben-thuyen-lang-mai-xa','lang-tan-minh','nha-tho-ho-le','mieu-moc-bai','loi-thi','ru-hoang-ha','don-nhi-ha','tran-chong-can-diem-ha','tran-dia-xom-phuong','tran-danh-tau-xom-vung','trai-tap-trung-cua-viet']
+          # Confirmed by visually inspecting the original and processed Tân Minh pages.
+          known={'lang-tan-minh':{3:180,7:180}}
+          os.environ['OMP_THREAD_LIMIT']='1'
+          def orient(slug,num):
+              with fitz.open(dest/(slug+'.pdf')) as doc:
+                  p=doc[num-1]
+                  pix=p.get_pixmap(matrix=fitz.Matrix(1.7,1.7),colorspace=fitz.csGRAY,alpha=False)
+                  raw=pix.tobytes('png')
+              if num in known.get(slug,{}): return slug,num,known[slug][num],'verified visually'
+              result=subprocess.run(['tesseract','stdin','stdout','--psm','0','-l','osd','--dpi','150'],input=raw,capture_output=True,timeout=30)
+              s=result.stdout.decode(errors='replace')
+              m=re.search(r'Rotate:\s*(\d+)',s)
+              c=re.search(r'Orientation confidence:\s*([\d.]+)',s)
+              if m and c and float(c.group(1))>=9:
+                  return slug,num,int(m.group(1)),c.group(1)
+              return slug,num,0,'uncertain or nontext'
+          jobs=[]
+          for slug in names:
+              with fitz.open(dest/(slug+'.pdf')) as d:
+                  jobs.extend((slug,n) for n in range(1,len(d)+1))
+          fixes={slug:[] for slug in names}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              for slug,n,angle,confidence in pool.map(lambda x:orient(*x),jobs):
+                  if angle:
+                      fixes[slug].append((n,angle))
+                      print('ROTATE',slug,n,angle,confidence,flush=True)
+          for slug in names:
+              path=dest/(slug+'.pdf')
+              if not fixes[slug]: continue
+              with fitz.open(path) as d:
+                  for n,angle in fixes[slug]:
+                      p=d[n-1]
+                      p.set_rotation((p.rotation+angle)%360)
+                  d.saveIncr()
+          # Rebuild the combined PDF without losing the interactive table of contents.
+          full=root/'ho-so-di-tich-cua-viet-tong-hop.pdf'
+          with fitz.open(full) as d:
+              toc=d.get_toc()[1:]
+              for (slug,entry) in zip(names,toc):
+                  for n,angle in fixes[slug]:
+                      p=d[entry[2]+n-2]
+                      p.set_rotation((p.rotation+angle)%360)
+              d.saveIncr()
+          print('Reviewed',len(jobs),'pages; corrected',sum(map(len,fixes.values())),flush=True)
+          # Force browser to fetch the corrected PDFs.
+          p=pathlib.Path('navigation.js')
+          s=p.read_text()
+          s=s.replace('?v=20261206-scan-chuan','?v=20261206-dung-chieu-v2')
+          p.write_text(s)
+          p=pathlib.Path('index.html')
+          s=p.read_text().replace('navigation.js?v=20261206-12-pdf-scan-chuan','navigation.js?v=20261206-dung-chieu-v2')
+          p.write_text(s)
+          PY
+      - name: Publish corrected PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ho-so-di-tich/scan-chuan/ assets/ho-so-di-tich/ho-so-di-tich-cua-viet-tong-hop.pdf navigation.js index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Correct inverted pages across all historical PDFs"
+          git push origin HEAD:main
