@@ -441,8 +441,23 @@ function chamFourDiscoveryMarkup(point) {
     .replace(/<h3>[^<]*<\/h3>/, overview)
     .replace(/<h4>(?:[a-z]\. |\d+\. )?Phong tục tập quán – Nét đẹp trong đời sống cộng đồng<\/h4>/, match => match + communityLife)
     .replace(/<\/div>$/, contemporaryLife + '</div>');
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  const processingHeading = [...template.content.querySelectorAll('.station-topics > section > h4')]
+    .find(heading => heading.textContent.trim() === 'Chế biến thủy sản – Từ bến cá đến sản phẩm');
+  const craftGallery = template.content.querySelector('.station-craft-photos');
+  if (processingHeading && craftGallery) {
+    const processingPhotos = craftGallery.querySelectorAll(
+      'figure:has(img[src="assets/cua-viet-u-chuop-nuoc-mam.avif"]), figure:has(img[src="assets/bao-chi/congluan-di-doi-ho-dan.webp"])'
+    );
+    if (processingPhotos.length === 2) {
+      const processingGallery = craftGallery.cloneNode(false);
+      processingGallery.append(...processingPhotos);
+      processingHeading.parentElement.append(processingGallery);
+    }
+  }
   const sectionStart = '<h4 class="history-section-heading">';
-  return markup.split(sectionStart).map((section, index) => {
+  return template.innerHTML.split(sectionStart).map((section, index) => {
     if (index === 0) return section;
     let letter = 0;
     return section.replace(/<h4>([^<]+)<\/h4>/g, (match, heading) => {
