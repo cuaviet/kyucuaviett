@@ -458,7 +458,7 @@ function formatTime(seconds) {
 const videoCaptions = {
   'cham-1': 'Lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-2': 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.',
-  'cham-2-tu-lieu': 'Video tư liệu về trận Cửa Việt do nhóm dự án cung cấp.',
+  'cham-2-tu-lieu': 'Tư liệu phim do Lữ đoàn Đặc công Hải quân 126 cung cấp.',
   'cham-3-quyen': 'Ký ức chiến tranh qua lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-4': 'Lời kể của bác Bùi Đình Chiến. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-5': 'Lời kể của bạn Phan Thị Diệu Mơ, học sinh lớp 12A2. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.'
