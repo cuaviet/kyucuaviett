@@ -294,6 +294,7 @@ document.addEventListener('toggle', async event => {
 
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
+  const pdfUrl = viewer.dataset.historyPdf + '?v=20261206-can-thang';
   viewer.append(pages);
   try {
     const library = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
@@ -303,7 +304,7 @@ document.addEventListener('toggle', async event => {
     });
     const pdfjs = await historyPdfModule;
     pdfjs.GlobalWorkerOptions.workerSrc = library + 'pdf.worker.min.mjs';
-    const pdf = await pdfjs.getDocument(viewer.dataset.historyPdf).promise;
+    const pdf = await pdfjs.getDocument(pdfUrl).promise;
     for (let number = 1; number <= pdf.numPages; number++) {
       if (!viewer.isConnected) break;
       const page = await pdf.getPage(number);
@@ -324,7 +325,7 @@ document.addEventListener('toggle', async event => {
     status.remove();
   } catch (error) {
     const embedded = document.createElement('iframe');
-    embedded.src = viewer.dataset.historyPdf + '#toolbar=0&navpanes=0';
+    embedded.src = pdfUrl + '#toolbar=0&navpanes=0';
     embedded.title = 'Hồ sơ PDF';
     embedded.style.cssText = 'display:block;width:100%;height:70vh;border:0';
     pages.replaceChildren(embedded);
