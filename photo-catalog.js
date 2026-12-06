@@ -1,5 +1,6 @@
 /* Hồ sơ ảnh biên tập của CHẠM CỬA VIỆT. Ngày đối chiếu 25/11/2026. */
 const photoCatalog = {
+  "assets/cham-3-anh-tu-lieu/chung-nhan-ho-gia-gao.jpg": {"caption":"Giấy chứng nhận Hò giã gạo ở Quảng Trị được đưa vào Danh mục di sản văn hóa phi vật thể quốc gia, ngày 14/02/2023.","label":"Bộ Văn hóa, Thể thao và Du lịch · Quyết định số 216/QĐ-BVHTTDL.","locations":["Chạm 3"]},
   "assets/cham-3-anh-tu-lieu/ong-vo-linh-quyen-chan-dung.webp": {"caption":"Ảnh chân dung ông Võ Linh Quyền.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 1","Chạm 3"]},
   "assets/cham-3-anh-tu-lieu/ong-vo-linh-quyen-bang-khen.webp": {"caption":"Bằng khen, giấy khen và thiệp mừng thọ của ông Võ Linh Quyền.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 1","Chạm 3"]},
   "assets/cham-3-anh-tu-lieu/me-tran-thi-lanh-thoi-tre.jpg": {
