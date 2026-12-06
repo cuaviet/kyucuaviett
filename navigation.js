@@ -264,7 +264,7 @@ function chamTwoLocalHistory() {
       ${place.sources?.length ? `<p class="source-note">Nguồn: ${place.sources.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join(' · ')}</p>` : ''}
       ${place.pdf ? `<div data-history-pdf="${esc(place.pdf)}"><p role="status">Đang chuẩn bị các trang hồ sơ…</p></div>` : ''}
     </details>`).join('')}</div>
-    <p class="source-note">Tên xã trong các tư liệu được giữ theo thời điểm công bố.</p>
+    <p class="source-note">Tư liệu do Phòng Văn hóa – Xã hội xã Cửa Việt cung cấp.</p>
   </section>`;
 }
 
