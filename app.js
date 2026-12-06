@@ -194,18 +194,6 @@ function visibleStepMarkup(point) {
   });
   title.insertAdjacentHTML('afterend', `<nav class="station-reading-index" aria-label="Mục lục Khám phá">${links.join('')}</nav>`);
 
-  for (const gallery of content.querySelectorAll('.station-gallery, .tl126-grid, .station-topic-photos')) {
-    const figures = [...gallery.children].filter(child => child.matches('figure'));
-    if (figures.length <= 1) continue;
-    const details = document.createElement('details');
-    details.className = 'station-more-photos';
-    const summary = document.createElement('summary');
-    summary.textContent = `Xem thêm ${figures.length - 1} ảnh`;
-    const rest = gallery.cloneNode(false);
-    rest.append(...figures.slice(1));
-    details.append(summary, rest);
-    gallery.after(details);
-  }
   return template.innerHTML;
 }
 
