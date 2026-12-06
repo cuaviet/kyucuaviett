@@ -44,7 +44,7 @@
 ];
   const previous = stepMarkup;
   const style = document.createElement('style');
-  style.textContent = '.tl126{margin:24px 0}.tl126 h4{margin:16px 0 10px}.tl126-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}.tl126 figure{margin:0;overflow:hidden;border-radius:14px;border:1px solid rgba(40,90,90,.18);background:rgba(255,255,255,.7)}.tl126 figure img{display:block;width:100%;height:auto;max-height:580px;object-fit:contain;background:#f0f3f2}.tl126 figcaption{padding:12px 14px;line-height:1.65;font-size:.92rem;color:#294443}.tl126 figcaption small{display:block;color:#536b6a;margin-top:7px}';
+  style.textContent = '.tl126{margin:24px 0}.tl126 h4{margin:16px 0 10px}.tl126-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}.tl126 figure{margin:0;overflow:hidden;border-radius:14px;border:1px solid rgba(40,90,90,.18);background:rgba(255,255,255,.7)}.tl126 figure img{display:block;width:100%;height:auto;max-height:580px;object-fit:contain;background:#f0f3f2}.tl126 figcaption{padding:12px 14px;line-height:1.65;font-size:.92rem;color:#294443}.tl126 figcaption small{display:block;color:#536b6a;margin-top:7px}.tl126 .tl126-history-pair img{aspect-ratio:8/5;object-fit:cover;object-position:center 26%}';
   document.head.append(style);
   stepMarkup = function(point) {
     const markup = previous.apply(this, arguments);
@@ -52,14 +52,14 @@
     const template = document.createElement('template');
     template.innerHTML = markup;
     const placements = [
-      ['địa bàn có vị trí chiến lược', ['30', '32', '33']],
+      ['địa bàn có vị trí chiến lược', ['30', '33']],
       ['Ý nghĩa lịch sử', ['51', '211']]
     ];
     const photos = groups.flatMap(group => group.photos);
     const photoGrid = ids => {
       const figures = photos.filter(photo => ids.includes(photo.id)).map(photo => {
         const caption = esc(photo.caption.replace(/^\d+\.\s*/, ''));
-        return `<figure data-original-caption><a href="${photo.src}" target="_blank" rel="noopener noreferrer"><img src="${photo.src}" alt="${caption}" loading="lazy" decoding="async"></a><figcaption>${caption}<small>Ảnh tư liệu số ${photo.id} về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.</small></figcaption></figure>`;
+        return `<figure data-original-caption${ids.includes('33') ? ' class="tl126-history-pair"' : ''}><a href="${photo.src}" target="_blank" rel="noopener noreferrer"><img src="${photo.src}" alt="${caption}" loading="lazy" decoding="async"></a><figcaption>${caption}<small>Ảnh tư liệu số ${photo.id} về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.</small></figcaption></figure>`;
       }).join('');
       return '<div class="tl126 tl126-grid">' + figures + '</div>';
     };
