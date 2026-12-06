@@ -263,6 +263,13 @@ function chamTwoLocalHistory() {
     {"title":"Vụ thảm sát làng Tân Minh","pdf":"assets/ho-so-di-tich/lang-tan-minh.pdf","text":"Hồ sơ ghi lại vụ thảm sát xảy ra ngày 15 tháng 10 năm 1947 và những mất mát của người dân làng Tân Minh. Tư liệu cũng kể về nguồn gốc của làng, vốn là xóm Lại An Đông, và quá trình hình thành tên gọi Tân Minh.","record":"Lý lịch di tích Vụ thảm sát làng Tân Minh"},
     {"title":"Lòi Thị","pdf":"assets/ho-so-di-tich/loi-thi.pdf","text":"Lòi Thị nằm phía đông khu dân cư thôn Tân Minh. Nơi đây ghi dấu sự kiện ngày 2 tháng 5 năm 1957, khi một cuộc họp của chi bộ xã Gio Mỹ bị phát hiện. Hồ sơ ghi lại việc Bí thư chi bộ Nguyễn Đăng Lam cầm chân lực lượng bao vây để đồng đội thoát ra.","record":"Lý lịch di tích cấp tỉnh Lòi Thị (2022)"},
     {"title":"Địa điểm ghi dấu trận chống càn thôn Diêm Hà","pdf":"assets/ho-so-di-tich/tran-chong-can-diem-ha.pdf","text":"Ngày 18 tháng 8 năm 1964, du kích xã Gio Hải chặn cuộc càn vào thôn Diêm Hà. Hồ sơ nêu ý nghĩa của trận đánh đối với việc bảo vệ người dân và lực lượng cách mạng ở vùng đông Gio Linh.","record":"Lý lịch di tích cấp tỉnh Địa điểm ghi dấu trận chống càn thôn Diêm Hà (2022)"},
+    {
+      title: 'Địa điểm trận đánh tàu Xóm Vụng',
+      id: 'tran-danh-tau-xom-vung',
+      pdf: 'assets/ho-so-di-tich/tran-danh-tau-xom-vung.pdf',
+      record: 'Lý lịch di tích cấp tỉnh Địa điểm trận đánh tàu Xóm Vụng (2021)',
+      text: 'Hồ sơ ghi lại sự kiện ngày 3 tháng 10 năm 1968 tại Xóm Vụng, Cửa Việt. Tài liệu giới thiệu địa điểm, bối cảnh lịch sử và có ảnh khảo sát di tích.'
+    },
     {"title":"Địa điểm lưu niệm trận địa Xóm Phường","pdf":"assets/ho-so-di-tich/tran-dia-xom-phuong.pdf","text":"Trận địa nằm ở Xóm Phường, thôn Nhĩ Trung, thuộc xã Gio Thành theo địa danh trong hồ sơ. Ngày 6 tháng 5 năm 1968, trận đánh tại đây gắn với nỗ lực bảo vệ vùng giải phóng và tuyến vận tải thủy Cửa Việt – Đông Hà.","record":"Lý lịch di tích Địa điểm lưu niệm trận địa Xóm Phường (2019)"},
     {"title":"Địa điểm Trại tập trung Cửa Việt","pdf":"assets/ho-so-di-tich/trai-tap-trung-cua-viet.pdf","text":"Từ năm 1966 đến năm 1972, khu vực phía bắc cảng Cửa Việt, trải từ thôn Long Hà đến cảng, được dùng để dồn dân vào sinh sống tập trung. Hồ sơ ghi lại điều kiện sinh hoạt dưới sự kiểm soát và hoạt động bí mật của lực lượng cách mạng địa phương.","record":"Lý lịch di tích cấp tỉnh Địa điểm Trại tập trung Cửa Việt (2023)"}
   ];
