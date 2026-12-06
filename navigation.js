@@ -220,6 +220,8 @@ function chamTwoLocalHistory() {
   const places = [
     {
       title: 'Rú Hoàng Hà — địa danh trong ký ức kháng chiến',
+      id: 'ru-hoang-ha',
+      record: 'Phụ lục III, Nghị quyết 17/2013/NQ-HĐND tỉnh Quảng Trị, trang 72 Công báo. Mục số 2 của huyện Gio Linh ghi Rú Hoàng Hà là di tích lịch sử xã Gio Việt, được công nhận theo Quyết định 707/QĐ-UB ngày 12/7/1996',
       text: 'Rú Hoàng Hà được ghi nhận là di tích lịch sử tại xã Gio Việt cũ trong danh mục của HĐND tỉnh Quảng Trị. Bài viết của Báo Quân đội nhân dân về Cửa Việt năm 1968 cũng nhắc đến khu rú và làng Hoàng Hà. Địa danh này mở thêm một góc nhìn về lịch sử vùng cửa biển trước dấu mốc năm 1973.',
       sources: [
         ['Danh mục di tích của HĐND tỉnh Quảng Trị, Phụ lục III (PDF, trang 11)', heritageRegister + '#page=11'],
@@ -255,7 +257,7 @@ function chamTwoLocalHistory() {
   return `<section class="cham-two-local-history" aria-labelledby="cham-two-local-history-title">
     <h3 id="cham-two-local-history-title">Những địa chỉ lưu giữ lịch sử Cửa Việt</h3>
     <p>Dấu ấn địa phương còn nằm ở bến đò, khu rú và công trình của làng. Mỗi địa danh lưu giữ một câu chuyện về người dân nơi đây.</p>
-    <div class="station-topics">${places.map(place => `<details class="timeline-entry" data-history-place>
+    <div class="station-topics">${places.map(place => `<details class="timeline-entry" data-history-place="${esc(place.id || '')}">
       <summary>${esc(place.title)}</summary>
       <p>${esc(place.text)}</p>
       ${place.record ? `<p class="source-note">Hồ sơ: ${esc(place.record)}.</p>` : ''}
@@ -270,7 +272,7 @@ const requestedHistoryPdf = new URLSearchParams(location.search).get('ho-so');
 const directHistoryPdf = requestedHistoryPdf === 'mai-xa' ? 'ben-thuyen-lang-mai-xa' : requestedHistoryPdf;
 if (directHistoryPdf && /^[a-z0-9-]+$/.test(directHistoryPdf)) {
   const openHistoryPdf = () => {
-    const details = document.querySelector(`details[data-history-place]:has([data-history-pdf="assets/ho-so-di-tich/${directHistoryPdf}.pdf"])`);
+    const details = document.querySelector(`details[data-history-place="${directHistoryPdf}"], details[data-history-place]:has([data-history-pdf="assets/ho-so-di-tich/${directHistoryPdf}.pdf"])`);
     if (!details) return;
     historyPdfObserver.disconnect();
     details.open = true;
