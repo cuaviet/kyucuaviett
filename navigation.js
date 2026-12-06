@@ -259,11 +259,61 @@ function chamTwoLocalHistory() {
       <p>${esc(place.text)}</p>
       ${place.record ? `<p class="source-note">Hồ sơ: ${esc(place.record)}.</p>` : ''}
       ${place.sources?.length ? `<p class="source-note">Nguồn: ${place.sources.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join(' · ')}</p>` : ''}
-      ${place.pdf ? `<iframe src="${esc(place.pdf)}#toolbar=0&amp;navpanes=0" title="Hồ sơ PDF ${esc(place.title)}" loading="lazy" style="display:block;width:100%;height:70vh;min-height:360px;border:0;border-radius:12px"></iframe>` : ''}
+      ${place.pdf ? `<div data-history-pdf="${esc(place.pdf)}"><p role="status">Đang chuẩn bị các trang hồ sơ…</p></div>` : ''}
     </details>`).join('')}</div>
     <p class="source-note">Tên xã trong các tư liệu được giữ theo thời điểm công bố.</p>
   </section>`;
 }
+
+let historyPdfModule;
+
+document.addEventListener('toggle', async event => {
+  const details = event.target;
+  if (!details.matches?.('details[data-history-place][open]')) return;
+  const viewer = details.querySelector('[data-history-pdf]');
+  if (!viewer || viewer.dataset.rendering) return;
+  viewer.dataset.rendering = 'true';
+
+  const status = viewer.querySelector('[role="status"]');
+  const pages = document.createElement('div');
+  viewer.append(pages);
+  try {
+    const library = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+    historyPdfModule ??= import(library + 'pdf.min.mjs').catch(error => {
+      historyPdfModule = undefined;
+      throw error;
+    });
+    const pdfjs = await historyPdfModule;
+    pdfjs.GlobalWorkerOptions.workerSrc = library + 'pdf.worker.min.mjs';
+    const pdf = await pdfjs.getDocument(viewer.dataset.historyPdf).promise;
+    for (let number = 1; number <= pdf.numPages; number++) {
+      if (!viewer.isConnected) break;
+      const page = await pdf.getPage(number);
+      const original = page.getViewport({ scale: 1 });
+      const width = Math.min((viewer.clientWidth || 700) * Math.min(devicePixelRatio, 2), 1200);
+      const viewport = page.getViewport({ scale: width / original.width });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      canvas.style.cssText = 'display:block;width:100%;height:auto;margin:0 0 16px;background:white';
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', 'Trang ' + number + ' trên ' + pdf.numPages);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      pages.append(canvas);
+      page.cleanup();
+    }
+    await pdf.destroy();
+    status.remove();
+  } catch (error) {
+    const embedded = document.createElement('iframe');
+    embedded.src = viewer.dataset.historyPdf + '#toolbar=0&navpanes=0';
+    embedded.title = 'Hồ sơ PDF';
+    embedded.style.cssText = 'display:block;width:100%;height:70vh;border:0';
+    pages.replaceChildren(embedded);
+    status.textContent = 'Đang hiển thị hồ sơ bằng trình đọc PDF của trình duyệt.';
+  }
+}, true);
+
 /* Chạm 05: form ảnh là nội dung chính của từng mục, không cần JavaScript bổ sung để vẽ lên. */
 function chamFivePhotoForm(category) {
   return `<div class="creative-photo-area" data-photo-category="${category}">
