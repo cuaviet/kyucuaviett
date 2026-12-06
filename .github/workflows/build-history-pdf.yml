@@ -1,0 +1,34 @@
+name: Build combined historical records PDF
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-history-pdf.yml'
+      - 'scripts/build_combined_history_pdf.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            assets/ho-so-di-tich
+            scripts
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf opencv-python-headless numpy
+      - run: python scripts/build_combined_history_pdf.py
+      - name: Publish combined PDF to website repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ho-so-di-tich/ho-so-di-tich-cua-viet-tong-hop.pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish the combined normalized historical records PDF"
+          git push origin HEAD:main
