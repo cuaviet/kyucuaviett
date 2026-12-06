@@ -53,17 +53,21 @@
     template.innerHTML = markup;
     const placements = [
       ['địa bàn có vị trí chiến lược', ['30', '32', '33']],
-      ['Bến đò Mai Xá', ['50']],
       ['Ý nghĩa lịch sử', ['51', '211']]
     ];
     const photos = groups.flatMap(group => group.photos);
-    for (const [heading, ids] of placements) {
+    const photoGrid = ids => {
       const figures = photos.filter(photo => ids.includes(photo.id)).map(photo => {
         const caption = esc(photo.caption.replace(/^\d+\.\s*/, ''));
         return `<figure data-original-caption><a href="${photo.src}" target="_blank" rel="noopener noreferrer"><img src="${photo.src}" alt="${caption}" loading="lazy" decoding="async"></a><figcaption>${caption}<small>Ảnh tư liệu số ${photo.id} về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.</small></figcaption></figure>`;
       }).join('');
-      placeStationPhotos(template.content, heading, '<div class="tl126 tl126-grid">' + figures + '</div>');
+      return '<div class="tl126 tl126-grid">' + figures + '</div>';
+    };
+    for (const [heading, ids] of placements) {
+      placeStationPhotos(template.content, heading, photoGrid(ids));
     }
+    const maiXaPdf = template.content.querySelector('[data-history-pdf="assets/ho-so-di-tich/ben-thuyen-lang-mai-xa.pdf"]');
+    maiXaPdf?.insertAdjacentHTML('beforebegin', photoGrid(['50']));
     return template.innerHTML;
   };
 })();
