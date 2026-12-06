@@ -257,26 +257,48 @@ function chamTwoLocalHistory() {
   return `<section class="cham-two-local-history" aria-labelledby="cham-two-local-history-title">
     <h3 id="cham-two-local-history-title">Những địa chỉ lưu giữ lịch sử Cửa Việt</h3>
     <p>Dấu ấn địa phương còn nằm ở bến đò, khu rú và công trình của làng. Mỗi địa danh lưu giữ một câu chuyện về người dân nơi đây.</p>
-    <div class="station-topics">${places.map(place => `<details class="timeline-entry" data-history-place="${esc(place.id || '')}">
-      <summary>${esc(place.title)}</summary>
+    <div class="station-topics">${places.map(place => `<section class="timeline-entry" data-history-place="${esc(place.id || '')}">
+      <h4><button type="button" class="text-btn" data-open-history aria-haspopup="dialog">${esc(place.title)}</button></h4>
+      <div data-history-body hidden>
       <p>${esc(place.text)}</p>
       ${place.record ? `<p class="source-note">Hồ sơ: ${esc(place.record)}.</p>` : ''}
       ${place.sources?.length ? `<p class="source-note">Nguồn: ${place.sources.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join(' · ')}</p>` : ''}
       ${place.pdf ? `<div data-history-pdf="${esc(place.pdf)}"><p role="status">Đang chuẩn bị các trang hồ sơ…</p></div>` : ''}
-    </details>`).join('')}</div>
+      </div>
+    </section>`).join('')}</div>
     <p class="source-note">Tư liệu do Phòng Văn hóa – Xã hội xã Cửa Việt cung cấp.</p>
   </section>`;
 }
+
+function showHistoryPlace(place) {
+  const title = place.querySelector('[data-open-history]').textContent.trim();
+  const body = place.querySelector('[data-history-body]');
+  showUtility(esc(title), body.innerHTML);
+  const viewer = utility.querySelector('[data-history-pdf]');
+  if (viewer) renderHistoryPdf(viewer);
+}
+
+experience.addEventListener('click', event => {
+  const button = event.target.closest('[data-open-history]');
+  if (button) showHistoryPlace(button.closest('[data-history-place]'));
+});
+
+utility.addEventListener('close', () => {
+  if (!utility.open && utility.querySelector('[data-history-pdf]')) {
+    utility.querySelector('#utility-content').replaceChildren();
+  }
+});
 
 const requestedHistoryPdf = new URLSearchParams(location.search).get('ho-so');
 const directHistoryPdf = requestedHistoryPdf === 'mai-xa' ? 'ben-thuyen-lang-mai-xa' : requestedHistoryPdf;
 if (directHistoryPdf && /^[a-z0-9-]+$/.test(directHistoryPdf)) {
   const openHistoryPdf = () => {
-    const details = document.querySelector(`details[data-history-place="${directHistoryPdf}"], details[data-history-place]:has([data-history-pdf="assets/ho-so-di-tich/${directHistoryPdf}.pdf"])`);
+    const details = document.querySelector(`[data-history-place="${directHistoryPdf}"], [data-history-place]:has([data-history-pdf="assets/ho-so-di-tich/${directHistoryPdf}.pdf"])`);
     if (!details) return;
     historyPdfObserver.disconnect();
-    details.open = true;
-    requestAnimationFrame(() => details.querySelector('summary').scrollIntoView({ block: 'start' }));
+    requestAnimationFrame(() => {
+      if (details.isConnected) showHistoryPlace(details);
+    });
   };
   const historyPdfObserver = new MutationObserver(openHistoryPdf);
   historyPdfObserver.observe(document.getElementById('experience-content'), { childList: true, subtree: true });
@@ -285,13 +307,7 @@ if (directHistoryPdf && /^[a-z0-9-]+$/.test(directHistoryPdf)) {
 
 let historyPdfModule;
 
-document.addEventListener('toggle', async event => {
-  const details = event.target;
-  if (!details.matches?.('details[data-history-place][open]')) return;
-  const viewer = details.querySelector('[data-history-pdf]');
-  if (!viewer || viewer.dataset.rendering) return;
-  viewer.dataset.rendering = 'true';
-
+async function renderHistoryPdf(viewer) {
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
   const pdfUrl = viewer.dataset.historyPdf + '?v=20261206-can-thang';
@@ -331,7 +347,7 @@ document.addEventListener('toggle', async event => {
     pages.replaceChildren(embedded);
     status.textContent = 'Đang hiển thị hồ sơ bằng trình đọc PDF của trình duyệt.';
   }
-}, true);
+}
 
 /* Chạm 05: form ảnh là nội dung chính của từng mục, không cần JavaScript bổ sung để vẽ lên. */
 function chamFivePhotoForm(category) {
