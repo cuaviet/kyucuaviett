@@ -265,6 +265,20 @@ function chamTwoLocalHistory() {
   </section>`;
 }
 
+const directHistoryPdf = new URLSearchParams(location.search).get('ho-so') === 'mai-xa';
+if (directHistoryPdf) {
+  const openHistoryPdf = () => {
+    const details = document.querySelector('details[data-history-place]:has([data-history-pdf])');
+    if (!details) return;
+    historyPdfObserver.disconnect();
+    details.open = true;
+    requestAnimationFrame(() => details.querySelector('summary').scrollIntoView({ block: 'start' }));
+  };
+  const historyPdfObserver = new MutationObserver(openHistoryPdf);
+  historyPdfObserver.observe(document.getElementById('experience-content'), { childList: true, subtree: true });
+  openHistoryPdf();
+}
+
 let historyPdfModule;
 
 document.addEventListener('toggle', async event => {
