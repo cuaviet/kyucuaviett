@@ -87,9 +87,9 @@ const originalStationMarkup = stepMarkup;
 function mePhotoGallery() {
   const photos = [
     ['me-tran-thi-lanh-thoi-tre.jpg', 'Mệ Trần Thị Lành thời trẻ.'],
+    ['ba-gap-nhom-hoc-sinh.webp', 'Học sinh gặp gỡ và lắng nghe người kể chuyện trong chuyến sưu tầm tư liệu'],
     ['ba-tu-lieu-bang-khen.webp', 'Bằng khen của Ủy ban Nhân dân Cách mạng tỉnh Quảng Trị trong bộ tư liệu được lưu giữ'],
-    ['ba-tu-lieu-giay-chung-nhan.webp', 'Những giấy chứng nhận danh hiệu Dũng sĩ trong bộ tư liệu'],
-    ['ba-gap-nhom-hoc-sinh.webp', 'Học sinh gặp gỡ và lắng nghe người kể chuyện trong chuyến sưu tầm tư liệu']
+    ['ba-tu-lieu-giay-chung-nhan.webp', 'Những giấy chứng nhận danh hiệu Dũng sĩ trong bộ tư liệu']
   ];
   return `<section class="interview-photo-section interview-photo-section--archive" aria-labelledby="cham-two-me-photo-heading">
     <h4 id="cham-two-me-photo-heading">Hình ảnh tư liệu từ cuộc gặp gỡ người kể chuyện</h4>
