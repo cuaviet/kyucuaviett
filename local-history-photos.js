@@ -194,7 +194,12 @@ function placeStationPhotos(fragment, headingText, gallery) {
       const survey = '<button class="btn btn-primary" data-action="step" data-step="7" data-open-survey>';
       if (markup.includes(survey)) return markup.replace(survey, section + survey);
     }
-    return markup + `<div class="station-body">${section}</div>`;
+    const climate = pointId === 1 ? `<section class="info-box" aria-labelledby="local-climate-1">
+      <h4 id="local-climate-1">Đọc thêm · Khí hậu vùng cửa biển</h4>
+      <p>Cửa Việt có khí hậu nhiệt đới gió mùa. Vào mùa hè, gió Tây Nam có thể mang theo thời tiết khô nóng. Mưa tập trung vào những tháng cuối năm. Khi có bão hoặc áp thấp nhiệt đới, mưa lớn và sóng mạnh có thể làm gián đoạn việc ra khơi và gây ngập ở những vùng thấp ven sông.</p>
+      <p class="source-note"><a href="https://quangtriclimate.vn/baocaokhihau/danhgiakhqtri/" target="_blank" rel="noopener noreferrer">Nguồn: Đánh giá khí hậu tỉnh Quảng Trị</a>.</p>
+    </section>` : '';
+    return markup + `<div class="station-body">${section}${climate}</div>`;
   }
 
   const originalMarkup = stepMarkup;
