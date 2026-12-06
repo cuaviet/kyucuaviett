@@ -1054,8 +1054,8 @@ const questionBanks={
 const bankAnswers={};
 const stationLocations = {
   1: {
-    name: 'Cửa sông Thạch Hãn', latitude: 16.90845, longitude: 107.19598,
-    description: 'Mốc ở cửa sông, nơi dòng Thạch Hãn đổ ra biển Đông.',
+    name: 'Cửa sông Thạch Hãn (hợp lưu với sông Hiếu ở Gia Độ)', latitude: 16.90845, longitude: 107.19598,
+    description: 'Mốc ở cửa sông, nơi dòng Thạch Hãn đổ ra Biển Đông qua Cửa Việt.',
     source: 'https://www.openstreetmap.org/way/479071435'
   },
   2: {
