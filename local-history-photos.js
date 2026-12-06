@@ -107,9 +107,9 @@ function placeStationPhotos(fragment, headingText, gallery) {
     ]
   ],
   [
-    3,
     4,
-    "Ký ức làng quê",
+    4,
+    "Văn hóa tri ân",
     [
       [
         7,
@@ -217,7 +217,7 @@ function placeStationPhotos(fragment, headingText, gallery) {
       'Hoạt động kháng chiến ở Gio Hải': 'địa bàn có vị trí chiến lược',
       'Gio Mai trong những năm kháng chiến': 'Những địa chỉ lưu giữ lịch sử',
       'Ký ức chiến tranh': 'Ký ức chiến tranh',
-      'Ký ức làng quê': 'Ký ức làng quê',
+      'Văn hóa tri ân': 'Văn hóa tri ân',
       'Nghề biển và sinh hoạt cộng đồng': 'Khai thác và dịch vụ nghề cá'
     };
     for (const [, , title, photos] of matches) {
