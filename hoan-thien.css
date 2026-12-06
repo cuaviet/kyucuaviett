@@ -1241,6 +1241,6 @@ html.w3d-is-night body:not(.on-hero) .site-header .brand {
   }
 }
 
-#step-panel .interview-photo-section--archive[aria-labelledby="cham-one-quyen-photo-heading"] .interview-archive-card > a {
+#step-panel .interview-photo-section--archive[aria-labelledby^="quyen-photo-heading-"] .interview-archive-card > a {
   aspect-ratio: 3 / 4;
 }

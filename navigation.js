@@ -95,10 +95,10 @@ function mePhotoGallery() {
     'Những tấm ảnh, giấy chứng nhận và kỷ niệm do nhóm dự án sưu tầm, ghi lại. Chọn ảnh để xem nguyên bản.');
 }
 
-function quyenPhotoGallery() {
+function quyenPhotoGallery(videoKey) {
   return interviewArchiveGallery(
     [["ong-vo-linh-quyen-chan-dung.webp","Ảnh chân dung ông Võ Linh Quyền."],["ong-vo-linh-quyen-bang-khen.webp","Bằng khen, giấy khen và thiệp mừng thọ của ông Võ Linh Quyền."]],
-    'cham-one-quyen-photo-heading', 'Ảnh tư liệu về ông Võ Linh Quyền');
+    `quyen-photo-heading-${videoKey}`, 'Ảnh tư liệu về ông Võ Linh Quyền');
 }
 
 function interviewArchiveGallery(photos, headingId, title, intro = '') {
@@ -540,6 +540,10 @@ function initPlayer(container) {
       const oldPhotos = container.previousElementSibling;
       if (oldPhotos && oldPhotos.classList.contains('war-old-media')) oldPhotos.remove();
     }
+    if (key === 'cham-1' || key === 'cham-3-quyen') {
+      const galleryId = `quyen-photo-heading-${key}`;
+      if (!document.getElementById(galleryId)) container.insertAdjacentHTML('afterend', quyenPhotoGallery(key));
+    }
     const title = container.dataset.videoTitle;
     if (clips.length === 1 && /^[\w-]{10,100}$/.test(clips[0].driveId || '')) {
       initDrivePlayer(container, clips[0].driveId, title, videoCaptions[key] ?? 'Video do nhóm dự án cung cấp.');
@@ -659,7 +663,6 @@ stepMarkup = function (point) {
   if (currentStep === 3) {
     return `<div class="station-body"><h3>Nghe người thật kể</h3>
       ${mediaShell('cham-' + id, videoTitles[id] || 'Nghe người thật kể — Chạm ' + two(id))}
-      ${id === 1 ? quyenPhotoGallery() : ''}
       <div class="station-quicklinks"><button class="btn btn-outline" data-action="step" data-step="6">Ghi lại cảm nhận</button><button class="btn btn-outline" data-action="step" data-step="4">Mở phần khám phá</button></div></div>`;
   }
   if (currentStep === 4 && id === 1) {
