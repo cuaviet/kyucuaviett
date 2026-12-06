@@ -1,5 +1,10 @@
 /* Hồ sơ ảnh biên tập của CHẠM CỬA VIỆT. Ngày đối chiếu 25/11/2026. */
 const photoCatalog = {
+  "assets/cham-3-anh-tu-lieu/me-tran-thi-lanh-thoi-tre.jpg": {
+    "caption": "Mệ Trần Thị Lành thời trẻ.",
+    "label": "Ảnh tư liệu do nhóm dự án cung cấp.",
+    "locations": ["Chạm 2"]
+  },
   "assets/hero-phi-lao-nen.webp": {
     "caption": "Rặng phi lao bên bãi biển Cửa Việt, Tết 2022.",
     "label": "Phương Huy, Wikimedia Commons. Nhóm dự án tách lớp cây và mở rộng phần trời, bãi cát để làm ảnh đầu trang",
