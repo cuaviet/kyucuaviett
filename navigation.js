@@ -184,11 +184,11 @@ document.addEventListener('submit', event => {
 });
 
 const geographicTopics = [
-  ['Sông Thạch Hãn', 'Dòng sông dẫn nước từ đất liền về Cửa Việt rồi đổ ra biển Đông. Đường thủy gắn vùng cửa biển với các địa bàn ở phía trong.', {
+  ['Sông Thạch Hãn (sông Hiếu)', 'Dòng sông dẫn nước từ đất liền về Cửa Việt rồi đổ ra biển Đông. Đường thủy gắn vùng cửa biển với các địa bàn ở phía trong.', {
     src: 'assets/toan-canh-cua-viet.webp',
     width: 1440,
     height: 704,
-    caption: 'Cửa sông Thạch Hãn tại Cửa Việt nhìn từ trên cao.'
+    caption: 'Cửa sông Thạch Hãn (sông Hiếu) tại Cửa Việt nhìn từ trên cao.'
   }],
   ['Cảng Cửa Việt', 'Vị trí ở cửa sông giúp cảng kết nối vận tải đường biển, vận chuyển hàng hóa và dịch vụ phục vụ kinh tế địa phương.', {
     src: 'assets/bao-chi/congluan-ho-dan-song-mon.webp',
@@ -208,7 +208,7 @@ const geographicTopics = [
   }]
 ];
 const geographyTimeline = [
-  ['Thời chúa Nguyễn', 'Năm 1558, đoàn thuyền của Nguyễn Hoàng đi qua Cửa Việt trước khi ông lập dinh ở Ái Tử. Từ cửa biển này, thuyền bè có thể theo sông Thạch Hãn vào sâu trong đất liền.', null,
+  ['Thời chúa Nguyễn', 'Năm 1558, đoàn thuyền của Nguyễn Hoàng đi qua Cửa Việt trước khi ông lập dinh ở Ái Tử. Từ cửa biển này, thuyền bè có thể theo sông Thạch Hãn (sông Hiếu) vào sâu trong đất liền.', null,
     { text: 'Ngô Thanh Long, “Chúa Nguyễn Hoàng... Hành trình “vạn đại””, Báo Quảng Trị, 09/09/2025', url: 'https://baoquangtri.vn/dat-va-nguoi-quang-tri/202509/chua-nguyen-hoang-hanh-trinh-van-dai-8682141/' }],
   ['Thời kỳ chiến tranh', 'Trong chiến tranh, cảng Cửa Việt giữ vị trí quan trọng trên tuyến đường thủy nối biển với vùng đất phía trong. Cuối tháng 1/1973, nơi đây diễn ra trận Cửa Việt, một dấu mốc trong lịch sử Quảng Trị.', null,
     { text: 'Nguyễn Xuân Vượng, “Trận Cửa Việt, trước và sau ngày ký Hiệp định Paris 27/01/1973”, Cục Văn thư và Lưu trữ nhà nước, 27/01/2023', url: 'https://www.archives.org.vn/gioi-thieu-tai-lieu-nghiep-vu/tran-cua-viet-truoc-va-sau-ngay-ky-hiep-dinh-paris-27-1-1973.htm' }],
@@ -546,12 +546,12 @@ stepMarkup = function (point) {
       <div class="station-quicklinks"><button class="btn btn-outline" data-action="step" data-step="6">Ghi lại cảm nhận</button><button class="btn btn-outline" data-action="step" data-step="4">Mở phần khám phá</button></div></div>`;
   }
   if (currentStep === 4 && id === 1) {
-    return `<div class="station-body"><h3>Nơi dòng sông gặp biển</h3><p>Cửa Việt nằm ở phía đông Quảng Trị, nơi sông Thạch Hãn đổ ra biển Đông. Dòng sông nối các bến cảng với biển và gắn với sinh kế của cư dân hai bên bờ.</p>
+    return `<div class="station-body"><h3>Nơi dòng sông gặp biển</h3><p>Cửa Việt nằm ở phía đông Quảng Trị, nơi sông Thạch Hãn (sông Hiếu) đổ ra biển Đông. Dòng sông nối các bến cảng với biển và gắn với sinh kế của cư dân hai bên bờ.</p>
       ${topicMarkup(geographicTopics)}
       <h4>Cửa Việt qua các thời kỳ</h4>${topicMarkup(geographyTimeline)}
       <h4>Xã Cửa Việt sau sáp nhập năm 2025</h4>
       <p>Ngày 16/6/2025, Ủy ban Thường vụ Quốc hội ban hành Nghị quyết số 1680/NQ-UBTVQH15. Theo khoản 30 Điều 1, toàn bộ địa bàn và dân cư của thị trấn Cửa Việt, xã Gio Mai và xã Gio Hải được hợp nhất thành xã Cửa Việt. Vì vậy, khi đọc ảnh và sách lịch sử trên website, em vẫn gặp tên Gio Mai và Gio Hải trong chú thích tư liệu xưa.</p>
-      <p>Sau sáp nhập, xã có hơn 50 km², trên 27.000 người và <button type="button" class="text-btn" data-action="village-list" aria-haspopup="dialog">11 thôn và khu phố</button>. Theo bài tổng quan của xã, trụ sở UBND xã đặt tại trụ sở cũ của thị trấn Cửa Việt. Hai bãi tắm Cửa Việt và Gio Hải là những điểm du lịch của địa phương.</p>
+      <p>Sau sáp nhập, xã có hơn 50 km², trên 27.000 người và <button type="button" class="text-btn" data-action="village-list" aria-haspopup="dialog">11 địa bàn dân cư</button>. Theo bài tổng quan của xã, trụ sở UBND xã đặt tại trụ sở cũ của thị trấn Cửa Việt. Hai bãi tắm Cửa Việt và Gio Hải là những điểm du lịch của địa phương.</p>
       <section class="timeline-entry"><h4>Mục tiêu phát triển đến năm 2030</h4>
         <p><strong>Kinh tế.</strong> Xã đặt mục tiêu giá trị sản xuất tăng 8,7–10% mỗi năm và thu ngân sách tăng 10–15% mỗi năm. Trong cơ cấu kinh tế dự kiến, nông – lâm – ngư nghiệp chiếm 30%, công nghiệp – xây dựng 25%, thương mại – dịch vụ – du lịch 45%.</p>
         <p><strong>Đời sống và giáo dục.</strong> Thu nhập bình quân đầu người phấn đấu đạt 90–95 triệu đồng, tỷ lệ hộ nghèo dưới 3% và tỷ lệ trường đạt chuẩn quốc gia từ 65% đến 70%. Mục tiêu tham gia bảo hiểm y tế là trên 96% người dân, bảo hiểm xã hội là trên 60% lao động.</p>

@@ -12,7 +12,7 @@ const photoCatalog = {
   "assets/cham-3-wood-cv.webp": {"caption":"Thuyền gỗ nhỏ cùng ngư cụ bên bờ sông.","label":"Ảnh do đội KHKT CHẠM CỬA VIỆT cung cấp.","locations":["Chạm 3"]},
   "assets/cham-3-steel-cv.webp": {"caption":"Tàu cá vỏ thép tại Quảng Trị.","label":"Báo Nhân Dân","url":"https://nhandan.vn/quang-tri-ban-giao-tau-vo-thep-dau-tien-dong-moi-theo-nghi-dinh-67cp-post259395.html","locations":["Chạm 3"]},
   "assets/cham-3-cau-cua-viet.webp": {
-    "caption": "Cầu Cửa Việt bắc qua sông Thạch Hãn.",
+    "caption": "Cầu Cửa Việt bắc qua sông Thạch Hãn (sông Hiếu).",
     "label": "Ảnh do nhóm dự án CHẠM CỬA VIỆT cung cấp.",
     "locations": ["Chạm 3"]
   },
@@ -51,7 +51,7 @@ const photoCatalog = {
   "assets/cang-ca.webp": {
     "label": "Thiên Sơn / XANH EWEC, 02/07/2021 (ngày đăng)",
     "url": "https://xanhx.vn/media/mot-som-mai-hoi-ha-o-cang-ca-lon-nhat-quang-tri-10719.html",
-    "caption": "Nhịp sống rạng sáng tại cảng cá Cửa Việt, bờ Nam cửa sông Thạch Hãn (xã Triệu An, huyện Triệu Phong theo địa danh khi bài đăng).",
+    "caption": "Nhịp sống rạng sáng tại cảng cá Cửa Việt, bờ Nam cửa sông Thạch Hãn (sông Hiếu) (xã Triệu An, huyện Triệu Phong theo địa danh khi bài đăng).",
     "locations": [
       "Trang chủ",
       "Chạm 4"
@@ -93,7 +93,7 @@ const photoCatalog = {
     ]
   },
   "assets/cham-1-toan-canh-cua-viet.webp": {
-    "caption": "Toàn cảnh cửa sông và khu vực cảng Cửa Việt nhìn từ trên cao.",
+    "caption": "Ảnh vệ tinh toàn cảnh cửa sông và khu vực cảng Cửa Việt (do nhóm dự án chụp màn hình).",
     "label": "Nguồn ảnh: Google Earth. Nhóm dự án CHẠM CỬA VIỆT chụp màn hình lúc 13h30 ngày 25/11/2026.",
     "locations": ["Trang chủ", "Chạm 1", "Chạm 3"]
   },
@@ -111,7 +111,7 @@ const photoCatalog = {
     ]
   },
   "assets/bao-chi/congluan-ho-dan-song-mon.webp": {
-    "caption": "Bốc xếp hàng tại cảng Cửa Việt, khu phố 6.",
+    "caption": "Bốc xếp hàng tại cảng Cửa Việt.",
     "label": "V.T, Báo Nhà báo và Công luận",
     "url": "https://congluan.vn/quang-tri-hang-chuc-ho-dan-song-mon-vi-du-an-mo-rong-cang-cua-viet-post326674.html",
     "locations": [

@@ -169,7 +169,7 @@ function placeStationPhotos(fragment, headingText, gallery) {
     "step": 4,
     "title": "Cửa Việt xanh · Định hướng đến năm 2050",
     "text": [
-      "Báo cáo định hướng phát triển du lịch và dịch vụ ven biển gắn với bãi tắm, công viên và lối tiếp cận biển cho cộng đồng. Dọc sông Thạch Hãn, tài liệu đề xuất bố trí không gian sinh hoạt và dịch vụ ở vị trí phù hợp, đồng thời bảo vệ bờ sông và duy trì đường thoát lũ.",
+      "Báo cáo định hướng phát triển du lịch và dịch vụ ven biển gắn với bãi tắm, công viên và lối tiếp cận biển cho cộng đồng. Dọc sông Thạch Hãn (sông Hiếu), tài liệu đề xuất bố trí không gian sinh hoạt và dịch vụ ở vị trí phù hợp, đồng thời bảo vệ bờ sông và duy trì đường thoát lũ.",
       "Trong danh mục ưu tiên 2025–2030, báo cáo đề xuất cải thiện thoát nước, thu gom và xử lý nước thải, bổ sung cây xanh và không gian công cộng ven biển."
     ],
     "prompt": "Nếu làm một bản đồ «Cửa Việt xanh», em sẽ đánh dấu nơi nào cần thêm lối xuống biển, bóng mát hoặc điểm thu gom rác? Hãy giải thích lựa chọn của mình.",
