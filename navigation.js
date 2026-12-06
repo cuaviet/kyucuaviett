@@ -431,8 +431,8 @@ function chamFourDiscoveryMarkup(point) {
   // Giữ ảnh và tư liệu văn hóa, bổ sung bối cảnh kinh tế và đời sống hiện nay.
   const overview = `<h3>Nhịp sống làng biển – Sinh kế, văn hóa và con người</h3>
     <p>Nhịp sống Cửa Việt được tạo nên bởi nhiều công việc và sinh hoạt nối tiếp nhau. Từ chuyến biển, cơ sở chế biến đến cửa hàng, dịch vụ du lịch và hoạt động nông nghiệp, mỗi góc nhìn giúp ta hiểu thêm cách người dân làm ăn và gắn bó với quê hương.</p>
-    <h4>Kinh tế và sinh kế</h4>${topicMarkup(chamFourLivelihoodTopics)}
-    <h4>Văn hóa và đời sống cộng đồng</h4>`;
+    <h4 class="history-section-heading"><span class="history-section-number">1.</span> <span>Kinh tế và sinh kế</span></h4>${topicMarkup(chamFourLivelihoodTopics)}
+    <h4 class="history-section-heading"><span class="history-section-number">2.</span> <span>Văn hóa và đời sống cộng đồng</span></h4>`;
   const communityLife = `<p>Nếp sống văn minh còn thể hiện trong việc cưới, việc tang và sinh hoạt xóm giềng: tổ chức phù hợp, tiết kiệm, giữ vệ sinh, tôn trọng người xung quanh và gìn giữ những phong tục tốt đẹp. Theo bạn, một gia đình hoặc học sinh có thể góp phần bằng việc làm cụ thể nào?</p>`;
   const contemporaryLife = `<h4>Giáo dục và văn nghệ trong đời sống hôm nay</h4>
     <p>Những tiết học về quê hương, hoạt động văn nghệ và sinh hoạt cộng đồng giúp kết nối câu chuyện làng biển với người trẻ. Hãy giới thiệu một hoạt động bạn đã tham gia hoặc tìm hiểu trực tiếp, ghi rõ thời gian, địa điểm và người tổ chức; chọn hình ảnh, lời kể đã được đồng ý cho sử dụng.</p>
@@ -441,13 +441,15 @@ function chamFourDiscoveryMarkup(point) {
     .replace(/<h3>[^<]*<\/h3>/, overview)
     .replace(/<h4>(?:[a-z]\. |\d+\. )?Phong tục tập quán – Nét đẹp trong đời sống cộng đồng<\/h4>/, match => match + communityLife)
     .replace(/<\/div>$/, contemporaryLife + '</div>');
-  // Number every discovery topic, including the livelihood topics, in visual order.
-  let number = 0;
-  return markup.replace(/<h4>([^<]+)<\/h4>/g, (match, heading) => {
-    if (heading === 'Kinh tế và sinh kế' || heading === 'Văn hóa và đời sống cộng đồng') return match;
-    const title = heading.replace(/^(?:[a-zđ]|\d+)\.\s*/i, '');
-    return '<h4>' + (++number) + '. ' + title + '</h4>';
-  });
+  const sectionStart = '<h4 class="history-section-heading">';
+  return markup.split(sectionStart).map((section, index) => {
+    if (index === 0) return section;
+    let letter = 0;
+    return section.replace(/<h4>([^<]+)<\/h4>/g, (match, heading) => {
+      const title = heading.replace(/^(?:[a-zđ]|\d+)\.\s*/i, '');
+      return '<h4>' + String.fromCharCode(97 + letter++) + '. ' + title + '</h4>';
+    });
+  }).join(sectionStart);
 }
 
 let mediaCatalog;

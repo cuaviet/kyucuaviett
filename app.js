@@ -187,7 +187,7 @@ function visibleStepMarkup(point) {
   const headings = [...content.querySelectorAll('h3, h4')].filter(heading => {
     if (point.id === 2) return heading !== title &&
       (heading.matches('h3') || /^[a-d]\. /i.test(heading.textContent));
-    return ['Kinh tế và sinh kế', 'Văn hóa và đời sống cộng đồng'].includes(heading.textContent.trim());
+    return heading.classList.contains('history-section-heading');
   });
   const links = headings.map((heading, index) => {
     heading.id ||= `discovery-${point.id}-${index}`;
