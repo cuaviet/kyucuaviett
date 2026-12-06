@@ -436,6 +436,7 @@ function chamFourDiscoveryMarkup(point) {
   const communityLife = `<p>Nếp sống văn minh còn thể hiện trong việc cưới, việc tang và sinh hoạt xóm giềng: tổ chức phù hợp, tiết kiệm, giữ vệ sinh, tôn trọng người xung quanh và gìn giữ những phong tục tốt đẹp. Theo bạn, một gia đình hoặc học sinh có thể góp phần bằng việc làm cụ thể nào?</p>`;
   const contemporaryLife = `<h4>Giáo dục và văn nghệ trong đời sống hôm nay</h4>
     <p>Những tiết học về quê hương, hoạt động văn nghệ và sinh hoạt cộng đồng giúp kết nối câu chuyện làng biển với người trẻ. Hãy giới thiệu một hoạt động bạn đã tham gia hoặc tìm hiểu trực tiếp, ghi rõ thời gian, địa điểm và người tổ chức; chọn hình ảnh, lời kể đã được đồng ý cho sử dụng.</p>
+    <div class="station-gallery"><figure class="station-monument"><a href="assets/cham-4-doi-song/van-nghe-mua-hoa.webp" target="_blank" rel="noopener noreferrer" aria-label="Xem ảnh lớn: Tiết mục múa tập thể trong chương trình văn hóa và du lịch Quảng Trị."><img src="assets/cham-4-doi-song/van-nghe-mua-hoa.webp" alt="Tiết mục múa tập thể trong chương trình văn hóa và du lịch Quảng Trị." loading="lazy" decoding="async"></a><figcaption>Tiết mục múa tập thể trong chương trình văn hóa và du lịch Quảng Trị.</figcaption></figure><figure class="station-monument"><a href="assets/cham-4-doi-song/van-nghe-bien-dao.webp" target="_blank" rel="noopener noreferrer" aria-label="Xem ảnh lớn: Tiết mục hát và múa minh họa về biển đảo quê hương."><img src="assets/cham-4-doi-song/van-nghe-bien-dao.webp" alt="Tiết mục hát và múa minh họa về biển đảo quê hương." loading="lazy" decoding="async"></a><figcaption>Tiết mục hát và múa minh họa về biển đảo quê hương.</figcaption></figure></div>
     <div class="read-prompt"><strong>Dừng lại một chút:</strong><p>${esc(point.prompt)}</p><p>Chọn hai công việc thuộc hai lĩnh vực khác nhau ở Cửa Việt. Chúng liên quan với nhau thế nào? Bạn muốn hỏi người làm nghề điều gì?</p></div>`;
   const markup = originalStationMarkup(point)
     .replace(/<h3>[^<]*<\/h3>/, overview)
@@ -456,6 +457,22 @@ function chamFourDiscoveryMarkup(point) {
       processingHeading.parentElement.append(processingGallery);
     }
   }
+  // Chuyển ảnh chế biến trước khi bỏ tiểu mục nghề truyền thống.
+  const cultureHeading = [...template.content.querySelectorAll('h4')]
+    .find(heading => /Nghề truyền thống Cửa Việt/.test(heading.textContent));
+  if (cultureHeading) {
+    let nextHeading = cultureHeading.nextElementSibling;
+    while (nextHeading && !nextHeading.matches('h4')) nextHeading = nextHeading.nextElementSibling;
+    if (nextHeading && nextHeading.textContent.includes('Lễ hội cầu ngư')) {
+      const removedSection = document.createRange();
+      removedSection.setStartBefore(cultureHeading);
+      removedSection.setEndBefore(nextHeading);
+      removedSection.deleteContents();
+    }
+  }
+  const tourismHeading = [...template.content.querySelectorAll('.station-topics > section > h4')]
+    .find(heading => heading.textContent.trim() === 'Thương mại, dịch vụ và du lịch biển');
+  tourismHeading?.parentElement.insertAdjacentHTML('beforeend', "<div class=\"station-gallery\"><figure class=\"station-monument\"><a href=\"assets/cham-4-doi-song/nha-hang-yen-ly-chang-vang.webp\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Xem ảnh lớn: Nhà hàng Yến Ly lúc chạng vạng, một góc dịch vụ ẩm thực ở Cửa Việt.\"><img src=\"assets/cham-4-doi-song/nha-hang-yen-ly-chang-vang.webp\" alt=\"Nhà hàng Yến Ly lúc chạng vạng, một góc dịch vụ ẩm thực ở Cửa Việt.\" loading=\"lazy\" decoding=\"async\"></a><figcaption>Nhà hàng Yến Ly lúc chạng vạng, một góc dịch vụ ẩm thực ở Cửa Việt.</figcaption></figure><figure class=\"station-monument\"><a href=\"assets/cham-4-doi-song/nha-hang-sky-garden.webp\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Xem ảnh lớn: Nhà hàng Sky Garden, một điểm phục vụ ẩm thực ven biển Cửa Việt.\"><img src=\"assets/cham-4-doi-song/nha-hang-sky-garden.webp\" alt=\"Nhà hàng Sky Garden, một điểm phục vụ ẩm thực ven biển Cửa Việt.\" loading=\"lazy\" decoding=\"async\"></a><figcaption>Nhà hàng Sky Garden, một điểm phục vụ ẩm thực ven biển Cửa Việt.</figcaption></figure></div>");
   const farmingHeading = [...template.content.querySelectorAll('.station-topics > section > h4')]
     .find(heading => heading.textContent.trim() === 'Trồng trọt, chăn nuôi và nuôi trồng thủy sản');
   farmingHeading?.parentElement.insertAdjacentHTML('beforeend', "<div class=\"station-gallery\"><figure class=\"station-monument\"><a href=\"assets/cham-4-nong-nghiep/thu-hoach-lua.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Xem ảnh lớn: Người dân thu hoạch lúa trên cánh đồng.\"><img src=\"assets/cham-4-nong-nghiep/thu-hoach-lua.jpg\" alt=\"Người dân thu hoạch lúa trên cánh đồng.\" width=\"1280\" height=\"960\" loading=\"lazy\" decoding=\"async\"></a><figcaption>Người dân thu hoạch lúa trên cánh đồng.</figcaption></figure><figure class=\"station-monument\"><a href=\"assets/cham-4-nong-nghiep/cham-soc-rau.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Xem ảnh lớn: Người dân chăm sóc rau trên luống.\"><img src=\"assets/cham-4-nong-nghiep/cham-soc-rau.jpg\" alt=\"Người dân chăm sóc rau trên luống.\" width=\"1280\" height=\"960\" loading=\"lazy\" decoding=\"async\"></a><figcaption>Người dân chăm sóc rau trên luống.</figcaption></figure></div>");
