@@ -332,16 +332,6 @@ async function renderHistoryPdf(viewer) {
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
   const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-hoso-xoay-chuan-v3';
-  const actions = document.createElement('p');
-  actions.className = 'station-quicklinks';
-  const openPdf = document.createElement('a');
-  openPdf.className = 'btn btn-outline';
-  openPdf.href = pdfUrl;
-  openPdf.target = '_blank';
-  openPdf.rel = 'noopener noreferrer';
-  openPdf.textContent = 'Mở hoặc tải PDF gốc đã chỉnh lý';
-  actions.append(openPdf);
-  viewer.prepend(actions);
   viewer.append(pages);
   try {
     const library = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
@@ -377,12 +367,18 @@ async function renderHistoryPdf(viewer) {
     await pdf.destroy();
     status.remove();
   } catch (error) {
-    const embedded = document.createElement('iframe');
-    embedded.src = pdfUrl + '#toolbar=0&navpanes=0';
-    embedded.title = 'Hồ sơ PDF';
-    embedded.style.cssText = 'display:block;width:100%;height:70vh;border:0';
-    pages.replaceChildren(embedded);
-    status.textContent = 'Đang hiển thị hồ sơ bằng trình đọc PDF của trình duyệt.';
+    pages.replaceChildren();
+    status.textContent = 'Chưa tải được các trang hồ sơ. Vui lòng thử lại.';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn-outline';
+    retry.textContent = 'Tải lại nội dung';
+    retry.addEventListener('click', () => {
+      pages.remove();
+      status.textContent = 'Đang chuẩn bị các trang hồ sơ…';
+      renderHistoryPdf(viewer);
+    }, { once: true });
+    pages.append(retry);
   }
 }
 
