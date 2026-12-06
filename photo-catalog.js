@@ -5,7 +5,7 @@ const photoCatalog = {
   "assets/bao-chi/tepbac-nuoi-ca-long-be-quang-tri.jpg": {"caption":"Cho cá ăn tại khu nuôi lồng bè.","label":"Tép Bạc, theo Tạp chí Thủy sản Việt Nam","url":"https://tepbac.com/tin-tuc/full/quang-tri-can-thi-truong-cho-san-pham-ca-long-be-22925.html","locations":["Chạm 4"]},
   "assets/bao-chi/bao-quang-tri-bo-giong-cua-viet.webp": {"caption":"Bò giống hỗ trợ hộ nghèo và hộ cận nghèo ở xã Cửa Việt.","label":"Ảnh: B.B – Báo Quảng Trị","url":"https://baoquangtri.vn/kinh-te/202512/nong-dan-xa-cua-viet-thay-doi-tu-duy-san-xuat-13e7aec/","locations":["Chạm 4"]},
   "assets/cham-4-doi-song/nha-hang-yen-ly-chang-vang.webp": {"caption":"Nhà hàng Yến Ly lúc chạng vạng, một góc dịch vụ ẩm thực ở Cửa Việt.","label":"Ảnh: Nhóm nghiên cứu CHẠM CỬA VIỆT thực hiện.","locations":["Chạm 4"]},
-  "assets/cham-4-doi-song/nha-hang-sky-garden.webp": {"caption":"Nhà hàng Sky Garden, một điểm phục vụ ẩm thực ven biển Cửa Việt.","label":"Ảnh: Nhóm nghiên cứu CHẠM CỬA VIỆT thực hiện.","locations":["Chạm 4"]},
+  "assets/cham-4-doi-song/nha-hang-sky-garden.webp": {"caption":"Mặt tiền nhà hàng Sky Garden Cửa Việt.","label":"Ảnh: Nhóm nghiên cứu CHẠM CỬA VIỆT thực hiện.","locations":["Chạm 4"]},
   "assets/cham-4-doi-song/van-nghe-mua-hoa.webp": {"caption":"Tiết mục múa tập thể trong chương trình văn hóa và du lịch Quảng Trị.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 4"]},
   "assets/cham-4-doi-song/van-nghe-bien-dao.webp": {"caption":"Tiết mục hát và múa minh họa về biển đảo quê hương.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 4"]},
   "assets/bao-chi/tsvn-ngu-dan-tren-tau-ca.jpg": {"caption":"Ngư dân vận chuyển hải sản trên tàu cá.","label":"VietNamNet, đăng lại trên Tạp chí Thủy sản Việt Nam","url":"https://thuysanvietnam.com.vn/ngu-dan-quang-tri-doi-moi-cong-nghe-de-thich-ung-bien-doi-khi-hau/","locations":["Chạm 4"]},
@@ -345,9 +345,9 @@ const photoCatalog = {
       "Chạm 4"
     ]
   },
-  "assets/cham-4-doi-song/sky-hai-san.webp": {"caption":"Bàn hải sản tại Sky Garden Cửa Tùng.","label":"Du Lịch 9","url":"https://dulich9.com/quan-an-ngon-o-quang-tri.html","locations":["Chạm 4"]},
-  "assets/cham-4-doi-song/sky-sashimi.webp": {"caption":"Sashimi bên bờ biển, trong bài giới thiệu Sky Garden Cửa Tùng.","label":"PasGo","url":"https://pasgo.vn/kham-pha/top-quan-an-ngon-o-quang-tri-1688","locations":["Chạm 4"]},
-  "assets/cham-4-doi-song/sky-hai-san-cua-tung.webp": {"caption":"Tôm, hàu và các món hải sản trong bài giới thiệu ẩm thực Cửa Tùng.","label":"Du Lịch Việt Nam · ảnh minh họa","url":"https://dulichvietnam.com.vn/du-lich-cua-tung-quang-tri.html","locations":["Chạm 4"]}
+  "assets/cham-4-doi-song/khong-gian-sky-garden-cua-viet.webp": {"caption":"Không gian ăn uống ven biển tại Sky Garden Cửa Việt.","label":"Ảnh địa điểm trên Google Travel","url":"https://www.google.com.vn/travel/hotels/entity/CgsI7-buz5Dwhd2LARAB","locations":["Chạm 4"]},
+  "assets/cham-4-doi-song/ca-nuong-than-hong-cua-viet.webp": {"caption":"Cá nướng trên bếp than hồng ở xã Cửa Việt.","label":"Ngọc Vũ / Dân Việt","url":"https://danviet.vn/lam-thom-ca-la-nghe-gi-o-vung-bien-nay-cua-quang-tri-dan-ngoi-xuong-dung-len-la-co-bac-mang-ve-d1402245.html","locations":["Chạm 4"]},
+  "assets/cham-4-doi-song/hai-san-chan-cau-cua-viet.webp": {"caption":"Các món hải sản tại quán Chân Cầu Cửa Việt.","label":"Sovaba Travel","url":"https://sovaba.travel/blog/bai-viet-top-8-nha-hang-hai-san-bien-cua-viet-ngon-gia-re","locations":["Chạm 4"]},
 };
 
 const photoAliases = new Map();
