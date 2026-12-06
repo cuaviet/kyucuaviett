@@ -33,7 +33,7 @@ const photoCatalog = {
   "assets/cham-3-wood-cv.webp": {"caption":"Thuyền gỗ nhỏ cùng ngư cụ bên bờ sông.","label":"Ảnh do đội KHKT CHẠM CỬA VIỆT cung cấp.","locations":["Chạm 3"]},
   "assets/cham-3-steel-cv.webp": {"caption":"Tàu cá vỏ thép tại Quảng Trị.","label":"Báo Nhân Dân","url":"https://nhandan.vn/quang-tri-ban-giao-tau-vo-thep-dau-tien-dong-moi-theo-nghi-dinh-67cp-post259395.html","locations":["Chạm 3"]},
   "assets/cham-3-cau-cua-viet.webp": {
-    "caption": "Cầu Cửa Việt bắc qua sông Thạch Hãn (sông Hiếu).",
+    "caption": "Cầu Cửa Việt bắc qua sông Thạch Hãn.",
     "label": "Ảnh do nhóm dự án CHẠM CỬA VIỆT cung cấp.",
     "locations": ["Chạm 3"]
   },
@@ -72,7 +72,7 @@ const photoCatalog = {
   "assets/cang-ca.webp": {
     "label": "Thiên Sơn / XANH EWEC, 02/07/2021 (ngày đăng)",
     "url": "https://xanhx.vn/media/mot-som-mai-hoi-ha-o-cang-ca-lon-nhat-quang-tri-10719.html",
-    "caption": "Nhịp sống rạng sáng tại cảng cá Cửa Việt, bờ Nam cửa sông Thạch Hãn (sông Hiếu) (xã Triệu An, huyện Triệu Phong theo địa danh khi bài đăng).",
+    "caption": "Nhịp sống rạng sáng tại cảng cá Cửa Việt, bờ Nam cửa sông Thạch Hãn (xã Triệu An, huyện Triệu Phong theo địa danh khi bài đăng).",
     "locations": [
       "Trang chủ",
       "Chạm 4"
@@ -368,7 +368,7 @@ Object.assign(photoCatalog, {
   "assets/tu-lieu-dia-phuong/Cua_Viet_05.jpg": {"caption":"Bia tưởng niệm các liệt sĩ và đồng bào hy sinh trong trận bom B52 ở thôn Điềm Hà Hạ.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_13.jpg": {"caption":"Hình ảnh làng xóm bốc cháy trong tư liệu Gio Mai.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_17.jpg": {"caption":"Đội thuyền vận chuyển phục vụ chiến dịch giải phóng Quảng Trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
-  "assets/tu-lieu-dia-phuong/Cua_Viet_20.jpg": {"caption":"Tư liệu về trận địa Bạch Đằng trên sông Hiếu.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_20.jpg": {"caption":"Tư liệu về trận địa Bạch Đằng trên tuyến đường thủy Cửa Việt – Đông Hà.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_21.jpg": {"caption":"Lực lượng địa phương và Đặc công Lữ đoàn 126 Hải quân.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_22.jpg": {"caption":"Ban chỉ huy kiểm tra công tác xây dựng trận địa.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_23.jpg": {"caption":"Công tác chuẩn bị trước khi bước vào chiến dịch.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
@@ -386,7 +386,7 @@ Object.assign(photoCatalog, {
   "assets/tu-lieu-doan-126/30.webp": {"caption":"Nhân dân huyện Gio Linh, tỉnh Quảng Trị đưa cán bộ Đoàn 126 qua sông đánh tàu địch.","label":"Ảnh tư liệu số 30 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
   "assets/tu-lieu-doan-126/32.webp": {"caption":"Chị Lành, du kích xã Do Hà, Gio Linh, Quảng Trị che dấu cán bộ, chiến sĩ Đoàn 126 tại cơ sở cách mạng tại Gio Linh.","label":"Ảnh tư liệu số 32 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
   "assets/tu-lieu-doan-126/33.webp": {"caption":"Tổ du kích xã Gio Linh, Quảng Trị phối hợp với chiến sĩ Đoàn 126 vận chuyển vũ khí đi đánh địch, năm 1968 - 1972.","label":"Ảnh tư liệu số 33 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/50.webp": {"caption":"Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó, trận đánh tiêu biểu ngày 01/02/1968 đã làm nên một “Bạch Đằng trên sông Hiếu”. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.","label":"Ảnh tư liệu số 50 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/50.webp": {"caption":"Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó có trận đánh tiêu biểu ngày 01/02/1968. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.","label":"Ảnh tư liệu số 50 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
   "assets/tu-lieu-doan-126/51.webp": {"caption":"Đồng chí Phó Đô đốc Nguyễn Văn Tình, Anh hùng LLVTND, nguyên UVBCHTW Đảng, UVĐUQSTW, Bí thư Đảng ủy, Chính ủy Quân chủng Hải quân, nguyên Đoàn trưởng Đoàn 126 cùng các đại biểu và bà con nhân dân huyện Gio Linh tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Ảnh tư liệu số 51 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
   "assets/tu-lieu-doan-126/211.webp": {"caption":"Các AHLLVTND của Lữ đoàn Đặc công Hải quân 126 kể truyện truyền thống tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Ảnh tư liệu số 211 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]}
 });

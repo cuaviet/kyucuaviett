@@ -196,11 +196,11 @@ document.addEventListener('submit', event => {
 });
 
 const geographicTopics = [
-  ['Sông Thạch Hãn (sông Hiếu)', 'Dòng sông dẫn nước từ đất liền về Cửa Việt rồi đổ ra biển Đông. Đường thủy gắn vùng cửa biển với các địa bàn ở phía trong.', {
+  ['Sông Thạch Hãn', 'Dòng sông dẫn nước từ đất liền về Cửa Việt rồi đổ ra biển Đông. Đường thủy gắn vùng cửa biển với các địa bàn ở phía trong.', {
     src: 'assets/toan-canh-cua-viet.webp',
     width: 1440,
     height: 704,
-    caption: 'Cửa sông Thạch Hãn (sông Hiếu) tại Cửa Việt nhìn từ trên cao.'
+    caption: 'Cửa sông Thạch Hãn tại Cửa Việt nhìn từ trên cao.'
   }],
   ['Cảng Cửa Việt', 'Vị trí ở cửa sông giúp cảng kết nối vận tải đường biển, vận chuyển hàng hóa và dịch vụ phục vụ kinh tế địa phương.', {
     src: 'assets/bao-chi/congluan-ho-dan-song-mon.webp',
@@ -220,7 +220,7 @@ const geographicTopics = [
   }]
 ];
 const geographyTimeline = [
-  ['Thời chúa Nguyễn', 'Năm 1558, đoàn thuyền của Nguyễn Hoàng đi qua Cửa Việt trước khi ông lập dinh ở Ái Tử. Từ cửa biển này, thuyền bè có thể theo sông Thạch Hãn (sông Hiếu) vào sâu trong đất liền.', null,
+  ['Thời chúa Nguyễn', 'Năm 1558, đoàn thuyền của Nguyễn Hoàng đi qua Cửa Việt trước khi ông lập dinh ở Ái Tử. Từ cửa biển này, thuyền bè có thể theo sông Thạch Hãn vào sâu trong đất liền.', null,
     { text: 'Ngô Thanh Long, “Chúa Nguyễn Hoàng... Hành trình “vạn đại””, Báo Quảng Trị, 09/09/2025', url: 'https://baoquangtri.vn/dat-va-nguoi-quang-tri/202509/chua-nguyen-hoang-hanh-trinh-van-dai-8682141/' }],
   ['Thời kỳ chiến tranh', 'Trong chiến tranh, cảng Cửa Việt giữ vị trí quan trọng trên tuyến đường thủy nối biển với vùng đất phía trong. Cuối tháng 1/1973, nơi đây diễn ra trận Cửa Việt, một dấu mốc trong lịch sử Quảng Trị.', null,
     { text: 'Nguyễn Xuân Vượng, “Trận Cửa Việt, trước và sau ngày ký Hiệp định Paris 27/01/1973”, Cục Văn thư và Lưu trữ nhà nước, 27/01/2023', url: 'https://www.archives.org.vn/gioi-thieu-tai-lieu-nghiep-vu/tran-cua-viet-truoc-va-sau-ngay-ky-hiep-dinh-paris-27-1-1973.htm' }],
@@ -711,7 +711,7 @@ stepMarkup = function (point) {
       <div class="station-quicklinks"><button class="btn btn-outline" data-action="step" data-step="6">Ghi lại cảm nhận</button><button class="btn btn-outline" data-action="step" data-step="4">Mở phần khám phá</button></div></div>`;
   }
   if (currentStep === 4 && id === 1) {
-    return `<div class="station-body"><h3>Nơi dòng sông gặp biển</h3><p>Cửa Việt nằm ở phía đông Quảng Trị, nơi sông Thạch Hãn (sông Hiếu) đổ ra biển Đông. Dòng sông nối các bến cảng với biển và gắn với sinh kế của cư dân hai bên bờ.</p>
+    return `<div class="station-body"><h3>Nơi dòng sông gặp biển</h3><p>Cửa Việt nằm ở phía đông Quảng Trị, nơi sông Thạch Hãn đổ ra biển Đông. Dòng sông nối các bến cảng với biển và gắn với sinh kế của cư dân hai bên bờ.</p>
       ${topicMarkup(geographicTopics)}
       <h4>Cửa Việt qua các thời kỳ</h4>${topicMarkup(geographyTimeline)}
       <h4>Xã Cửa Việt sau sáp nhập năm 2025</h4>
