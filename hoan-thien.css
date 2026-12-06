@@ -1214,17 +1214,70 @@ html.w3d-is-night body:not(.on-hero) .site-header .brand {
   color: #176283;
 }
 
-#step-panel .interview-photo-section--archive .interview-photo-grid--archive {
+/* Dùng chung hàng ảnh và khoảng cách trong năm Chạm. */
+#step-panel :is(.station-gallery, .tl126-grid, .interview-photo-grid, .creative-photo-items) {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 2.2vw, 18px);
+  gap: clamp(12px, 2vw, 18px);
+  align-items: stretch;
+  margin-block: 16px;
+}
+
+#step-panel :is(.station-gallery, .tl126-grid, .interview-photo-grid, .creative-photo-items) > figure {
+  min-width: 0;
+  margin: 0;
+}
+
+#step-panel :is(.station-gallery, .tl126-grid) > figure:only-child {
+  grid-column: 1 / -1;
+  width: min(100%, 660px);
+  justify-self: center;
+}
+
+#step-panel :is(.station-gallery, .tl126-grid, .interview-photo-grid) > figure > a:has(> img) {
+  display: block;
+}
+
+#step-panel :is(.station-gallery, .tl126-grid, .station-table--photos) img,
+#step-panel .creative-photo-card > img,
+#step-panel .interview-photo-grid:not(.interview-photo-grid--archive) img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #edf3f3;
+}
+
+#step-panel .station-craft-photos img {
+  aspect-ratio: 4 / 3 !important;
+  object-fit: cover;
+}
+
+#step-panel .station-food-photos img {
+  object-fit: cover;
+}
+
+#step-panel .tl126-history-pair img {
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+
+#step-panel .tl126-monument-pair img {
+  object-fit: cover;
 }
 
 #step-panel .interview-photo-grid--archive .interview-archive-card > a {
-  display: block;
   aspect-ratio: 4 / 3;
   height: auto;
   padding: 8px;
   background: #edf3f3;
+}
+
+#step-panel .interview-photo-section--archive[aria-labelledby^="quyen-photo-heading-"] .interview-archive-card > a {
+  aspect-ratio: 3 / 4;
 }
 
 #step-panel .interview-photo-grid--archive .interview-archive-card img {
@@ -1232,15 +1285,29 @@ html.w3d-is-night body:not(.on-hero) .site-header .brand {
   width: 100%;
   height: 100%;
   max-height: none;
+  padding: 0;
   object-fit: contain;
 }
 
-@media (max-width: 420px) {
-  #step-panel .interview-photo-section--archive .interview-photo-grid--archive {
-    grid-template-columns: minmax(0, 1fr);
+#step-panel :is(.station-gallery, .tl126-grid, .interview-photo-grid) figcaption {
+  text-align: left;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+#step-panel .station-monument:not(.station-gallery .station-monument) {
+  max-width: 100%;
+  margin: 18px auto;
+}
+
+@media (min-width: 850px) {
+  #step-panel .station-food-photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-#step-panel .interview-photo-section--archive[aria-labelledby^="quyen-photo-heading-"] .interview-archive-card > a {
-  aspect-ratio: 3 / 4;
+@media (max-width: 480px) {
+  #step-panel :is(.station-gallery, .tl126-grid, .interview-photo-grid, .creative-photo-items) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
