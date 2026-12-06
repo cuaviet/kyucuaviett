@@ -170,10 +170,13 @@ compactSteps.addEventListener?.('change', labelStepPanel);
 function visibleStepMarkup(point) {
   // All reading sections are visible when their step opens.
   const markup = stepMarkup(point)
+    .split(/(<details\b[^>]*\bdata-history-place[^>]*>[\s\S]*?<\/details>)/i)
+    .map((part, index) => index % 2 ? part : part
     .replace(/<details\b([^>]*)>/gi, '<section$1>')
     .replace(/<\/details>/gi, '</section>')
     .replace(/<summary\b[^>]*>/gi, '<h4>')
-    .replace(/<\/summary>/gi, '</h4>');
+    .replace(/<\/summary>/gi, '</h4>'))
+    .join('');
   if (currentStep !== 4 || ![2, 4].includes(point.id)) return markup;
 
   const template = document.createElement('template');
