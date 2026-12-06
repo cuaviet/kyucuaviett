@@ -221,10 +221,10 @@ function chamTwoLocalHistory() {
     {
       title: 'Rú Hoàng Hà — địa danh trong ký ức kháng chiến',
       id: 'ru-hoang-ha',
-      record: 'Phụ lục III, Nghị quyết 17/2013/NQ-HĐND tỉnh Quảng Trị, trang 72 Công báo. Mục số 2 của huyện Gio Linh ghi Rú Hoàng Hà là di tích lịch sử xã Gio Việt, được công nhận theo Quyết định 707/QĐ-UB ngày 12/7/1996',
+      record: 'Lý lịch di tích Rú Hoàng Hà',
+      pdf: 'assets/ho-so-di-tich/ru-hoang-ha.pdf',
       text: 'Rú Hoàng Hà được ghi nhận là di tích lịch sử tại xã Gio Việt cũ trong danh mục của HĐND tỉnh Quảng Trị. Bài viết của Báo Quân đội nhân dân về Cửa Việt năm 1968 cũng nhắc đến khu rú và làng Hoàng Hà. Địa danh này mở thêm một góc nhìn về lịch sử vùng cửa biển trước dấu mốc năm 1973.',
       sources: [
-        ['Danh mục di tích của HĐND tỉnh Quảng Trị, Phụ lục III (PDF, trang 11)', heritageRegister + '#page=11'],
         ['Báo Quân đội nhân dân — Quyết chiến bên bờ sông Cửa Việt', 'https://www.qdnd.vn/phong-su-dieu-tra/phong-su/quyet-chien-ben-bo-song-cua-viet-449178']
       ]
     },
