@@ -1,4 +1,8 @@
-function placeStationPhotos(fragment, headingText, gallery) {
+function placeStationPhotos(fragment, headingText, gallery, before) {
+  if (before) {
+    before.insertAdjacentHTML('beforebegin', gallery);
+    return;
+  }
   const headings = [...fragment.querySelectorAll('h3, h4')];
   const heading = headings.find(item => item.textContent.includes(headingText)) || headings[0];
   if (!heading) return;
@@ -113,14 +117,15 @@ function placeStationPhotos(fragment, headingText, gallery) {
     [
       [
         7,
-        "Đồng chí Nguyễn Phú Trọng thăm và làm việc tại Gio Hải.",
+        "Đồng chí Nguyễn Phú Trọng, Ủy viên Bộ Chính trị, Chủ tịch Quốc hội, về thăm và làm việc tại xã Gio Hải (nay thuộc xã Cửa Việt).",
         "hai"
       ],
       [
         8,
-        "Đồng chí Trần Đức Lương thăm và tặng quà Mẹ Việt Nam Anh hùng tại Gio Hải.",
+        "Đồng chí Trần Đức Lương, Ủy viên Bộ Chính trị, Chủ tịch nước, về thăm và tặng quà Mẹ Việt Nam anh hùng Bùi Thị Con, xã Gio Hải, ngày 25/4/2003.",
         "hai"
-      ]
+      ],
+      [null, "Thế hệ trẻ dâng hương tưởng niệm, tri ân các anh hùng liệt sĩ – tiếp nối truyền thống “Uống nước nhớ nguồn”.", "Ảnh tư liệu do nhóm dự án cung cấp", { src: "assets/cham-4-doi-song/hoc-sinh-dang-huong.webp" }]
     ]
   ],
   [
@@ -230,10 +235,11 @@ function placeStationPhotos(fragment, headingText, gallery) {
           <a href="${src}" target="_blank" rel="noopener" aria-label="Mở ảnh lớn: ${esc(caption)}">
             <img src="${src}" alt="${esc(caption)}" loading="lazy" decoding="async" style="height:auto;object-fit:contain">
           </a>
-          <figcaption>${esc(caption)} <small class="photo-reference">${article ? `<a href="${esc(article.url)}" target="_blank" rel="noopener noreferrer">${esc(book)}</a>` : esc(source)}</small></figcaption>
+          <figcaption>${esc(caption)} <small class="photo-reference">${article?.url ? `<a href="${esc(article.url)}" target="_blank" rel="noopener noreferrer">${esc(book)}</a>` : esc(article ? book : source)}</small></figcaption>
         </figure>`;
       }).join('');
-      placeStationPhotos(template.content, headings[title], '<div class="station-gallery">' + figures + '</div>');
+      const before = title === 'Văn hóa tri ân' ? template.content.querySelector('[data-tribute-message]') : null;
+      placeStationPhotos(template.content, headings[title], '<div class="station-gallery">' + figures + '</div>', before);
     }
     return template.innerHTML;
   };
