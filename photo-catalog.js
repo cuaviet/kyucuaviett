@@ -14,8 +14,6 @@ const photoCatalog = {
   "assets/cham-4-nong-nghiep/cham-soc-rau.jpg": {"caption":"Người dân chăm sóc rau trên luống.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 4"]},
   "assets/bao-chi/ttxvn-ha-tang-cang-ca-bac-cua-viet.jpg": {"caption":"Khu neo đậu tránh trú bão kết hợp cảng cá Bắc Cửa Việt, tháng 5/2025.","label":"Nguyên Lý, TTXVN","url":"https://vnanet.vn/vi/anh/anh-thoi-su-trong-nuoc-1014/quang-tri-gap-rut-hoan-thanh-cac-du-an-ha-tang-nghe-ca-8062109.html","locations":["Chạm 4"]},
   "assets/cham-3-anh-tu-lieu/chung-nhan-ho-gia-gao.jpg": {"caption":"Giấy chứng nhận Hò giã gạo ở Quảng Trị được đưa vào Danh mục di sản văn hóa phi vật thể quốc gia, ngày 14/02/2023.","label":"Bộ Văn hóa, Thể thao và Du lịch · Quyết định số 216/QĐ-BVHTTDL.","locations":["Chạm 3"]},
-  "assets/cham-3-anh-tu-lieu/ong-vo-linh-quyen-chan-dung.webp": {"caption":"Ảnh chân dung ông Võ Linh Quyền.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 1","Chạm 3"]},
-  "assets/cham-3-anh-tu-lieu/ong-vo-linh-quyen-bang-khen.webp": {"caption":"Bằng khen, giấy khen và thiệp mừng thọ của ông Võ Linh Quyền.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 1","Chạm 3"]},
   "assets/cham-3-anh-tu-lieu/me-tran-thi-lanh-thoi-tre.jpg": {
     "caption": "Mệ Trần Thị Lành thời trẻ.",
     "label": "Ảnh tư liệu do nhóm dự án cung cấp.",

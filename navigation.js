@@ -95,12 +95,6 @@ function mePhotoGallery() {
     'Những tấm ảnh, giấy chứng nhận và kỷ niệm do nhóm dự án sưu tầm, ghi lại. Chọn ảnh để xem nguyên bản.');
 }
 
-function quyenPhotoGallery(videoKey) {
-  return interviewArchiveGallery(
-    [["ong-vo-linh-quyen-chan-dung.webp","Ảnh chân dung ông Võ Linh Quyền."],["ong-vo-linh-quyen-bang-khen.webp","Bằng khen, giấy khen và thiệp mừng thọ của ông Võ Linh Quyền."]],
-    `quyen-photo-heading-${videoKey}`, 'Ảnh tư liệu về ông Võ Linh Quyền');
-}
-
 function interviewArchiveGallery(photos, headingId, title, intro = '') {
   return `<section class="interview-photo-section interview-photo-section--archive" aria-labelledby="${esc(headingId)}">
     <h4 id="${esc(headingId)}">${esc(title)}</h4>
@@ -584,10 +578,6 @@ function initPlayer(container) {
     if (key === 'cham-3-quyen') {
       const oldPhotos = container.previousElementSibling;
       if (oldPhotos && oldPhotos.classList.contains('war-old-media')) oldPhotos.remove();
-    }
-    if (key === 'cham-1' || key === 'cham-3-quyen') {
-      const galleryId = `quyen-photo-heading-${key}`;
-      if (!document.getElementById(galleryId)) container.insertAdjacentHTML('afterend', quyenPhotoGallery(key));
     }
     const title = container.dataset.videoTitle;
     if (clips.length === 1 && /^[\w-]{10,100}$/.test(clips[0].driveId || '')) {
