@@ -91,9 +91,20 @@ function mePhotoGallery() {
     ['ba-tu-lieu-bang-khen.webp', 'Bằng khen của Ủy ban Nhân dân Cách mạng tỉnh Quảng Trị trong bộ tư liệu được lưu giữ'],
     ['ba-tu-lieu-giay-chung-nhan.webp', 'Những giấy chứng nhận danh hiệu Dũng sĩ trong bộ tư liệu']
   ];
-  return `<section class="interview-photo-section interview-photo-section--archive" aria-labelledby="cham-two-me-photo-heading">
-    <h4 id="cham-two-me-photo-heading">Hình ảnh tư liệu từ cuộc gặp gỡ người kể chuyện</h4>
-    <p>Những tấm ảnh, giấy chứng nhận và kỷ niệm do nhóm dự án sưu tầm, ghi lại. Chọn ảnh để xem nguyên bản.</p>
+  return interviewArchiveGallery(photos, 'cham-two-me-photo-heading', 'Hình ảnh tư liệu từ cuộc gặp gỡ người kể chuyện',
+    'Những tấm ảnh, giấy chứng nhận và kỷ niệm do nhóm dự án sưu tầm, ghi lại. Chọn ảnh để xem nguyên bản.');
+}
+
+function quyenPhotoGallery() {
+  return interviewArchiveGallery(
+    [["ong-vo-linh-quyen-chan-dung.webp","Ảnh chân dung ông Võ Linh Quyền."],["ong-vo-linh-quyen-bang-khen.webp","Bằng khen, giấy khen và thiệp mừng thọ của ông Võ Linh Quyền."]],
+    'cham-one-quyen-photo-heading', 'Ảnh tư liệu về ông Võ Linh Quyền');
+}
+
+function interviewArchiveGallery(photos, headingId, title, intro = '') {
+  return `<section class="interview-photo-section interview-photo-section--archive" aria-labelledby="${esc(headingId)}">
+    <h4 id="${esc(headingId)}">${esc(title)}</h4>
+    ${intro ? `<p>${esc(intro)}</p>` : ''}
     <div class="interview-photo-grid interview-photo-grid--archive">${photos.map(([name, description]) =>
       `<figure class="interview-archive-card"><a href="assets/cham-3-anh-tu-lieu/${name}" target="_blank" rel="noopener noreferrer" aria-label="Xem lớn: ${esc(description)}"><img src="assets/cham-3-anh-tu-lieu/${name}" alt="${esc(description)}" loading="lazy"></a><figcaption>${esc(description)}</figcaption></figure>`).join('')}</div>
   </section>`;
@@ -648,6 +659,7 @@ stepMarkup = function (point) {
   if (currentStep === 3) {
     return `<div class="station-body"><h3>Nghe người thật kể</h3>
       ${mediaShell('cham-' + id, videoTitles[id] || 'Nghe người thật kể — Chạm ' + two(id))}
+      ${id === 1 ? quyenPhotoGallery() : ''}
       <div class="station-quicklinks"><button class="btn btn-outline" data-action="step" data-step="6">Ghi lại cảm nhận</button><button class="btn btn-outline" data-action="step" data-step="4">Mở phần khám phá</button></div></div>`;
   }
   if (currentStep === 4 && id === 1) {

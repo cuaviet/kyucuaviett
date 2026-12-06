@@ -1240,3 +1240,7 @@ html.w3d-is-night body:not(.on-hero) .site-header .brand {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+#step-panel .interview-photo-section--archive[aria-labelledby="cham-one-quyen-photo-heading"] .interview-archive-card > a {
+  aspect-ratio: 3 / 4;
+}
