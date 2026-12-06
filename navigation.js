@@ -331,7 +331,17 @@ let historyPdfModule;
 async function renderHistoryPdf(viewer) {
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
-  const pdfUrl = viewer.dataset.historyPdf + '?v=20261206-can-thang';
+  const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-scan-chuan';
+  const actions = document.createElement('p');
+  actions.className = 'station-quicklinks';
+  const openPdf = document.createElement('a');
+  openPdf.className = 'btn btn-outline';
+  openPdf.href = pdfUrl;
+  openPdf.target = '_blank';
+  openPdf.rel = 'noopener noreferrer';
+  openPdf.textContent = 'Mở hoặc tải PDF gốc đã chỉnh lý';
+  actions.append(openPdf);
+  viewer.prepend(actions);
   viewer.append(pages);
   try {
     const library = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
