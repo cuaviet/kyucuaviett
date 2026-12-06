@@ -259,7 +259,7 @@ function chamTwoLocalHistory() {
       <p>${esc(place.text)}</p>
       ${place.record ? `<p class="source-note">Hồ sơ: ${esc(place.record)}.</p>` : ''}
       ${place.sources?.length ? `<p class="source-note">Nguồn: ${place.sources.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join(' · ')}</p>` : ''}
-      ${place.pdf ? `<p><a class="btn btn-outline" href="${esc(place.pdf)}" target="_blank" rel="noopener noreferrer">Mở hồ sơ PDF</a></p>` : ''}
+      ${place.pdf ? `<iframe src="${esc(place.pdf)}#toolbar=0&amp;navpanes=0" title="Hồ sơ PDF ${esc(place.title)}" loading="lazy" style="display:block;width:100%;height:70vh;min-height:360px;border:0;border-radius:12px"></iframe>` : ''}
     </details>`).join('')}</div>
     <p class="source-note">Tên xã trong các tư liệu được giữ theo thời điểm công bố.</p>
   </section>`;
