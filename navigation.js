@@ -677,7 +677,7 @@ stepMarkup = function (point) {
   }
   if (currentStep === 4 && id === 2) {
     const copy = originalStationMarkup(point).split('<section class="discovery-video">')[0];
-    return `${copy}${chamTwoLocalHistory()}<h3 class="station-film-title">Tư liệu phim do Lữ đoàn Đặc công Hải quân 126 cung cấp</h3>${mediaShell('cham-2-tu-lieu', 'Tư liệu trận Cửa Việt năm 1973')}`;
+    return `${copy}<h3 class="station-film-title">Tư liệu phim do Lữ đoàn Đặc công Hải quân 126 cung cấp</h3>${mediaShell('cham-2-tu-lieu', 'Tư liệu trận Cửa Việt năm 1973')}${chamTwoLocalHistory()}`;
   }
   if (currentStep === 4 && id === 4) return chamFourDiscoveryMarkup(point);
   if (currentStep === 4 && id === 5) {
