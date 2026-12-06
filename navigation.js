@@ -255,7 +255,7 @@ function chamTwoLocalHistory() {
     {"title":"Địa điểm Trại tập trung Cửa Việt","pdf":"assets/ho-so-di-tich/trai-tap-trung-cua-viet.pdf","text":"Từ năm 1966 đến năm 1972, khu vực phía bắc cảng Cửa Việt, trải từ thôn Long Hà đến cảng, được dùng để dồn dân vào sinh sống tập trung. Hồ sơ ghi lại điều kiện sinh hoạt dưới sự kiểm soát và hoạt động bí mật của lực lượng cách mạng địa phương.","record":"Lý lịch di tích cấp tỉnh Địa điểm Trại tập trung Cửa Việt (2023)"}
   ];
   return `<section class="cham-two-local-history" aria-labelledby="cham-two-local-history-title">
-    <h3 id="cham-two-local-history-title">Những địa chỉ lưu giữ lịch sử Cửa Việt</h3>
+    <h3 class="history-section-heading" id="cham-two-local-history-title"><span class="history-section-number">2.</span> <span>Những địa chỉ lưu giữ lịch sử Cửa Việt</span></h3>
     <p>Dấu ấn địa phương còn nằm ở bến đò, khu rú và công trình của làng. Mỗi địa danh lưu giữ một câu chuyện về người dân nơi đây.</p>
     <div class="history-place-grid">${places.map(place => `<div data-history-place="${esc(place.id || '')}">
       <button type="button" class="history-place-button" data-open-history aria-haspopup="dialog">
