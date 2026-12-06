@@ -1127,6 +1127,9 @@ stepMarkup=function(p){
       <img src="assets/toan-canh-cua-viet.webp" srcset="assets/thumbs/toan-canh-cua-viet-800.webp 800w, assets/thumbs/toan-canh-cua-viet-1100.webp 1100w, assets/toan-canh-cua-viet.webp 1588w" sizes="(max-width: 960px) 92vw, 900px" width="1588" height="991" alt="Toàn cảnh cửa sông, cầu Cửa Việt và khu dân cư ven biển nhìn từ trên cao" loading="lazy" decoding="async">
     </div>
     <figcaption>Ảnh toàn cảnh do tài khoản KTSMAP Bùi Hải Giang đóng góp trên Google Maps.</figcaption>
+  </figure>` : p.id === 2 ? `<figure class="station-monument" data-original-caption>
+    <a href="assets/bao-chi/dai-chien-thang-ton-tao-baolaichau.webp" target="_blank" rel="noopener noreferrer"><img src="assets/bao-chi/dai-chien-thang-ton-tao-baolaichau.webp" alt="Đài Chiến thắng Đặc công Hải quân ở Cửa Việt" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;object-fit:contain;border-radius:14px"></a>
+    <figcaption>Lễ dâng hoa, dâng hương tại Đài Chiến thắng Đặc công Hải quân ở Cửa Việt. · <a href="https://baolaichau.vn/ninh-quoc-phong/hoan-thanh-cong-trinh-ton-tao-chinh-trang-tuong-dai-chien-thang-dac-cong-hai-quan-tai-cua-viet-1157850" target="_blank" rel="noopener noreferrer">Báo Lai Châu, 26/4/2025</a></figcaption>
   </figure>` : '';
   return `<h3>${p.title}</h3>${locationPhoto}${stationLocationMarkup(p.id)}${p.opening.map(t => `<p>${esc(t)}</p>`).join('')}${p.id === 1 ? '<div class="read-prompt"><strong>Mục tiêu của Chạm 1</strong><p>Bạn có thể chỉ ra cửa sông Thạch Hãn trên ảnh ngày nay và dùng một chi tiết từ mỗi ảnh để giải thích vai trò của đường thủy ở Cửa Việt qua hai thời điểm.</p></div>' : ''}`;
  }
