@@ -460,7 +460,7 @@ function formatTime(seconds) {
 const videoCaptions = {
   'cham-1': 'Lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-2': 'Phỏng vấn mệ Trần Thị Lành (bí danh Trần Thị Quyền), du kích từng hoạt động tại xã Cửa Việt (Gio Hải cũ) trong kháng chiến chống Mỹ. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn. Những ký ức được mệ chia sẻ là tư liệu quý để thế hệ trẻ tìm hiểu và trân trọng lịch sử quê hương.',
-  'cham-2-tu-lieu': 'Tư liệu phim do Lữ đoàn Đặc công Hải quân 126 cung cấp.',
+  'cham-2-tu-lieu': '',
   'cham-3-quyen': 'Ký ức chiến tranh qua lời kể của ông Võ Linh Quyền. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-4': 'Lời kể của bác Bùi Đình Chiến. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.',
   'cham-5': 'Lời kể của bạn Phan Thị Diệu Mơ, học sinh lớp 12A2. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.'
@@ -530,7 +530,7 @@ function initPlayer(container) {
     }
     const title = container.dataset.videoTitle;
     if (clips.length === 1 && /^[\w-]{10,100}$/.test(clips[0].driveId || '')) {
-      initDrivePlayer(container, clips[0].driveId, title, videoCaptions[key] || 'Video do nhóm dự án cung cấp.');
+      initDrivePlayer(container, clips[0].driveId, title, videoCaptions[key] ?? 'Video do nhóm dự án cung cấp.');
       return;
     }
     const choices = clips.length > 1 ? `<div class="station-chapters" role="group" aria-label="Chọn phần video">${clips.map((clip, i) =>
@@ -538,7 +538,7 @@ function initPlayer(container) {
     container.innerHTML = `<figure>${choices}<video controls playsinline preload="none" aria-label="${esc(title)}">Trình duyệt chưa hỗ trợ phát video.</video>
       <p class="media-notice" role="status" hidden>Video tạm thời chưa tải được. <button type="button" class="btn btn-outline">Thử lại</button></p>
       <div class="video-toolbar"><button type="button" class="btn btn-primary video-toggle">Phát video</button></div>
-      <figcaption>${videoCaptions[key] || 'Video tư liệu do nhóm dự án cung cấp.'}${clips.length > 1 ? ' Bạn có thể chuyển đến từng phần hoặc phát liên tục từ đầu.' : ''}</figcaption></figure>`;
+      <figcaption>${videoCaptions[key] ?? 'Video tư liệu do nhóm dự án cung cấp.'}${clips.length > 1 ? ' Bạn có thể chuyển đến từng phần hoặc phát liên tục từ đầu.' : ''}</figcaption></figure>`;
     const video = $('video', container);
     const notice = $('.media-notice', container);
     const toggle = $('.video-toggle', container);
@@ -677,7 +677,7 @@ stepMarkup = function (point) {
   }
   if (currentStep === 4 && id === 2) {
     const copy = originalStationMarkup(point).split('<section class="discovery-video">')[0];
-    return `${copy}${chamTwoLocalHistory()}<h3 class="station-film-title">Tư liệu trận Cửa Việt năm 1973</h3>${mediaShell('cham-2-tu-lieu', 'Tư liệu trận Cửa Việt năm 1973')}`;
+    return `${copy}${chamTwoLocalHistory()}<h3 class="station-film-title">Tư liệu phim do Lữ đoàn Đặc công Hải quân 126 cung cấp</h3>${mediaShell('cham-2-tu-lieu', 'Tư liệu trận Cửa Việt năm 1973')}`;
   }
   if (currentStep === 4 && id === 4) return chamFourDiscoveryMarkup(point);
   if (currentStep === 4 && id === 5) {
