@@ -1,0 +1,59 @@
+name: Publish individual historical PDFs
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-individual-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            assets/ho-so-di-tich
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf==1.26.7
+      - name: Split and verify all 12 PDFs
+        run: |
+          python - <<'PY'
+          import fitz, pathlib
+          root=pathlib.Path('assets/ho-so-di-tich')
+          src=fitz.open(root/'ho-so-di-tich-cua-viet-tong-hop.pdf')
+          names=['dinh-lang-mai-xa','ben-thuyen-lang-mai-xa','lang-tan-minh','nha-tho-ho-le','mieu-moc-bai','loi-thi','ru-hoang-ha','don-nhi-ha','tran-chong-can-diem-ha','tran-dia-xom-phuong','tran-danh-tau-xom-vung','trai-tap-trung-cua-viet']
+          counts=[12,20,10,16,25,24,22,20,20,30,20,35]
+          toc=src.get_toc()[1:]
+          assert len(toc)==len(names)==12 and len(src)==1+sum(counts)
+          dest=root/'scan-chuan'
+          dest.mkdir(exist_ok=True)
+          for i,(slug,n) in enumerate(zip(names,counts)):
+              start=toc[i][2]-1
+              end=toc[i+1][2]-1 if i+1<len(toc) else len(src)
+              assert end-start==n
+              out=fitz.open()
+              out.insert_pdf(src,from_page=start,to_page=end-1)
+              out.set_metadata({'title':toc[i][1],'subject':'Hồ sơ gốc – bản scan chỉnh lý','author':'CHẠM CỬA VIỆT'})
+              path=dest/(slug+'.pdf')
+              out.save(path,garbage=4,deflate=True)
+              out.close()
+              with fitz.open(path) as check:
+                  assert len(check)==n
+                  for j in (0,n-1):
+                      assert check[j].get_pixmap(matrix=fitz.Matrix(.5,.5)).width>0
+              print(slug,n,path.stat().st_size,flush=True)
+          PY
+      - name: Commit and publish individual PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ho-so-di-tich/scan-chuan/
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish 12 individual normalized historical PDFs"
+          git push origin HEAD:main
