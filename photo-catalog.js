@@ -1,5 +1,7 @@
 /* Hồ sơ ảnh biên tập của CHẠM CỬA VIỆT. Ngày đối chiếu 25/11/2026. */
 const photoCatalog = {
+  "assets/bao-chi/tsvn-ngu-dan-tren-tau-ca.jpg": {"caption":"Ngư dân vận chuyển hải sản trên tàu cá.","label":"VietNamNet, đăng lại trên Tạp chí Thủy sản Việt Nam","url":"https://thuysanvietnam.com.vn/ngu-dan-quang-tri-doi-moi-cong-nghe-de-thich-ung-bien-doi-khi-hau/","locations":["Chạm 4"]},
+  "assets/bao-chi/tmo-boc-do-ca-tai-ben.jpg": {"caption":"Ngư dân bốc dỡ cá từ tàu lên bến.","label":"LA, Tạp chí Thiên nhiên và Môi trường","url":"https://thiennhienmoitruong.vn/ngu-dan-quang-tri-doi-moi-cong-nghe-trong-khai-thac-thuy-san.html","locations":["Chạm 4"]},
   "assets/cham-4-nong-nghiep/thu-hoach-lua.jpg": {"caption":"Người dân thu hoạch lúa trên cánh đồng.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 4"]},
   "assets/cham-4-nong-nghiep/cham-soc-rau.jpg": {"caption":"Người dân chăm sóc rau trên luống.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 4"]},
   "assets/bao-chi/ttxvn-ha-tang-cang-ca-bac-cua-viet.jpg": {"caption":"Khu neo đậu tránh trú bão kết hợp cảng cá Bắc Cửa Việt, tháng 5/2025.","label":"Nguyên Lý, TTXVN","url":"https://vnanet.vn/vi/anh/anh-thoi-su-trong-nuoc-1014/quang-tri-gap-rut-hoan-thanh-cac-du-an-ha-tang-nghe-ca-8062109.html","locations":["Chạm 4"]},
