@@ -344,7 +344,10 @@ const photoCatalog = {
     "locations": [
       "Chạm 4"
     ]
-  }
+  },
+  "assets/cham-4-doi-song/sky-hai-san.webp": {"caption":"Bàn hải sản tại Sky Garden Cửa Tùng.","label":"Du Lịch 9","url":"https://dulich9.com/quan-an-ngon-o-quang-tri.html","locations":["Chạm 4"]},
+  "assets/cham-4-doi-song/sky-sashimi.webp": {"caption":"Sashimi bên bờ biển, trong bài giới thiệu Sky Garden Cửa Tùng.","label":"PasGo","url":"https://pasgo.vn/kham-pha/top-quan-an-ngon-o-quang-tri-1688","locations":["Chạm 4"]},
+  "assets/cham-4-doi-song/sky-hai-san-cua-tung.webp": {"caption":"Tôm, hàu và các món hải sản trong bài giới thiệu ẩm thực Cửa Tùng.","label":"Du Lịch Việt Nam · ảnh minh họa","url":"https://dulichvietnam.com.vn/du-lich-cua-tung-quang-tri.html","locations":["Chạm 4"]}
 };
 
 const photoAliases = new Map();
