@@ -331,7 +331,7 @@ let historyPdfModule;
 async function renderHistoryPdf(viewer) {
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
-  const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-dung-chieu-v2';
+  const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-hoso-xoay-chuan-v3';
   const actions = document.createElement('p');
   actions.className = 'station-quicklinks';
   const openPdf = document.createElement('a');
@@ -355,9 +355,15 @@ async function renderHistoryPdf(viewer) {
     for (let number = 1; number <= pdf.numPages; number++) {
       if (!viewer.isConnected) break;
       const page = await pdf.getPage(number);
-      const original = page.getViewport({ scale: 1 });
+      // The scan image in these specific pages is inverted; the PDF normally
+      // already carries /Rotate 180. Explicitly preserve the correction in PDF.js
+      // even if an earlier copy without rotation metadata was cached.
+      const knownInverted = (pdfUrl.includes('/lang-tan-minh.pdf') && (number === 3 || number === 7)) ||
+        (pdfUrl.includes('/don-nhi-ha.pdf') && number === 11);
+      const rotation = knownInverted ? 180 : page.rotate;
+      const original = page.getViewport({ scale: 1, rotation });
       const width = Math.min((viewer.clientWidth || 700) * Math.min(devicePixelRatio, 2), 1200);
-      const viewport = page.getViewport({ scale: width / original.width });
+      const viewport = page.getViewport({ scale: width / original.width, rotation });
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
