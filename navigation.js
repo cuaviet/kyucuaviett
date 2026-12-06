@@ -257,15 +257,17 @@ function chamTwoLocalHistory() {
   return `<section class="cham-two-local-history" aria-labelledby="cham-two-local-history-title">
     <h3 id="cham-two-local-history-title">Những địa chỉ lưu giữ lịch sử Cửa Việt</h3>
     <p>Dấu ấn địa phương còn nằm ở bến đò, khu rú và công trình của làng. Mỗi địa danh lưu giữ một câu chuyện về người dân nơi đây.</p>
-    <div class="station-topics">${places.map(place => `<section class="timeline-entry" data-history-place="${esc(place.id || '')}">
-      <h4><button type="button" class="text-btn" data-open-history aria-haspopup="dialog">${esc(place.title)}</button></h4>
+    <div class="history-place-grid">${places.map(place => `<div data-history-place="${esc(place.id || '')}">
+      <button type="button" class="history-place-button" data-open-history aria-haspopup="dialog">
+        <span>${esc(place.title)}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
       <div data-history-body hidden>
       <p>${esc(place.text)}</p>
       ${place.record ? `<p class="source-note">Hồ sơ: ${esc(place.record)}.</p>` : ''}
       ${place.sources?.length ? `<p class="source-note">Nguồn: ${place.sources.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join(' · ')}</p>` : ''}
       ${place.pdf ? `<div data-history-pdf="${esc(place.pdf)}"><p role="status">Đang chuẩn bị các trang hồ sơ…</p></div>` : ''}
       </div>
-    </section>`).join('')}</div>
+    </div>`).join('')}</div>
     <p class="source-note">Tư liệu do Phòng Văn hóa – Xã hội xã Cửa Việt cung cấp.</p>
   </section>`;
 }
