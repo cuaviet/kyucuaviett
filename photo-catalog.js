@@ -344,24 +344,6 @@ const photoCatalog = {
     "locations": [
       "Chạm 4"
     ]
-  },
-  "assets/cham-4-mon-an-to-ca-mu.webp": {
-    "caption": "Tô cá mú, món hải sản ở Cửa Việt dịp Tết 2022.",
-    "label": "Phương Huy, Wikimedia Commons · bản thu nhỏ",
-    "url": "https://commons.wikimedia.org/wiki/File:M%C3%B3n_%C4%83n_C%E1%BB%ADa_Vi%E1%BB%87t,_T%E1%BA%BFt_2022_(t%C3%B4_2_kh%E1%BB%A9a_c%C3%A1_m%C3%BA).jpg",
-    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "locations": [
-      "Chạm 4"
-    ]
-  },
-  "assets/cham-4-mon-an-chao-ca-mu.webp": {
-    "caption": "Cháo cá mú, món ăn làng biển ở Cửa Việt dịp Tết 2022.",
-    "label": "Phương Huy, Wikimedia Commons · bản thu nhỏ",
-    "url": "https://commons.wikimedia.org/wiki/File:M%C3%B3n_%C4%83n_C%E1%BB%ADa_Vi%E1%BB%87t,_T%E1%BA%BFt_2022_(t%C3%B4_ch%C3%A1o_c%C3%A1_m%C3%BA)_(3).jpg",
-    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "locations": [
-      "Chạm 4"
-    ]
   }
 };
 
