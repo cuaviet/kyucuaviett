@@ -1256,6 +1256,19 @@ html.w3d-is-night body:not(.on-hero) .site-header .brand {
   object-fit: cover;
 }
 
+#step-panel .station-gallery img.tribute-crop {
+  aspect-ratio: 9 / 10;
+  object-fit: cover;
+}
+
+#step-panel .station-gallery img.tribute-crop--incense {
+  object-position: 57% 50%;
+}
+
+#step-panel .station-gallery img.tribute-crop--memorial {
+  object-position: 50% 84%;
+}
+
 #step-panel .station-food-photos img {
   object-fit: cover;
 }

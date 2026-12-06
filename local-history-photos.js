@@ -125,7 +125,8 @@ function placeStationPhotos(fragment, headingText, gallery, before) {
         "Đồng chí Trần Đức Lương, Ủy viên Bộ Chính trị, Chủ tịch nước, về thăm và tặng quà Mẹ Việt Nam anh hùng Bùi Thị Con, xã Gio Hải, ngày 25/4/2003.",
         "hai"
       ],
-      [null, "Thế hệ trẻ dâng hương tưởng niệm, tri ân các anh hùng liệt sĩ – tiếp nối truyền thống “Uống nước nhớ nguồn”.", "Ảnh tư liệu do nhóm dự án cung cấp", { src: "assets/cham-4-doi-song/hoc-sinh-dang-huong.webp" }]
+      [null, "Thế hệ trẻ dâng hương tưởng niệm, tri ân các anh hùng liệt sĩ – tiếp nối truyền thống “Uống nước nhớ nguồn”.", "Ảnh tư liệu do nhóm dự án cung cấp", { src: "assets/cham-4-doi-song/hoc-sinh-dang-huong.webp", crop: "incense" }],
+      [null, "Học sinh chụp ảnh lưu niệm cùng các đại biểu tại Đài chiến thắng Cửa Việt.", "Ảnh tư liệu do nhóm dự án cung cấp", { src: "assets/cham-4-doi-song/hoc-sinh-tai-dai-chien-thang-cua-viet.jpg", crop: "memorial" }]
     ]
   ],
   [
@@ -233,7 +234,7 @@ function placeStationPhotos(fragment, headingText, gallery, before) {
           : 'Nguồn: ' + books[book] + '.';
         return `<figure class="station-monument" data-original-caption>
           <a href="${src}" target="_blank" rel="noopener" aria-label="Mở ảnh lớn: ${esc(caption)}">
-            <img src="${src}" alt="${esc(caption)}" loading="lazy" decoding="async" style="height:auto;object-fit:contain">
+            <img src="${src}" alt="${esc(caption)}" loading="lazy" decoding="async" ${article?.crop ? `class="tribute-crop tribute-crop--${article.crop}"` : 'style="height:auto;object-fit:contain"'}>
           </a>
           <figcaption>${esc(caption)} <small class="photo-reference">${article?.url ? `<a href="${esc(article.url)}" target="_blank" rel="noopener noreferrer">${esc(book)}</a>` : esc(article ? book : source)}</small></figcaption>
         </figure>`;
