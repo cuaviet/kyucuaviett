@@ -331,7 +331,7 @@ let historyPdfModule;
 async function renderHistoryPdf(viewer) {
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
-  const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-scan-chuan';
+  const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-dung-chieu-v2';
   const actions = document.createElement('p');
   actions.className = 'station-quicklinks';
   const openPdf = document.createElement('a');
