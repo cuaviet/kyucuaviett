@@ -175,7 +175,6 @@ const photoCatalog = {
     "label": "Viết Hảo, Báo Nhà báo và Công luận",
     "url": "https://congluan.vn/quang-tri-nhoc-nhan-nghe-lam-nuoc-mam-truyen-thong-post324831.html",
     "locations": [
-      "Chạm 3",
       "Chạm 4"
     ]
   },
@@ -229,6 +228,7 @@ const photoCatalog = {
     "label": "Lê Trường, XANH EWEC",
     "url": "https://xanhx.vn/du-lich-az/phong-su-anh-duoc-mua-ruoc-bien-21268.html",
     "locations": [
+      "Chạm 3",
       "Chạm 4"
     ]
   },
