@@ -19,7 +19,7 @@ def deskew(rgb):
     lines=cv2.HoughLinesP(edges,1,np.pi/1800,40,minLineLength=int(.11*crop.shape[1]),maxLineGap=14)
     if lines is None:return rgb
     angles=[]
-    for x1,y1,x2,y2 in lines[:,0]:
+    for x1,y1,x2,y2 in lines.reshape(-1,4):
         a=np.degrees(np.arctan2(y2-y1,x2-x1))
         a=(a+90)%180-90
         if abs(a)<7:angles.append(a)
@@ -43,7 +43,7 @@ for slug,title in items:
         if p.get_text().strip():
             out.insert_pdf(src,from_page=i,to_page=i,links=False)
             continue
-        pix=p.get_pixmap(matrix=fitz.Matrix(2.4,2.4),alpha=False)
+        pix=p.get_pixmap(matrix=fitz.Matrix(2.1,2.1),alpha=False)
         a=np.frombuffer(pix.samples,dtype=np.uint8).reshape(pix.height,pix.width,3)
         # The table of contents in the Đồn Nhĩ Hạ record (source page 19) is upside down.
         if slug=='don-nhi-ha' and i==18 and p.rotation==0:
@@ -56,7 +56,7 @@ for slug,title in items:
             if dark[int(.03*h):int(.13*h),int(.07*w):int(.22*w)].sum()>dark[int(.87*h):int(.97*h),int(.78*w):int(.93*w)].sum():
                 a=cv2.rotate(a,cv2.ROTATE_180)
         a=enhance(deskew(a))
-        ok,b=cv2.imencode('.jpg',cv2.cvtColor(a,cv2.COLOR_RGB2BGR),[cv2.IMWRITE_JPEG_QUALITY,89])
+        ok,b=cv2.imencode('.jpg',cv2.cvtColor(a,cv2.COLOR_RGB2BGR),[cv2.IMWRITE_JPEG_QUALITY,85])
         if not ok:raise RuntimeError('Image encoding failed')
         h,w=a.shape[:2]
         page=out.new_page(width=W if w<=h else H,height=H if w<=h else W)
