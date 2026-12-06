@@ -238,18 +238,19 @@ function chamTwoLocalHistory() {
     },
     {
       title: 'Nhà thờ họ Lê',
+      pdf: 'assets/ho-so-di-tich/nha-tho-ho-le.pdf',
       record: 'Lý lịch di tích cấp tỉnh Nhà thờ họ Lê (2021)',
       text: 'Nhà thờ họ Lê ở thôn Hoàng Hà là nơi thờ tự và sinh hoạt của dòng họ. Theo hồ sơ, chi bộ Linh Hà được thành lập tại đây ngày 10 tháng 1 năm 1946. Công trình được xếp hạng di tích lịch sử cấp tỉnh năm 1996.',
       sources: [['Danh mục di tích của HĐND tỉnh Quảng Trị, Phụ lục III (PDF, trang 12)', heritageRegister + '#page=12']]
     },
-    {"title":"Đình làng Mai Xá Chánh","text":"Đình làng Mai Xá Chánh là nơi thờ tự và sinh hoạt chung của cư dân làng Mai Xá. Hồ sơ giải thích tên Mai Xá Chánh dùng để phân biệt làng gốc với Mai Xá Thị, còn gọi là Phường Hàng. Câu chuyện tên làng cho thấy cách người dân gìn giữ ký ức về quá trình lập làng.","record":"Lý lịch di tích Đình làng Mai Xá"},
-    {"title":"Miếu Mộc Bài","text":"Miếu Mộc Bài là nơi thờ thành hoàng làng Nhĩ Trung. Theo hồ sơ, chi bộ xã Linh Phùng thành lập tại đây vào tháng 6 năm 1946. Trong giai đoạn 1968–1970, địa điểm này còn gắn với hoạt động hội họp và cất giữ tài liệu của lực lượng địa phương.","record":"Lý lịch di tích cấp tỉnh Miếu Mộc Bài (2022)"},
-    {"title":"Địa điểm Đồn Nhĩ Hạ","text":"Đồn Nhĩ Hạ là đồn do quân đội Pháp xây dựng tại thôn Nhĩ Hạ. Hồ sơ ghi lại cuộc tập kích đồn vào tháng 6 năm 1953 của du kích xã và bộ đội địa phương huyện Gio Linh.","record":"Lý lịch di tích cấp tỉnh Địa điểm Đồn Nhĩ Hạ (2021)"},
-    {"title":"Vụ thảm sát làng Tân Minh","text":"Hồ sơ ghi lại vụ thảm sát xảy ra ngày 15 tháng 10 năm 1947 và những mất mát của người dân làng Tân Minh. Tư liệu cũng kể về nguồn gốc của làng, vốn là xóm Lại An Đông, và quá trình hình thành tên gọi Tân Minh.","record":"Lý lịch di tích Vụ thảm sát làng Tân Minh"},
-    {"title":"Lòi Thị","text":"Lòi Thị nằm phía đông khu dân cư thôn Tân Minh. Nơi đây ghi dấu sự kiện ngày 2 tháng 5 năm 1957, khi một cuộc họp của chi bộ xã Gio Mỹ bị phát hiện. Hồ sơ ghi lại việc Bí thư chi bộ Nguyễn Đăng Lam cầm chân lực lượng bao vây để đồng đội thoát ra.","record":"Lý lịch di tích cấp tỉnh Lòi Thị (2022)"},
-    {"title":"Địa điểm ghi dấu trận chống càn thôn Diêm Hà","text":"Ngày 18 tháng 8 năm 1964, du kích xã Gio Hải chặn cuộc càn vào thôn Diêm Hà. Hồ sơ nêu ý nghĩa của trận đánh đối với việc bảo vệ người dân và lực lượng cách mạng ở vùng đông Gio Linh.","record":"Lý lịch di tích cấp tỉnh Địa điểm ghi dấu trận chống càn thôn Diêm Hà (2022)"},
-    {"title":"Địa điểm lưu niệm trận địa Xóm Phường","text":"Trận địa nằm ở Xóm Phường, thôn Nhĩ Trung, thuộc xã Gio Thành theo địa danh trong hồ sơ. Ngày 6 tháng 5 năm 1968, trận đánh tại đây gắn với nỗ lực bảo vệ vùng giải phóng và tuyến vận tải thủy Cửa Việt – Đông Hà.","record":"Lý lịch di tích Địa điểm lưu niệm trận địa Xóm Phường (2019)"},
-    {"title":"Địa điểm Trại tập trung Cửa Việt","text":"Từ năm 1966 đến năm 1972, khu vực phía bắc cảng Cửa Việt, trải từ thôn Long Hà đến cảng, được dùng để dồn dân vào sinh sống tập trung. Hồ sơ ghi lại điều kiện sinh hoạt dưới sự kiểm soát và hoạt động bí mật của lực lượng cách mạng địa phương.","record":"Lý lịch di tích cấp tỉnh Địa điểm Trại tập trung Cửa Việt (2023)"}
+    {"title":"Đình làng Mai Xá Chánh","pdf":"assets/ho-so-di-tich/dinh-lang-mai-xa.pdf","text":"Đình làng Mai Xá Chánh là nơi thờ tự và sinh hoạt chung của cư dân làng Mai Xá. Hồ sơ giải thích tên Mai Xá Chánh dùng để phân biệt làng gốc với Mai Xá Thị, còn gọi là Phường Hàng. Câu chuyện tên làng cho thấy cách người dân gìn giữ ký ức về quá trình lập làng.","record":"Lý lịch di tích Đình làng Mai Xá"},
+    {"title":"Miếu Mộc Bài","pdf":"assets/ho-so-di-tich/mieu-moc-bai.pdf","text":"Miếu Mộc Bài là nơi thờ thành hoàng làng Nhĩ Trung. Theo hồ sơ, chi bộ xã Linh Phùng thành lập tại đây vào tháng 6 năm 1946. Trong giai đoạn 1968–1970, địa điểm này còn gắn với hoạt động hội họp và cất giữ tài liệu của lực lượng địa phương.","record":"Lý lịch di tích cấp tỉnh Miếu Mộc Bài (2022)"},
+    {"title":"Địa điểm Đồn Nhĩ Hạ","pdf":"assets/ho-so-di-tich/don-nhi-ha.pdf","text":"Đồn Nhĩ Hạ là đồn do quân đội Pháp xây dựng tại thôn Nhĩ Hạ. Hồ sơ ghi lại cuộc tập kích đồn vào tháng 6 năm 1953 của du kích xã và bộ đội địa phương huyện Gio Linh.","record":"Lý lịch di tích cấp tỉnh Địa điểm Đồn Nhĩ Hạ (2021)"},
+    {"title":"Vụ thảm sát làng Tân Minh","pdf":"assets/ho-so-di-tich/lang-tan-minh.pdf","text":"Hồ sơ ghi lại vụ thảm sát xảy ra ngày 15 tháng 10 năm 1947 và những mất mát của người dân làng Tân Minh. Tư liệu cũng kể về nguồn gốc của làng, vốn là xóm Lại An Đông, và quá trình hình thành tên gọi Tân Minh.","record":"Lý lịch di tích Vụ thảm sát làng Tân Minh"},
+    {"title":"Lòi Thị","pdf":"assets/ho-so-di-tich/loi-thi.pdf","text":"Lòi Thị nằm phía đông khu dân cư thôn Tân Minh. Nơi đây ghi dấu sự kiện ngày 2 tháng 5 năm 1957, khi một cuộc họp của chi bộ xã Gio Mỹ bị phát hiện. Hồ sơ ghi lại việc Bí thư chi bộ Nguyễn Đăng Lam cầm chân lực lượng bao vây để đồng đội thoát ra.","record":"Lý lịch di tích cấp tỉnh Lòi Thị (2022)"},
+    {"title":"Địa điểm ghi dấu trận chống càn thôn Diêm Hà","pdf":"assets/ho-so-di-tich/tran-chong-can-diem-ha.pdf","text":"Ngày 18 tháng 8 năm 1964, du kích xã Gio Hải chặn cuộc càn vào thôn Diêm Hà. Hồ sơ nêu ý nghĩa của trận đánh đối với việc bảo vệ người dân và lực lượng cách mạng ở vùng đông Gio Linh.","record":"Lý lịch di tích cấp tỉnh Địa điểm ghi dấu trận chống càn thôn Diêm Hà (2022)"},
+    {"title":"Địa điểm lưu niệm trận địa Xóm Phường","pdf":"assets/ho-so-di-tich/tran-dia-xom-phuong.pdf","text":"Trận địa nằm ở Xóm Phường, thôn Nhĩ Trung, thuộc xã Gio Thành theo địa danh trong hồ sơ. Ngày 6 tháng 5 năm 1968, trận đánh tại đây gắn với nỗ lực bảo vệ vùng giải phóng và tuyến vận tải thủy Cửa Việt – Đông Hà.","record":"Lý lịch di tích Địa điểm lưu niệm trận địa Xóm Phường (2019)"},
+    {"title":"Địa điểm Trại tập trung Cửa Việt","pdf":"assets/ho-so-di-tich/trai-tap-trung-cua-viet.pdf","text":"Từ năm 1966 đến năm 1972, khu vực phía bắc cảng Cửa Việt, trải từ thôn Long Hà đến cảng, được dùng để dồn dân vào sinh sống tập trung. Hồ sơ ghi lại điều kiện sinh hoạt dưới sự kiểm soát và hoạt động bí mật của lực lượng cách mạng địa phương.","record":"Lý lịch di tích cấp tỉnh Địa điểm Trại tập trung Cửa Việt (2023)"}
   ];
   return `<section class="cham-two-local-history" aria-labelledby="cham-two-local-history-title">
     <h3 id="cham-two-local-history-title">Những địa chỉ lưu giữ lịch sử Cửa Việt</h3>
@@ -265,10 +266,11 @@ function chamTwoLocalHistory() {
   </section>`;
 }
 
-const directHistoryPdf = new URLSearchParams(location.search).get('ho-so') === 'mai-xa';
-if (directHistoryPdf) {
+const requestedHistoryPdf = new URLSearchParams(location.search).get('ho-so');
+const directHistoryPdf = requestedHistoryPdf === 'mai-xa' ? 'ben-thuyen-lang-mai-xa' : requestedHistoryPdf;
+if (directHistoryPdf && /^[a-z0-9-]+$/.test(directHistoryPdf)) {
   const openHistoryPdf = () => {
-    const details = document.querySelector('details[data-history-place]:has([data-history-pdf])');
+    const details = document.querySelector(`details[data-history-place]:has([data-history-pdf="assets/ho-so-di-tich/${directHistoryPdf}.pdf"])`);
     if (!details) return;
     historyPdfObserver.disconnect();
     details.open = true;
