@@ -550,7 +550,7 @@ stepMarkup = function (point) {
       ${topicMarkup(geographicTopics)}
       <h4>Cửa Việt qua các thời kỳ</h4>${topicMarkup(geographyTimeline)}
       <h4>Xã Cửa Việt sau sáp nhập năm 2025</h4>
-      <p>Ngày 16/6/2025, Ủy ban Thường vụ Quốc hội ban hành Nghị quyết số 1680/NQ-UBTVQH15. Theo khoản 30 Điều 1, toàn bộ địa bàn và dân cư của thị trấn Cửa Việt, xã Gio Mai và xã Gio Hải được hợp nhất thành xã Cửa Việt. Vì vậy, khi đọc ảnh và sách lịch sử trên website, em vẫn gặp tên Gio Mai và Gio Hải trong chú thích tư liệu xưa.</p>
+      <p>Ngày 16/6/2025, Ủy ban Thường vụ Quốc hội ban hành Nghị quyết số 1680/NQ-UBTVQH15. Theo khoản 30 Điều 1, toàn bộ địa bàn và dân cư của thị trấn Cửa Việt, xã Gio Mai và xã Gio Hải được hợp nhất thành xã Cửa Việt. Vì vậy, khi đọc ảnh và sách lịch sử trên website, bạn vẫn gặp tên Gio Mai và Gio Hải trong chú thích tư liệu xưa.</p>
       <p>Sau sáp nhập, xã có hơn 50 km², trên 27.000 người và <button type="button" class="text-btn" data-action="village-list" aria-haspopup="dialog">11 địa bàn dân cư</button>. Theo bài tổng quan của xã, trụ sở UBND xã đặt tại trụ sở cũ của thị trấn Cửa Việt. Hai bãi tắm Cửa Việt và Gio Hải là những điểm du lịch của địa phương.</p>
       <section class="timeline-entry"><h4>Mục tiêu phát triển đến năm 2030</h4>
         <p><strong>Kinh tế.</strong> Xã đặt mục tiêu giá trị sản xuất tăng 8,7–10% mỗi năm và thu ngân sách tăng 10–15% mỗi năm. Trong cơ cấu kinh tế dự kiến, nông – lâm – ngư nghiệp chiếm 30%, công nghiệp – xây dựng 25%, thương mại – dịch vụ – du lịch 45%.</p>
