@@ -1,5 +1,6 @@
 /* Hồ sơ ảnh biên tập của CHẠM CỬA VIỆT. Ngày đối chiếu 25/11/2026. */
 const photoCatalog = {
+  "assets/bao-chi/tepbac-nuoi-ca-long-be-quang-tri.jpg": {"caption":"Cho cá ăn tại khu nuôi lồng bè.","label":"Tép Bạc, theo Tạp chí Thủy sản Việt Nam","url":"https://tepbac.com/tin-tuc/full/quang-tri-can-thi-truong-cho-san-pham-ca-long-be-22925.html","locations":["Chạm 4"]},
   "assets/cham-4-doi-song/nha-hang-yen-ly-chang-vang.webp": {"caption":"Nhà hàng Yến Ly lúc chạng vạng, một góc dịch vụ ẩm thực ở Cửa Việt.","label":"Ảnh: Nhóm nghiên cứu CHẠM CỬA VIỆT thực hiện.","locations":["Chạm 4"]},
   "assets/cham-4-doi-song/nha-hang-sky-garden.webp": {"caption":"Nhà hàng Sky Garden, một điểm phục vụ ẩm thực ven biển Cửa Việt.","label":"Ảnh: Nhóm nghiên cứu CHẠM CỬA VIỆT thực hiện.","locations":["Chạm 4"]},
   "assets/cham-4-doi-song/van-nghe-mua-hoa.webp": {"caption":"Tiết mục múa tập thể trong chương trình văn hóa và du lịch Quảng Trị.","label":"Ảnh tư liệu do nhóm dự án cung cấp.","locations":["Chạm 4"]},
