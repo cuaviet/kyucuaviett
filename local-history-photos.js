@@ -122,7 +122,7 @@ function placeStationPhotos(fragment, headingText, gallery, before) {
       ],
       [
         8,
-        "Đồng chí Trần Đức Lương, Ủy viên Bộ Chính trị, Chủ tịch nước, về thăm và tặng quà Mẹ Việt Nam anh hùng Bùi Thị Con, xã Gio Hải, ngày 25/4/2003.",
+        "Đồng chí Trần Đức Lương, Ủy viên Bộ Chính trị, Chủ tịch nước, về thăm và tặng quà Mẹ Việt Nam anh hùng Bùi Thị Con, xã Gio Hải.",
         "hai"
       ],
       [null, "Thế hệ trẻ dâng hương tưởng niệm, tri ân các anh hùng liệt sĩ – tiếp nối truyền thống “Uống nước nhớ nguồn”.", "Ảnh tư liệu do nhóm dự án cung cấp", { src: "assets/cham-4-doi-song/hoc-sinh-dang-huong.webp", crop: "incense" }],
@@ -149,7 +149,7 @@ function placeStationPhotos(fragment, headingText, gallery, before) {
         "Thuyền trang trí cờ trong sinh hoạt cộng đồng trên mặt nước.",
         "viet"
       ],
-      [null,"Khu neo đậu tránh trú bão kết hợp cảng cá Bắc Cửa Việt, tháng 5/2025.","Nguyên Lý, TTXVN",{"src":"assets/bao-chi/ttxvn-ha-tang-cang-ca-bac-cua-viet.jpg","url":"https://vnanet.vn/vi/anh/anh-thoi-su-trong-nuoc-1014/quang-tri-gap-rut-hoan-thanh-cac-du-an-ha-tang-nghe-ca-8062109.html"}]
+      [null,"Khu neo đậu tránh trú bão kết hợp cảng cá Bắc Cửa Việt.","Nguyên Lý, TTXVN",{"src":"assets/bao-chi/ttxvn-ha-tang-cang-ca-bac-cua-viet.jpg","url":"https://vnanet.vn/vi/anh/anh-thoi-su-trong-nuoc-1014/quang-tri-gap-rut-hoan-thanh-cac-du-an-ha-tang-nghe-ca-8062109.html"}]
     ]
   ]
 ];

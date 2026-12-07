@@ -26,7 +26,7 @@
     "photos": [
       {
         "id": "50",
-        "caption": "50. Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó có trận đánh tiêu biểu ngày 01/02/1968. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.",
+        "caption": "50. Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó có trận đánh tiêu biểu năm 1968. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.",
         "src": "assets/tu-lieu-doan-126/50.webp"
       },
       {
