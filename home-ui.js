@@ -228,8 +228,16 @@
   }
 
   for (const card of document.querySelectorAll('.hero-card')) {
-    tilt(card, card, '--tilt', 4, 5);
+    tilt(card, card, '--tilt', 5, 7);
   }
+  for (const card of document.querySelectorAll('.gallery-card')) {
+    const button = card.querySelector('button');
+    if (button) tilt(card, button, '--gallery-tilt', 5, 7);
+  }
+  const storyVisual = document.querySelector('.story-visual');
+  const storyPhoto = storyVisual?.querySelector('img');
+  if (storyPhoto) tilt(storyVisual, storyPhoto, '--story-tilt', 4, 5);
+
   const passportBanner = document.querySelector('.passport-banner');
   const passportBook = passportBanner?.querySelector('.passport-book');
   if (passportBook) tilt(passportBanner, passportBook, '--book-tilt', 3.5, 5);

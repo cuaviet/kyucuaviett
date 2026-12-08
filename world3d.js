@@ -49,6 +49,11 @@ function whenPageAvailable() {
 function showFallbackNote() {
   const note = document.querySelector('.map-fallback-note');
   if (note) note.hidden = false;
+  const pins = document.getElementById('map-pins');
+  if (pins) {
+    pins.hidden = false;
+    pins.removeAttribute('aria-hidden');
+  }
   document.getElementById('points')?.classList.remove('is-collapsed');
   document.dispatchEvent(new Event('cv:mapfallback'));
 }
