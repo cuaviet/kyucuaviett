@@ -1367,7 +1367,7 @@ html.w3d-off .map-scene::before {
   border: 1px solid #d4f8ed;
   border-radius: 22px;
   background: linear-gradient(180deg, #1c5a6638, #1038415e),
-    url('assets/anh-chup-ban-do.webp') center 52% / cover;
+    url('assets/thumbs/toan-canh-cua-viet-1100.webp') center 52% / cover;
   transform: rotateX(23deg);
   box-shadow: 0 7px #438c94, 0 14px #2d6978, 0 28px 36px #0a2e4366;
   pointer-events: none;
