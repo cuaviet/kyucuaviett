@@ -328,10 +328,155 @@ if (directHistoryPdf && /^[a-z0-9-]+$/.test(directHistoryPdf)) {
 
 let historyPdfModule;
 
+/* Word export: read the normalized PDF locally, OCR scanned pages in Vietnamese. */
+let historyWordOcrLibrary;
+function loadHistoryWordOcr() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  historyWordOcrLibrary ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR unavailable'));
+    script.onerror = () => { script.remove(); reject(new Error('OCR unavailable')); };
+    document.head.append(script);
+  }).catch(error => { historyWordOcrLibrary = undefined; throw error; });
+  return historyWordOcrLibrary;
+}
+
+function historyWordRotation(pdfUrl, page, number) {
+  return ((pdfUrl.includes('/lang-tan-minh.pdf') && (number === 3 || number === 7)) ||
+    (pdfUrl.includes('/don-nhi-ha.pdf') && number === 11)) ? 180 : page.rotate;
+}
+
+function addHistoryWordTools(viewer, pdfUrl) {
+  if (viewer.querySelector('.history-word-tools')) return;
+  const tools = document.createElement('div');
+  tools.className = 'history-word-tools';
+  tools.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-outline';
+  button.textContent = 'Xuất Word (.docx)';
+  const pdfLink = document.createElement('a');
+  pdfLink.className = 'btn btn-outline';
+  pdfLink.href = pdfUrl;
+  pdfLink.target = '_blank';
+  pdfLink.rel = 'noopener noreferrer';
+  pdfLink.textContent = 'PDF gốc';
+  const progress = document.createElement('p');
+  progress.className = 'source-note';
+  progress.style.cssText = 'flex-basis:100%;margin:0';
+  progress.setAttribute('role', 'status');
+  progress.textContent = 'Word nhận dạng chữ tiếng Việt từ bản scan, có thể cần đối chiếu lại với PDF. Tài liệu dài sẽ xử lý lâu hơn.';
+  tools.append(button, pdfLink, progress);
+  viewer.prepend(tools);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const oldLink = tools.querySelector('[data-word-download]');
+    if (oldLink) { URL.revokeObjectURL(oldLink.href); oldLink.remove(); }
+    let worker, pdf;
+    try {
+      progress.textContent = 'Đang chuẩn bị công cụ xuất Word…';
+      const lib = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+      const [pdfjs, word] = await Promise.all([
+        import(lib + 'pdf.min.mjs'),
+        import('https://cdn.jsdelivr.net/npm/docx@9.15.4/+esm')
+      ]);
+      pdfjs.GlobalWorkerOptions.workerSrc = lib + 'pdf.worker.min.mjs';
+      pdf = await pdfjs.getDocument(pdfUrl).promise;
+      const children = [];
+      let uncertain = 0;
+      const title = utility.querySelector('h2, h3')?.textContent?.trim() || 'Hồ sơ di tích Cửa Việt';
+      const paragraph = (text, options = {}) => new word.Paragraph({
+        children: [new word.TextRun({ text, font: 'Times New Roman', size: 26 })],
+        spacing: { after: 80, line: 280 }, ...options
+      });
+      children.push(paragraph(title, { heading: word.HeadingLevel.HEADING_1 }));
+      children.push(paragraph('Bản văn bản trích xuất tự động; đối chiếu PDF gốc khi sử dụng làm tư liệu.'));
+      for (let number = 1; number <= pdf.numPages; number++) {
+        if (!viewer.isConnected) return;
+        progress.textContent = 'Đang xử lý trang ' + number + '/' + pdf.numPages + '…';
+        const page = await pdf.getPage(number);
+        const extracted = await page.getTextContent();
+        let text = extracted.items.map(item => (item.str || '') + (item.hasEOL ? '\n' : ' ')).join('').trim();
+        let canvas;
+        if (text.replace(/\s/g, '').length < 35 || text.includes('\uFFFD')) {
+          if (!worker) {
+            progress.textContent = 'Đang tải bộ nhận dạng tiếng Việt…';
+            const ocr = await loadHistoryWordOcr();
+            worker = await ocr.createWorker('vie+eng', 1);
+          }
+          if (!viewer.isConnected) return;
+          progress.textContent = 'Đang nhận dạng chữ trang ' + number + '/' + pdf.numPages + '…';
+          const rotation = historyWordRotation(pdfUrl, page, number);
+          const base = page.getViewport({ scale: 1, rotation });
+          const viewport = page.getViewport({ scale: Math.min(3, 2400 / Math.max(base.width, base.height)), rotation });
+          canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          const recognized = await worker.recognize(canvas);
+          text = recognized.data.text.trim();
+          if (!text || recognized.data.confidence < 75) uncertain++;
+        }
+        children.push(paragraph('Trang ' + number + ' (PDF gốc)', {
+          heading: word.HeadingLevel.HEADING_2,
+          pageBreakBefore: number > 1
+        }));
+        if (text) {
+          for (const line of text.replace(/\r/g, '').split('\n')) {
+            if (line.trim()) children.push(paragraph(line.trim()));
+          }
+        } else {
+          children.push(paragraph('[Không nhận dạng được chữ; xem ảnh trang gốc bên dưới.]'));
+          if (canvas) {
+            const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (png) {
+              const factor = Math.min(560 / canvas.width, 780 / canvas.height);
+              children.push(new word.Paragraph({ children: [new word.ImageRun({
+                type: 'png', data: new Uint8Array(await png.arrayBuffer()),
+                transformation: { width: Math.round(canvas.width * factor), height: Math.round(canvas.height * factor) }
+              })] }));
+            }
+          }
+        }
+        if (canvas) { canvas.width = 0; canvas.height = 0; }
+        page.cleanup();
+      }
+      if (!viewer.isConnected) return;
+      const doc = new word.Document({
+        title, creator: 'CHẠM CỬA VIỆT',
+        sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } }, children }]
+      });
+      const blob = await word.Packer.toBlob(doc);
+      if (!viewer.isConnected) return;
+      const link = document.createElement('a');
+      link.className = 'btn btn-primary';
+      link.dataset.wordDownload = 'true';
+      link.href = URL.createObjectURL(blob);
+      link.download = viewer.dataset.historyPdf.split('/').pop().replace(/\.pdf$/i, '.docx');
+      link.textContent = 'Tải file Word';
+      tools.insertBefore(link, progress);
+      progress.textContent = 'Đã tạo Word từ ' + pdf.numPages + ' trang.' +
+        (uncertain ? ' Có ' + uncertain + ' trang nhận dạng không chắc chắn; cần đối chiếu bản gốc.' : ' Vui lòng đối chiếu nội dung với PDF gốc.');
+      const cleanup = () => URL.revokeObjectURL(link.href);
+      utility.addEventListener('close', cleanup, { once: true });
+    } catch (error) {
+      console.error('History Word export:', error);
+      if (viewer.isConnected) progress.textContent = 'Chưa xuất được Word. Kiểm tra kết nối mạng rồi thử lại.';
+    } finally {
+      if (worker) await worker.terminate().catch(() => {});
+      if (pdf) await pdf.destroy().catch(() => {});
+      button.disabled = false;
+    }
+  });
+}
+
+
 async function renderHistoryPdf(viewer) {
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
   const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-hoso-xoay-chuan-v3';
+  addHistoryWordTools(viewer, pdfUrl);
   viewer.append(pages);
   try {
     const library = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
