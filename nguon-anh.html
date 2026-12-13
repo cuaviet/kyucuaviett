@@ -8,7 +8,10 @@
 </style>
 <script defer src="photo-catalog.js?v=20261207-chu-thich-anh"></script>
 <link rel="stylesheet" href="liquid-glass.css?v=20261203-doc-de-hon">
+  <link rel="stylesheet" href="language.css?v=1">
+  <script defer src="language.js?v=1"></script>
 </head><body class="glass-reference"><main>
+<div id="language-picker" class="language-side"></div>
 <a class="back" href="./">← Về Chạm Cửa Việt</a>
 <h1>Bảng đối chiếu ảnh</h1>
 <p>Chọn một điểm chạm để xem từng ảnh, đọc chú thích và mở nguồn đối chiếu. Với tư liệu phỏng vấn, dòng nguồn ghi rõ ai cung cấp bản chụp.</p>
@@ -45,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function render() {
     const selected = nav.find(a => a.hash === location.hash) || nav[0];
     nav.forEach(a => { if(a===selected) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
-    const scope = selected.textContent;
+    const scope = selected.hash === '#trang-chu' ? 'Trang chủ' : 'Chạm ' + selected.hash.slice(-1);
     const entries = Object.entries(photoCatalog).filter(([,m]) => m.locations && (selected === nav[0] || m.locations.some(s => s === scope || s.startsWith(scope + ' ·'))));
     entries.sort((a,b) => a[1].locations[0].localeCompare(b[1].locations[0], 'vi') || a[1].caption.localeCompare(b[1].caption,'vi'));
     document.getElementById('count').textContent = entries.length + ' mục ảnh';

@@ -8,6 +8,13 @@ Website giáo dục lịch sử, văn hóa và con người Cửa Việt (Quản
 - Thống kê tùy chọn bằng Umami Cloud, chỉ chạy khi khách đồng ý (xem `HUONG_DAN_THONG_KE.md`).
 - Nguồn ảnh: xem `nguon-anh.html` và `photo-sources-audit.md`.
 
+## Tiếng Việt và English
+
+- Chọn ngôn ngữ ở nút quả địa cầu trên thanh đầu trang. Trang mặc định dùng tiếng Việt và nhớ lựa chọn trong trình duyệt. Có thể chia sẻ liên kết với `?lang=en` hoặc `?lang=vi` trước phần `#cham-...`.
+- Khi sửa chữ trên trang, cập nhật cả khóa tiếng Việt và bản dịch trong `english.json`. Mỗi khóa tương ứng một đoạn chữ giữa các thẻ hoặc một thuộc tính hiển thị, với khoảng trắng liên tiếp gộp thành một dấu cách. Thông báo có số đếm thay đổi được xử lý trong `language.js`.
+- Bản dịch tải từ chính website khi chọn English. Đặt `translate="no"` trên phần chứa nội dung do người xem viết. Giữ nguyên tên dự án, tên riêng, bản ghi âm, video và hồ sơ gốc.
+- Khi kiểm tra, thử cả bản đồ 2D và 3D, chuyển qua lại giữa hai ngôn ngữ, tìm “bridge”, trả lời câu hỏi, mở hộ chiếu, tải lại trang và lọc nguồn ảnh theo Chạm.
+
 ## Thế giới 3D (sa bàn Cửa Việt)
 
 - Phía sau toàn trang là một sa bàn 3D Cửa Việt dựng bằng mã (three.js tự lưu trong `vendor/three/`, không dùng CDN):

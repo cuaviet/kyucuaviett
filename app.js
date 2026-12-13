@@ -43,7 +43,19 @@ const searchKeywords={
  4:'nghề truyền thống ngư dân lưới lưới rùng ruốc nước mắm chượp phơi cảng cá bến cá cá cơm chợ ẩm thực bún hến Mai Xá cá trích bác Chiến Bùi Đình Chiến phỏng vấn lễ hội cầu ngư đua thuyền Triệu An Triệu Phong Gio Linh tàu cá',
  5:'học sinh người trẻ sáng tạo bãi biển cửa sông ẩm thực phỏng vấn nghề du lịch Phan Thị Diệu Mơ cổng chào Một thoáng quê hương Truyền hình Quảng Trị'
 };
-function filteredPoints(){const query=normalize(searchQuery.trim());return points.filter(p=>(!filterRoute||p.route===filterRoute)&&normalize(p.title+' '+p.desc+' '+routes[p.route].title+' '+(searchKeywords[p.id]||'')).includes(query));}
+// Match either language, including names entered without Vietnamese tone marks.
+const englishKeywords = {
+  1: 'Cua Viet then and now history river estuary port coast geography sea transport trade fishing tourism interview',
+  2: 'Cua Viet in history battle memorial victory war peace archive sites navy interview',
+  3: 'storytellers of Cua Viet local voices living memories bridge interview fishing boats festivals rescue songs culture',
+  4: 'life in a fishing village living memories seafood market fishing port food fish sauce culture festival boat racing crafts traditions interview',
+  5: 'Cua Viet through young eyes today young people students creative arts photography beach tourism environment interview'
+};
+function filteredPoints() {
+  const query = normalize(searchQuery.trim());
+  return points.filter(p => (!filterRoute || p.route === filterRoute) &&
+    normalize([p.title, p.desc, routes[p.route].title, searchKeywords[p.id], englishKeywords[p.id]].join(' ')).includes(query));
+}
 function refresh(){renderPins();renderGrid();renderProgress();}
 function awardStamp(id) {
   if (state.stamps[id]) return false;

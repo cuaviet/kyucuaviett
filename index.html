@@ -41,6 +41,8 @@
        để trình duyệt không vẽ ảnh ở vị trí tạm rồi mới dời đi (nhảy bố cục). -->
   <style>@media (min-width: 901px) { .hero-js .hero-v2 :is(.hero-photo, .hero-fg):not(.is-placed) { visibility: hidden; } }</style>
   <script>document.documentElement.classList.add('hero-js');</script>
+  <link rel="stylesheet" href="language.css?v=1">
+  <script defer src="language.js?v=1"></script>
 </head>
 <body class="on-hero">
 <a class="skip-link" href="#main">Đến nội dung chính</a>
@@ -71,7 +73,9 @@
   <div class="nav-wrap">
     <a class="brand" href="#home" aria-label="Chạm Cửa Việt — Trang đầu"><span class="brand-symbol"><svg><use href="#i-wave"/></svg></span><span>CHẠM CỬA VIỆT</span></a>
     <nav class="desktop-nav" aria-label="Điều hướng chính"><a href="#memory-map"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Bản đồ ký ức</a><a href="#stories"><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg>Câu chuyện</a><a href="#about"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Về dự án</a></nav>
-    <div class="nav-actions"><button class="btn btn-passport" data-action="passport"><svg class="icon"><use href="#i-book"/></svg><span>Hộ chiếu của tôi</span><b class="passport-count">0/5</b></button><button class="icon-btn menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="mobile-menu" data-action="menu"><svg class="icon"><use href="#i-menu"/></svg></button></div>
+    <div class="nav-actions">
+      <div id="language-picker"></div>
+      <button class="btn btn-passport" aria-label="Hộ chiếu của tôi" data-action="passport"><svg class="icon"><use href="#i-book"/></svg><span>Hộ chiếu của tôi</span><b class="passport-count">0/5</b></button><button class="icon-btn menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="mobile-menu" data-action="menu"><svg class="icon"><use href="#i-menu"/></svg></button></div>
   </div>
   <nav id="mobile-menu" class="mobile-menu" aria-label="Điều hướng điện thoại" hidden><a href="#memory-map">Bản đồ ký ức</a><a href="#stories">Lắng nghe Cửa Việt</a><a href="#about">Về dự án</a></nav>
 </header>
@@ -92,7 +96,7 @@
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="container hero-content">
     <p class="eyebrow hero-eyebrow"><span></span> CỬA VIỆT, QUẢNG TRỊ</p>
-    <h1 id="hero-heading"><span>Chạm</span> <strong>Cửa Việt</strong></h1>
+    <h1 id="hero-heading" translate="no"><span>Chạm</span> <strong>Cửa Việt</strong></h1>
     <p class="hero-tagline">Chạm địa điểm – lắng nghe ký ức – hiểu thêm về Cửa Việt</p>
     <p class="hero-desc">Có những câu chuyện chỉ chờ bạn lắng nghe. Cùng khám phá lịch sử, con người và nhịp sống Cửa Việt — qua từng điểm chạm.</p>
     <div class="hero-actions">
@@ -268,7 +272,7 @@
 <dialog id="utility-dialog" class="utility-dialog" aria-labelledby="utility-title"><div class="utility-header"><p class="eyebrow">CHẠM CỬA VIỆT</p><button class="icon-btn" data-action="close" aria-label="Đóng cửa sổ"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="utility-content"></div></dialog>
 <noscript><div class="noscript">Vui lòng bật JavaScript để dùng bản đồ tương tác và hộ chiếu. Các phần giới thiệu vẫn có thể đọc trên trang.</div></noscript>
 <script defer src="photo-catalog.js?v=20261207-chu-thich-anh"></script>
-<script defer src="app.js?v=20261207-chu-thich-anh"></script>
+<script defer src="app.js?v=20261213-lang"></script>
 <script defer src="navigation.js?v=20261213-word-export"></script>
 <script defer src="local-history-photos.js?v=20261207-chu-thich-anh"></script>
 <script defer src="bo-sung-anh-tu-lieu.js?v=20261207-chu-thich-anh"></script>
