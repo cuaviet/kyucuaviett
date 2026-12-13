@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <meta name="theme-color" content="#e9f5fa">
+  <meta name="theme-color" content="#123c50">
   <meta name="description" content="Khám phá lịch sử, văn hóa và con người Cửa Việt qua 5 điểm chạm tương tác, hình ảnh và những câu chuyện của quê hương.">
   <title>CHẠM CỬA VIỆT — Khám phá lịch sử, văn hóa và con người</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23103e40'/%3E%3Cpath d='M12 27Q22 15 32 27T52 27M12 39Q22 27 32 39T52 39' fill='none' stroke='%23ecd8ab' stroke-width='5'/%3E%3C/svg%3E">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="visual-tuning.css?v=2">
   <link rel="stylesheet" href="liquid-glass.css?v=20261203-doc-de-hon">
   <!-- Thế giới 3D (sa bàn Cửa Việt): kiểu dáng chế độ 3D -->
-  <link rel="stylesheet" href="world3d.css?v=20261213-scroll2">
+  <link rel="stylesheet" href="world3d.css?v=20261213-coast">
   <!-- Lớp hoàn thiện cuối: cỡ chữ tối thiểu, xuống dòng đẹp, thanh trên cùng khi cuộn qua ảnh đầu trang -->
   <link rel="stylesheet" href="hoan-thien.css?v=20261208-chieu-sau">
   <link rel="stylesheet" href="station-motion.css?v=20261203-doc-de-hon">
@@ -42,6 +42,7 @@
   <style>@media (min-width: 901px) { .hero-js .hero-v2 :is(.hero-photo, .hero-fg):not(.is-placed) { visibility: hidden; } }</style>
   <script>document.documentElement.classList.add('hero-js');</script>
   <link rel="stylesheet" href="language.css?v=1">
+  <link rel="stylesheet" href="coast.css?v=1">
   <script defer src="language.js?v=1"></script>
 </head>
 <body class="on-hero">
@@ -100,15 +101,15 @@
     <p class="hero-tagline">Chạm địa điểm – lắng nghe ký ức – hiểu thêm về Cửa Việt</p>
     <p class="hero-desc">Có những câu chuyện chỉ chờ bạn lắng nghe. Cùng khám phá lịch sử, con người và nhịp sống Cửa Việt — qua từng điểm chạm.</p>
     <div class="hero-actions">
-      <a class="btn btn-gold hero-cta" href="#memory-map"><i class="hero-dot" aria-hidden="true"></i>Khám phá 5 điểm chạm</a>
+      <a class="btn btn-gold hero-cta" href="#memory-map">Khám phá 5 điểm chạm <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="hero-play" type="button" data-action="intro"><span class="hero-play-icon"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><span>Cửa Việt có gì?</span></button>
     </div>
-  </div>
-  <aside class="hero-side" aria-label="Gợi ý điểm chạm">
     <div class="hero-stats">
       <p><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Điểm chạm<b>5 nơi</b></span></p>
       <p><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg><span>Mỗi chạm<b>8 bước</b></span></p>
     </div>
+  </div>
+  <aside class="hero-side" aria-label="Gợi ý điểm chạm">
     <a class="hero-card" href="#cham-2" data-id="2" data-label="Thẻ Chạm 02">
       <span class="hero-card-img"><img src="assets/cham-2-tran-cua-viet-1973.jpg" srcset="assets/thumbs/cham-2-tran-cua-viet-1973.webp 627w" sizes="(max-width: 900px) 46vw, 342px" alt="" width="627" height="352" decoding="async"></span>
       <span class="hero-card-text"><small>Chạm 02 · Lịch sử</small><strong>Dấu ấn lịch sử Cửa Việt</strong></span>
@@ -119,6 +120,7 @@
       <span class="hero-card-text"><small>Chạm 04 · Ký ức sống</small><strong>Nhịp sống làng biển</strong></span>
       <span class="hero-card-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
     </a>
+    <a class="hero-compass" href="#memory-map" aria-label="Bản đồ ký ức" title="Bản đồ ký ức"></a>
   </aside>
 </section>
 <script>
@@ -279,8 +281,8 @@
 <script defer src="kich-thuoc-anh.js?v=1"></script>
 <script defer src="presentation.js?v=20261202-motion"></script>
 <script defer src="glass-refraction.js?v=20261202-motion"></script>
-<script defer src="liquid-glass-fx.js?v=20261202-motion"></script>
-<script defer src="home-ui.js?v=20261208-chieu-sau"></script>
+<script defer src="liquid-glass-fx.js?v=20261213-coast"></script>
+<script defer src="home-ui.js?v=20261213-coast"></script>
   <!-- Thống kê riêng tư: không chạy nếu chưa cấu hình Umami -->
   <script defer src="analytics-config.js?v=2"></script>
   <script defer src="analytics.js?v=20261202-motion"></script>
@@ -292,7 +294,7 @@
   <script defer src="community-photos.js?v=20261202-motion"></script>
   <script defer src="photo-credits.js?v=20261202-nguon-theo-anh"></script>
   <!-- Thế giới 3D: tự động tải mặc định khi máy hỗ trợ WebGL2 -->
-  <script type="module" src="world3d.js?v=20261213-scroll"></script>
+  <script type="module" src="world3d.js?v=20261213-coast"></script>
   <!-- Bản đồ thật (Google 3D) trong khung Bản đồ ký ức: chỉ chạy khi có khoá Google Maps -->
   <script defer src="ban-do-config.js?v=3"></script>
   <script type="module" src="ban-do-thuc.js?v=20261202-motion"></script>

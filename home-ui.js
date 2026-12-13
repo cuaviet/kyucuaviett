@@ -130,6 +130,7 @@
     };
   };
 
+  const postcards = hero?.querySelector('.hero-side');
   if (hero && frame && (navigator.hardwareConcurrency || 8) > 2) {
     let pointer = null;
     let targetX = 0;
@@ -168,6 +169,9 @@
 
       frame.style.setProperty('--hero-depth-x', x.toFixed(3));
       frame.style.setProperty('--hero-depth-y', y.toFixed(3));
+      // Dùng cùng nhịp với hai lớp ảnh biển, bưu ảnh và la bàn ở gần người xem hơn.
+      postcards?.style.setProperty('--drift-x', x.toFixed(3));
+      postcards?.style.setProperty('--drift-y', y.toFixed(3));
       const zoom = 1 + Math.max(Math.abs(x), Math.abs(y)) * .04;
       frame.style.setProperty('--hero-depth-scale', zoom.toFixed(4));
       hero.classList.toggle('has-pointer-depth', x !== 0 || y !== 0);
@@ -181,6 +185,8 @@
       pointer = null;
       x = y = targetX = targetY = 0;
       hero.classList.remove('has-pointer-depth');
+      postcards?.style.removeProperty('--drift-x');
+      postcards?.style.removeProperty('--drift-y');
       stopFrame();
     }
 

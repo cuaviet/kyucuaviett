@@ -101,7 +101,7 @@ html.real-map-on .map-preview { display: none; }
   width: 100%;
   width: min(100cqw, 153.846cqh);
   aspect-ratio: 800 / 520;
-  background: center / contain no-repeat url("assets/map-wide.webp");
+  background: center / contain no-repeat url("assets/map-wide.webp?v=2");
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 65%) {
@@ -129,22 +129,22 @@ html.real-map-on .map-preview { display: none; }
   cursor: pointer;
 }
 .preview-model button:is(:hover, :focus-visible) { background: #15535c; color: white; }
-.preview-model [data-id="1"] { left: 64%; top: 45%; }
-.preview-model [data-id="2"] { left: 47%; top: 32%; }
-.preview-model [data-id="3"] { left: 37%; top: 46%; }
-.preview-model [data-id="4"] { left: 49%; top: 57%; }
-.preview-model [data-id="5"] { left: 59%; top: 25%; }
+.preview-model [data-id="1"] { left: 63%; top: 48%; }
+.preview-model [data-id="2"] { left: 50%; top: 32%; }
+.preview-model [data-id="3"] { left: 38%; top: 42%; }
+.preview-model [data-id="4"] { left: 46%; top: 55%; }
+.preview-model [data-id="5"] { left: 63%; top: 27%; }
 @container (aspect-ratio < 19/20) {
   .preview-model {
     width: min(100cqw, 81cqh);
     aspect-ratio: 452 / 558;
-    background-image: url("assets/map-tall.webp");
+    background-image: url("assets/map-tall.webp?v=2");
   }
-  .preview-model [data-id="1"] { left: 50%; top: 35%; }
-  .preview-model [data-id="2"] { left: 32%; top: 49%; }
-  .preview-model [data-id="3"] { left: 54%; top: 58%; }
+  .preview-model [data-id="1"] { left: 52%; top: 35%; }
+  .preview-model [data-id="2"] { left: 33%; top: 48%; }
+  .preview-model [data-id="3"] { left: 52%; top: 56%; }
   .preview-model [data-id="4"] { left: 68%; top: 46%; }
-  .preview-model [data-id="5"] { left: 22%; top: 37%; }
+  .preview-model [data-id="5"] { left: 23%; top: 36%; }
 }
 .preview-status {
   position: absolute;
@@ -399,6 +399,8 @@ html.world-3d .world-map-tools {
 .world-map-tools .w3d-tour-btn { padding: 0 12px; font-weight: 700; }
 .world-map-tools button:focus-visible { outline: 2px solid #17616a; outline-offset: 2px; }
 .world-map-tools svg { width: 16px; height: 16px; flex: none; }
+.world-map-tools .map-bearing { width: 24px; height: 24px; }
+.world-map-tools [data-w3d="reset"] { padding: 0 5px; }
 
 html.world-3d .world-map-hint {
   position: absolute;

@@ -163,10 +163,10 @@ const col = hex => new THREE.Color(hex);
 const PAL = {
   sand: col('#f3e2b8'), dune: col('#e9d8a6'), wetSand: col('#e0c790'),
   shoal: col('#e2d2a3'), seabed: col('#a3c0b7'),
-  forest: col('#d3cd9d'), grass1: col('#bfd197'), grass2: col('#a7c389'),
-  field1: col('#cfdc93'), field2: col('#b6d07e'), field3: col('#dadfa2'), fieldWet: col('#abd1a3'),
+  forest: col('#c6c690'), grass1: col('#b9d295'), grass2: col('#91b478'),
+  field1: col('#cedb80'), field2: col('#a8c768'), field3: col('#e6d58a'), fieldWet: col('#88c395'),
 };
-const WATER = { shallow: col('#a9e7de'), mid: col('#61c4d0'), deep: col('#2d8db0'), river: col('#70c2b9') };
+const WATER = { shallow: col('#9ce8cf'), mid: col('#32b9b9'), deep: col('#126b94'), river: col('#4eab9f') };
 
 function landColor(x, z, h, out) {
   if (h < 0.015) return out.copy(PAL.shoal).lerp(PAL.seabed, smooth(-0.02, -0.5, h));
@@ -205,7 +205,7 @@ const SHOTS = [
   // Đầu trang: sa bàn đã nằm sẵn trong khung bản đồ (phía dưới), nhìn từ trên cao và xoay lệch;
   // cuộn xuống thì sa bàn xoay dần về góc nhìn chuẩn đúng lúc khung bản đồ hiện ra.
   { sel: '#home', inMap: true, target: [0.25, -0.15, -0.15], az: -0.75, el: 1.25, fit: 0.88, tod: 0, veil: 0 },
-  { sel: '#memory-map', map: true, markers: 1, target: [0.25, -0.15, -0.15], az: 0, el: 0.84, fit: 0.89, tod: 0.06, veil: 0, show: 1 },
+  { sel: '#memory-map', map: true, markers: 1, target: [0.25, -0.15, -0.15], az: 0.23, el: 0.745, fit: 0.95, tod: 0.06, veil: 0, show: 1 },
   { sel: '#points', target: [2.2, 0, 0], az: -0.78, el: 0.56, span: 23, mSpan: 15, anchor: [0.5, 0.58], tod: 0.14, veil: 0.46 },
   { sel: '#stories', target: [2.4, 0.1, -0.9], az: 0.48, el: 0.62, span: 16, mSpan: 10, anchor: [0.5, 0.5], tod: 0.26, veil: 0.38 },
   { sel: '#gallery', target: [3.6, 0, 0], az: 1.2, el: 0.52, span: 21, mSpan: 13, anchor: [0.5, 0.56], tod: 0.38, veil: 0.46 },
@@ -405,6 +405,10 @@ export async function createWorld(opts = {}) {
               float crest2 = smoothstep(0.68, 1.0, sin(vDepth * 26.0 - uTime * 1.3 + swirl * 2.1));
               float rim = 1.0 - smoothstep(0.0, 0.048, vDepth);
               float foam = clamp(shore * max(crest1, crest2 * 0.65) * (0.28 + 0.72 * vSea) + rim * 0.78, 0.0, 1.0);
+              // Các dải sóng ngoài cửa biển nối tiếp bọt sát bờ, dùng lại nhiễu sẵn có.
+              float breaking = sin(vWorld.x * 6.6 + vWorld.y * 0.82 + uTime * 1.75 + swirl * 1.4);
+              float surf = smoothstep(0.88, 1.0, breaking) * smoothstep(0.24, 0.78, swirl);
+              foam += surf * vSea * (1.0 - smoothstep(0.35, 0.74, vDepth)) * 0.48 * (1.0 - foam);
               float shallowMask = (1.0 - smoothstep(0.03, 0.42, vDepth)) * smoothstep(-0.01, 0.03, vDepth);
               float caustA = w3dNoise(vWorld * 4.6 + vec2(uTime * 0.55, uTime * 0.35));
               float caustB = w3dNoise(vWorld * 6.2 - vec2(uTime * 0.42, -uTime * 0.48));
@@ -420,7 +424,7 @@ export async function createWorld(opts = {}) {
               float n0 = w3dNoise(pA) + 0.5 * w3dNoise(pB);
               float nX = w3dNoise(pA + vec2(0.08, 0.0)) + 0.5 * w3dNoise(pB + vec2(0.08, 0.0));
               float nZ = w3dNoise(pA + vec2(0.0, 0.08)) + 0.5 * w3dNoise(pB + vec2(0.0, 0.08));
-              float ripAmp = (0.42 + 0.72 * vSea) * (1.0 - foam * 0.85) * (0.35 + 0.65 * uDetail) * (1.0 - 0.45 * uDeepNight);
+              float ripAmp = (0.3 + 0.48 * vSea) * (1.0 - foam * 0.85) * (0.35 + 0.65 * uDetail) * (1.0 - 0.45 * uDeepNight);
               vec3 rippleW = normalize(vec3((n0 - nX) * ripAmp * 2.2, 1.0, (n0 - nZ) * ripAmp * 2.2));
               normal = normalize(mix(normal, normalize((viewMatrix * vec4(rippleW, 0.0)).xyz), 0.78 - 0.3 * uDeepNight));
               vec3 viewDirW = normalize(cameraPosition - vWorldPos);
@@ -435,7 +439,7 @@ export async function createWorld(opts = {}) {
               float specBase = max(dot(rippleW, halfW), 0.0);
               float sparkMask = smoothstep(0.34, 0.86, w3dNoise(vWorld * 9.5 + vec2(uTime * 0.9, -uTime * 0.55)));
               float sunPath = pow(specBase, 42.0) * (0.14 + 0.32 * uDusk + 0.1 * uDeepNight) + pow(specBase, 175.0) * sparkMask * 1.55 * (1.0 - 0.78 * uDeepNight);
-              totalEmissiveRadiance += uGlint * sunPath * (0.28 + 0.72 * vSea) * (1.0 - foam * 0.88);
+              totalEmissiveRadiance += uGlint * sunPath * (0.42 + 0.48 * uDusk) * (0.28 + 0.72 * vSea) * (1.0 - foam * 0.88);
               totalEmissiveRadiance += vec3(0.45, 0.88, 0.92) * caustic * 0.14 * (1.0 - uDusk * 0.55) * (1.0 - uDeepNight * 0.65) * (1.0 - foam);
               float bioWave = uDeepNight * shore * crest1 * smoothstep(0.44, 0.88, w3dNoise(vWorld * 5.2 - vec2(uTime * 0.6, uTime * 0.2)));
               totalEmissiveRadiance += vec3(0.18, 0.84, 0.96) * bioWave * 0.62;`);
@@ -507,19 +511,22 @@ export async function createWorld(opts = {}) {
     s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
     return s;
   }
-  function slab(w, d, r, depth, color, y) {
+  function slab(w, d, r, depth, finish, y) {
     const g = new THREE.ExtrudeGeometry(roundedRect(w, d, r), {
       depth, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 10,
     });
     g.rotateX(-PI / 2);
     g.translate(0, y, 0);
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color }));
+    const m = new THREE.Mesh(g, finish.isMaterial ? finish : new THREE.MeshLambertMaterial({ color: finish }));
     m.receiveShadow = true;
     return m;
   }
   function buildPlinth() {
-    island.add(slab(2 * HALF_W + 1.0, 2 * HALF_D + 1.0, 0.85, 0.36, '#f6f1e6', BASE_Y - 0.4));
-    island.add(slab(2 * HALF_W + 0.7, 2 * HALF_D + 0.7, 0.75, 0.22, '#2b6c72', BASE_Y - 0.7));
+    // Bệ sơn xanh biển, nẹp đồng mảnh bắt sáng theo góc nhìn.
+    island.add(slab(2 * HALF_W + 1, 2 * HALF_D + 1, 0.85, 0.36, '#154a53', BASE_Y - 0.4));
+    const brass = new THREE.MeshPhongMaterial({ color: '#e5ad56', specular: '#ffe4a5', shininess: 38 });
+    island.add(slab(2 * HALF_W + 1.04, 2 * HALF_D + 1.04, 0.86, 0.058, brass, BASE_Y - 0.5));
+    island.add(slab(2 * HALF_W + 0.8, 2 * HALF_D + 0.8, 0.76, 0.20, '#0a323e', BASE_Y - 0.76));
     // Biển tên ở mặt trước bệ (chữ to, tương phản cao và lọc dị hướng để đọc rõ ở góc nhìn mặc định)
     const plaque = canvasTexture(2048, 112, (ctx, w, h) => {
       ctx.fillStyle = '#174850'; ctx.fillRect(0, 0, w, h);
@@ -588,7 +595,7 @@ export async function createWorld(opts = {}) {
     const earthPos = [], earthCol = [], waterPos = [], waterCol = [];
     const levels = [-0.22, -0.56, BASE_Y];
     const topSoil = col('#d8bf8f'), wetTop = col('#cdb98c'), band1 = col('#b8956b'), band2 = col('#93735a');
-    const wTop = col('#89eaf0'), wBot = col('#1e6988'), wc = new THREE.Color();
+    const wTop = col('#71dfdb'), wBot = col('#0a4e69'), wc = new THREE.Color();
     const edges = [
       [nx, i => [-HALF_W + (2 * HALF_W * i) / nx, -HALF_D]],
       [nx, i => [-HALF_W + (2 * HALF_W * i) / nx, HALF_D]],
@@ -1114,7 +1121,7 @@ export async function createWorld(opts = {}) {
       lamp.scale.setScalar(0.5);
       mesh.add(lamp);
       island.add(mesh);
-      sailing.push({ mesh, curve, speed: path.speed, offset: i * 0.37, lamp, wakeOuter, wakeInner, wakeOuterMat, wakeInnerMat });
+      sailing.push({ mesh, curve, size: i === 0 ? 1.1 : 1.45, speed: path.speed, offset: i * 0.37, lamp, wakeOuter, wakeInner, wakeOuterMat, wakeInnerMat });
     });
   }
 
@@ -1686,7 +1693,7 @@ export async function createWorld(opts = {}) {
   let userTod = null, todMode = 'real', autoOrbit = false, clockTimer = 0;
   const tour = { active: false, step: 0, timer: 0, orbit: 0 };
   let tools = null, hint = null, todBar = null, tourHud = null;
-  let tourBtn = null, orbitBtn = null, realTodBtn = null;
+  let tourBtn = null, orbitBtn = null, realTodBtn = null, compass = null;
   function syncClockBtn() {
     if (!realTodBtn) return;
     const info = getRealTimeInfo();
@@ -1769,8 +1776,14 @@ export async function createWorld(opts = {}) {
       <button type="button" data-w3d="zoom-out" aria-label="Thu nhỏ sa bàn">${icon('M5 12h14')}</button>
       <button type="button" data-w3d="left" aria-label="Xoay sa bàn sang trái">${icon('M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5')}</button>
       <button type="button" data-w3d="right" aria-label="Xoay sa bàn sang phải">${icon('M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5')}</button>
-      <button type="button" data-w3d="reset" aria-label="Về góc nhìn ban đầu">${icon('M4 11.5 12 5l8 6.5M6.5 10v9h11v-9')}</button>`;
+      <button type="button" data-w3d="reset" aria-label="Về góc nhìn ban đầu" title="Về góc nhìn ban đầu">
+        <svg class="map-bearing" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" stroke="#d4a663" stroke-width="1.5" fill="#123e49"/>
+          <path fill="#ff8260" d="M12 2.5 16 12H8Z"/><path fill="#fff1c9" d="M8 12H16L12 21.5Z"/>
+          <circle cx="12" cy="12" r="1.5" fill="#7e5a2d"/>
+        </svg></button>`;
     tourBtn = tools.querySelector('[data-w3d="tour"]');
+    compass = tools.querySelector('.map-bearing');
     orbitBtn = tools.querySelector('[data-w3d="orbit"]');
     orbitBtn.disabled = reduceMotion.matches;
 
@@ -1979,7 +1992,9 @@ export async function createWorld(opts = {}) {
       out.dist = fitDistance(az, el, s.target, stageRect.width * s.fit, stageRect.height * s.fit);
     } else if ((s.map || s.inMap) && mapRect) {
       const portrait = mapRect.width / mapRect.height < 0.95;
-      az = s.az + (portrait ? -PI / 2 : 0) + (s.map ? view.userAz : 0);
+      // Góc chéo nhẹ để thấy cả mặt cắt bờ biển. Khung dọc ưu tiên diện tích cho 5 nhãn.
+      const bearing = portrait && s.map ? 0.075 : s.az;
+      az = bearing + (portrait ? -PI / 2 : 0) + (s.map ? view.userAz : 0);
       el = clamp(s.el + (s.map ? view.userEl : 0), 0.5, 1.35);
       out.ax = mapRect.left + mapRect.width / 2;
       out.ay = mapRect.top + mapRect.height / 2;
@@ -2073,6 +2088,11 @@ export async function createWorld(opts = {}) {
     const ce = Math.cos(cur.el);
     camera.position.set(cur.tx + cur.dist * Math.sin(cur.az) * ce, cur.ty + cur.dist * Math.sin(cur.el), cur.tz + cur.dist * Math.cos(cur.az) * ce);
     camera.lookAt(cur.tx, cur.ty, cur.tz);
+    // Chiếu hướng bắc của sa bàn (−Z) lên mặt phẳng máy quay.
+    if (compass && mapWeight > 0 && !realMap) {
+      const angle = Math.atan2(Math.sin(cur.az), Math.cos(cur.az) * Math.sin(cur.el));
+      compass.style.transform = `rotate(${angle.toFixed(3)}rad)`;
+    }
     camera.setViewOffset(view.w, view.h, view.w / 2 - cur.ax, view.h / 2 - cur.ay, view.w, view.h);
     camera.updateMatrixWorld();
     // Sương xa theo khoảng cách camera: phần sa bàn ở xa nhạt dần vào nền trang
@@ -2086,7 +2106,7 @@ export async function createWorld(opts = {}) {
   const GROUND_DAY = col('#eadfc4'), GROUND_DUSK = col('#d4b08f'), GROUND_NIGHT = col('#1e2d48');
   const FILL_DAY = col('#bfe3ff'), FILL_DUSK = col('#c9c3ff'), FILL_NIGHT = col('#5e8bd4');
   // Ánh phản quang của mặt biển: ban ngày sáng, đêm dịu xuống (đỡ lấm tấm trắng)
-  const WSPEC_DAY = col('#cff4ff'), WSPEC_NIGHT = col('#3d5a80');
+  const WSPEC_DAY = col('#598998'), WSPEC_NIGHT = col('#3d5a80');
   const GLINT_DAY = col('#fff6e2'), GLINT_DUSK = col('#ffc27a'), GLINT_NIGHT = col('#dceeff');
   const REFLECT_DAY = col('#cbeaf8'), REFLECT_DUSK = col('#f7b58e'), REFLECT_NIGHT = col('#1a3864');
   const CLOUD_DAY = col('#ffffff'), CLOUD_DUSK = col('#ffe3cc'), CLOUD_NIGHT = col('#4d648c');
@@ -2273,7 +2293,7 @@ export async function createWorld(opts = {}) {
       s.curve.getTangentAt(u, tangent);
       s.mesh.position.set(v4.x, Math.sin(t * 1.6 + s.offset * 9) * 0.012, v4.z);
       s.mesh.rotation.set(Math.sin(t * 1.2 + s.offset) * 0.05, Math.atan2(-tangent.z, tangent.x), 0, 'YXZ');
-      s.mesh.scale.setScalar(Math.max(0.001, sail));
+      s.mesh.scale.setScalar(Math.max(0.001, sail * s.size));
       s.mesh.visible = sail > 0.01;
       const wp = 1 + Math.sin(t * 2.5 + s.offset * 8) * 0.08;
       s.wakeOuter.scale.set(wp, 1, 1 + Math.cos(t * 2.5 + s.offset * 8) * 0.06);
