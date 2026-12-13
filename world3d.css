@@ -105,7 +105,7 @@ html.real-map-on .map-preview { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 65%) {
-    .map-preview { view-timeline-name: --map-entry; }
+    .map-canvas { view-timeline-name: --map-entry; }
     .preview-model {
       animation: map-appear linear both;
       animation-timeline: --map-entry;
