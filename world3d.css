@@ -80,6 +80,82 @@ html.world-3d .map-canvas::after { opacity: 0 !important; }
 }
 .map-fallback-note a { color: #17616a; font-weight: 700; text-decoration: underline; }
 
+/* Ảnh xem trước giữ nguyên khung và hướng của sa bàn trong khi tải WebGL. */
+@media (min-width: 901px) {
+  html.w3d-supported .map-canvas { height: 100% !important; min-height: 650px; }
+}
+.map-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 45%, #fff6dd, #e3f4f6 80%);
+  transition: opacity .26s ease-out;
+}
+.map-preview.is-ready { opacity: 0; pointer-events: none; }
+html.real-map-on .map-preview { display: none; }
+.preview-model {
+  position: relative;
+  width: 100%;
+  width: min(100cqw, 153.846cqh);
+  aspect-ratio: 800 / 520;
+  background: center / contain no-repeat url("assets/map-wide.webp");
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 65%) {
+    .map-preview { view-timeline-name: --map-entry; }
+    .preview-model {
+      animation: map-appear linear both;
+      animation-timeline: --map-entry;
+      animation-range: entry 0% entry 65%;
+    }
+    @keyframes map-appear { from { opacity: .15; } to { opacity: 1; } }
+  }
+}
+.preview-model button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: #173d49;
+  background: #f7cd73;
+  box-shadow: 0 3px 10px rgb(30 49 42 / .32);
+  font: 700 13px/1 'Be Vietnam Pro', system-ui, sans-serif;
+  cursor: pointer;
+}
+.preview-model button:is(:hover, :focus-visible) { background: #15535c; color: white; }
+.preview-model [data-id="1"] { left: 64%; top: 45%; }
+.preview-model [data-id="2"] { left: 47%; top: 32%; }
+.preview-model [data-id="3"] { left: 37%; top: 46%; }
+.preview-model [data-id="4"] { left: 49%; top: 57%; }
+.preview-model [data-id="5"] { left: 59%; top: 25%; }
+@container (aspect-ratio < 19/20) {
+  .preview-model {
+    width: min(100cqw, 81cqh);
+    aspect-ratio: 452 / 558;
+    background-image: url("assets/map-tall.webp");
+  }
+  .preview-model [data-id="1"] { left: 50%; top: 35%; }
+  .preview-model [data-id="2"] { left: 32%; top: 49%; }
+  .preview-model [data-id="3"] { left: 54%; top: 58%; }
+  .preview-model [data-id="4"] { left: 68%; top: 46%; }
+  .preview-model [data-id="5"] { left: 22%; top: 37%; }
+}
+.preview-status {
+  position: absolute;
+  bottom: 7%;
+  padding: 7px 14px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / .86);
+  font: 600 12px/1.5 'Be Vietnam Pro', system-ui, sans-serif;
+  color: #19515b;
+}
+
 /* ---------- Sân khấu cho sa bàn hoàng hôn ở phần kết ---------- */
 .w3d-stage { display: none; }
 html.world-3d .w3d-stage { display: block; height: clamp(240px, 46vh, 460px); pointer-events: none; }

@@ -21,8 +21,11 @@ Website giáo dục lịch sử, văn hóa và con người Cửa Việt (Quản
   sông Thạch Hãn đổ ra biển, hai bờ, cầu, cảng cá, đài tưởng niệm, rừng phi lao, làng. Vị trí mang tính minh họa.
 - Khi cuộn, camera bay quanh sa bàn theo từng phần; nắng đi từ buổi sáng tới hoàng hôn. Ở "Bản đồ ký ức",
   5 cột mốc Chạm bấm được (mở đúng nội dung Chạm), có thể kéo để xoay sa bàn.
-- `world3d.js` (nhỏ) kiểm tra máy có WebGL2 tăng tốc phần cứng không và chỉ tải `world3d-scene.js` khi người xem
-  bắt đầu tương tác. Máy không hỗ trợ, hoặc người xem bấm nút **3D** để tắt, thì trang dùng bản đồ 2D như cũ.
+- Khi còn cách khung bản đồ khoảng một màn hình, trang tải song song Three.js và mã dựng cảnh.
+  Trong lúc chờ, ảnh xem trước của sa bàn có đủ 5 điểm Chạm và dùng chung bộ lọc với bản đồ.
+  Lần cuộn đầu tiên làm địa hình, làng và cột mốc hiện dần. Cuộn ngược không dựng lại từ đầu.
+  Nếu thiết bị bật chế độ giảm chuyển động, sa bàn hiện đầy đủ ngay khi sẵn sàng.
+  Máy không hỗ trợ WebGL2 hoặc gặp lỗi tải cảnh sẽ dùng bản đồ 2D.
 - Khi trình chiếu: thêm `?3d=1` (luôn bật, kể cả máy không có card đồ họa) hoặc `?3d=0` (luôn tắt) vào địa chỉ.
 
 ## Chạy thử trên máy

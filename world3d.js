@@ -1,6 +1,6 @@
 /* CHẠM CỬA VIỆT — Thế giới 3D (sa bàn Cửa Việt) mặc định phía sau toàn trang.
  *
- * - Tự kiểm tra WebGL2 tăng tốc phần cứng: máy hỗ trợ thì tự dựng sa bàn 3D ngay sau khi trang vẽ xong.
+ * - Tự kiểm tra WebGL2 tăng tốc phần cứng: máy hỗ trợ thì dựng trước sa bàn khi cuộn gần đến bản đồ.
  * - Máy không hỗ trợ WebGL2 (hoặc thêm ?3d=0): tự lùi về bản đồ 2D ngầm, không lỗi.
  * - Khi trình chiếu có thể thêm ?3d=1 (ép bật kể cả phần mềm) hoặc ?3d=0 (tắt 3D).
  */
@@ -26,7 +26,9 @@ function hasWebGL2() {
 
 const supported = forced !== '0' && 'IntersectionObserver' in window && 'ResizeObserver' in window && hasWebGL2();
 let wanted = supported;
-let world = null, loading = null;
+let world = null;
+const map = document.querySelector('.map-canvas');
+let preview, pinObserver;
 
 // Nội dung Chạm cần phản hồi ngay; chỉ dựng/biên dịch sa bàn khi hộp thoại đã đóng.
 function whenPageAvailable() {
@@ -58,22 +60,55 @@ function showFallbackNote() {
   document.dispatchEvent(new Event('cv:mapfallback'));
 }
 
-function load() {
-  if (world) return Promise.resolve(world);
-  if (!loading) {
-    loading = whenPageAvailable().then(() => import('./world3d-scene.js?v=20261202-dep'))
-      .then(mod => mod.createWorld({
-        onFail: error => giveUp(error),
-        whenAvailable: whenPageAvailable,
-        allowSoftware: forced === '1',
-      }))
-      .then(created => (world = created));
+// Hai góc chụp nhẹ của chính sa bàn. Dùng chung bộ lọc và thao tác mở Chạm với bản đồ 2D.
+function showPreview() {
+  const pins = document.getElementById('map-pins');
+  if (!map || !pins) return;
+  preview = document.createElement('div');
+  preview.className = 'map-preview';
+  preview.innerHTML = '<div class="preview-model"></div><span class="preview-status" role="status"><span>Đang tải</span> 3D…</span>';
+  const model = preview.firstElementChild;
+  const sync = () => {
+    const buttons = [];
+    for (const pin of pins.querySelectorAll('.map-pin:not(:disabled)')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.action = 'open-point';
+      button.dataset.id = pin.dataset.id;
+      button.setAttribute('aria-label', pin.getAttribute('aria-label'));
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-controls', 'experience-dialog');
+      button.title = pin.querySelector('strong').textContent;
+      button.textContent = pin.dataset.id.padStart(2, '0');
+      buttons.push(button);
+    }
+    model.replaceChildren(...buttons);
+  };
+  sync();
+  pinObserver = new MutationObserver(sync);
+  pinObserver.observe(pins, { childList: true });
+  map.append(preview);
+}
+
+function hidePreview(fade = true) {
+  if (!preview) return;
+  const layer = preview;
+  preview = null;
+  pinObserver.disconnect();
+  if (layer.contains(document.activeElement)) {
+    const id = document.activeElement.dataset.id;
+    document.querySelector(`.world-chip.is-shown[data-id="${id}"]`)?.focus({ preventScroll: true });
   }
-  return loading;
+  layer.inert = true;
+  if (fade && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    layer.classList.add('is-ready');
+    setTimeout(() => layer.remove(), 300);
+  } else layer.remove();
 }
 
 function giveUp(error) {
   console.warn('Không bật được thế giới 3D:', error?.message || error);
+  hidePreview(false);
   world?.disable();
   world = null;
   wanted = false;
@@ -85,46 +120,37 @@ function giveUp(error) {
 async function startWorld() {
   if (!wanted) return;
   try {
-    const w = await load();
-    if (wanted) w.enable();
+    showPreview();
+    // Tải thư viện cùng lúc với mã dựng cảnh, không chờ ảnh đầu trang.
+    const preload = document.createElement('link');
+    preload.rel = 'modulepreload';
+    preload.href = new URL('./vendor/three/three.module.min.js', import.meta.url);
+    document.head.append(preload);
+    const mod = await import('./world3d-scene.js?v=20261213-scroll');
+    await whenPageAvailable();
+    world = await mod.createWorld({
+      onFail: giveUp,
+      onReady: hidePreview,
+      whenAvailable: whenPageAvailable,
+      allowSoftware: forced === '1',
+    });
+    await whenPageAvailable();
+    if (wanted) world.enable();
   } catch (error) {
     giveUp(error);
   }
 }
 
-/* Bắt đầu sau khi vẽ phần đầu trang, chờ một nhịp rảnh sau khi cuộn hoặc bấm. */
-function scheduleStart() {
-  let done = false;
-  const events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
-  let timer = 0;
-  let idleRequest = 0;
-  const enqueue = () => {
-    clearTimeout(timer);
-    // Sự kiện cuộn/bấm chỉ xếp việc vào lúc rảnh; không khởi tạo WebGL trong
-    // chính lượt xử lý cú bấm đang mở Chạm.
-    if (done) return;
-    if (idleRequest) { cancelIdleCallback(idleRequest); idleRequest = 0; }
-    timer = setTimeout(() => {
-      if ('requestIdleCallback' in window) idleRequest = requestIdleCallback(go, { timeout: 1200 });
-      else go();
-    }, 180);
-  };
-  const go = () => {
-    if (done) return;
-    idleRequest = 0;
-    done = true;
-    clearTimeout(timer);
-    for (const name of events) removeEventListener(name, enqueue);
-    startWorld();
-  };
-  for (const name of events) addEventListener(name, enqueue, { passive: true });
-  enqueue();
-}
-
-if (supported) {
+if (supported && map) {
   root.classList.add('w3d-supported');
-  if (document.readyState === 'complete') scheduleStart();
-  else addEventListener('load', scheduleStart, { once: true });
+  const ahead = Math.max(560, innerHeight);
+  const observer = new IntersectionObserver(([entry]) => {
+    // Kể cả khi mở liên kết thẳng tới một mục sau bản đồ.
+    if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
+    observer.disconnect();
+    startWorld();
+  }, { rootMargin: `${ahead}px 0px` });
+  observer.observe(map);
 } else {
   root.classList.add('w3d-unsupported', 'w3d-off');
   showFallbackNote();

@@ -15,16 +15,16 @@ import * as THREE from './vendor/three/three.module.min.js';
 const PI = Math.PI;
 const FOV = 30;
 const HALF_FOV_TAN = Math.tan(FOV * PI / 360);
-const INTRO_MS = 1160;
+const INTRO_MS = 950;
 const CHIP_CARD_WIDTH = 210;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const wrapAngle = a => { a %= 2 * PI; if (a > PI) a -= 2 * PI; if (a < -PI) a += 2 * PI; return a; };
 const two = n => String(n).padStart(2, '0');
-const idle = () => new Promise(resolve => ('requestIdleCallback' in window
-  ? requestIdleCallback(() => resolve(), { timeout: 120 })
-  : setTimeout(resolve, 16)));
+const yieldToBrowser = () => globalThis.scheduler?.yield
+  ? globalThis.scheduler.yield()
+  : new Promise(resolve => setTimeout(resolve, 0));
 
 function makeRandom(seed) {
   let s = seed >>> 0;
@@ -302,6 +302,7 @@ export async function createWorld(opts = {}) {
   renderer.shadowMap.autoUpdate = false;
   const canvas = renderer.domElement;
   canvas.className = 'w3d-canvas';
+  if (!reduceMotion.matches) canvas.style.opacity = '0';
   host.append(nightLayer, duskLayer, canvas, veilLayer);
   document.body.prepend(host);
 
@@ -1594,8 +1595,16 @@ export async function createWorld(opts = {}) {
     buildVillage, buildRoundTrees, buildBushes, buildPort, buildSailing, buildTraffic, buildBaskets, buildMonument, buildLamps,
     buildGlows, buildClouds, buildBirds, buildSunDisk, buildSkyNight, buildAtmosphere, buildMarkers, bakeOcclusion];
   try {
-    if (document.fonts?.load) await document.fonts.load('600 30px "Be Vietnam Pro"').catch(() => {});
-    for (const build of builders) { await opts.whenAvailable?.(); build(); await idle(); }
+    // Nhóm các bước nhỏ, nhường luồng chính cho cuộn và bấm sau mỗi lát khoảng 6 ms.
+    let start = performance.now();
+    for (const build of builders) {
+      build();
+      if (performance.now() - start >= 6) {
+        await yieldToBrowser();
+        await opts.whenAvailable?.();
+        start = performance.now();
+      }
+    }
   } catch (error) {
     renderer.dispose();
     host.remove();
@@ -1608,7 +1617,7 @@ export async function createWorld(opts = {}) {
     if (Q.shadows) renderer.shadowMap.needsUpdate = true;
   }
   // Màn dựng sa bàn: chờ tới khi khung bản đồ hiện ra
-  const intro = { state: uniforms.uGrow.value < 1 ? 'waiting' : 'done', start: 0 };
+  const intro = { state: uniforms.uGrow.value < 1 ? 'waiting' : 'done', start: 0, last: 0 };
   if (intro.state === 'waiting') setCasting(false);
 
   /* ================================================================ Giao diện: nhãn cột mốc, điều khiển */
@@ -2614,23 +2623,41 @@ export async function createWorld(opts = {}) {
   }
   function runIntro(now) {
     if (intro.state === 'done') return false;
-    if (reduceMotion.matches || (mapRect && mapRect.bottom <= 0)) {
+    if (reduceMotion.matches || !mapRect || realMap || mapRect.bottom <= 0) {
       uniforms.uGrow.value = 1;
-      intro.state = 'done';
-      setCasting(true);
-      renderDirty = true;
-      return false;
+    } else {
+      const visible = (innerHeight - mapRect.top) / Math.max(1, Math.min(innerHeight, mapRect.height));
+      // Trên khung dọc, mô hình nằm thấp hơn để chừa chỗ cho thanh chỉnh ánh sáng.
+      const offset = mapRect.width < mapRect.height * 0.95 ? 0.1 : 0;
+      if (intro.state === 'waiting') {
+        if (visible <= 0.08 + offset) return false;
+        intro.state = 'playing';
+        intro.last = now;
+      }
+      // Cuộn tới đâu dựng tới đó. Khi dừng giữa chừng, hoàn tất cảnh một cách tự nhiên.
+      if (!intro.start && visible >= 0.32 + offset) intro.start = now;
+      const scroll = smooth(0.08, 0.76, visible - offset);
+      const elapsed = intro.start ? smooth(0, INTRO_MS, now - intro.start) : 0;
+      const current = uniforms.uGrow.value;
+      const target = Math.max(current, scroll, elapsed);
+      const step = Math.min(120, now - intro.last) / 460;
+      intro.last = now;
+      uniforms.uGrow.value = Math.min(target, current + step);
+      if (uniforms.uGrow.value < 1) {
+        if (uniforms.uGrow.value !== current) {
+          canvas.style.opacity = String(smooth(0, 0.64, uniforms.uGrow.value));
+          renderDirty = true;
+        }
+        return !!intro.start || uniforms.uGrow.value < target;
+      }
     }
-    if (intro.state === 'waiting' && mapRect && mapRect.top < innerHeight * 0.9) {
-      intro.state = 'playing';
-      intro.start = now;
-    }
-    if (intro.state !== 'playing') return false;
-    const g = clamp((now - intro.start) / INTRO_MS, 0, 1);
-    uniforms.uGrow.value = smooth(0, 1, g);
-    if (g >= 1) { intro.state = 'done'; setCasting(true); }
-    return true;
+    intro.state = 'done';
+    canvas.style.opacity = '';
+    setCasting(true);
+    renderDirty = true;
+    return false;
   }
+  let ready = false;
   // ban-do-thuc.js báo khi khung bản đồ thật đang nằm trên màn hình
   let bgPaused = false;
   document.addEventListener('cv:mapvisible', e => { bgPaused = Boolean(e.detail?.visible); wake(); });
@@ -2678,6 +2705,11 @@ export async function createWorld(opts = {}) {
     placeSun(now, moving);
     renderer.render(scene, camera);
     if (repositionChips) updateChips();
+    // Chỉ chuyển từ ảnh xem trước sau khi đã vẽ khung hình và đặt nhãn.
+    if (!ready && (!intro.start || uniforms.uGrow.value > 0.78)) {
+      ready = true;
+      opts.onReady?.();
+    }
     lastRender = now;
   }
   let pendingDegrade = false, compiling = false;
@@ -2812,7 +2844,8 @@ export async function createWorld(opts = {}) {
         syncClockBtn();
         if (todMode === 'real') wake();
       }, 20000);
-      resize(true);
+      firstFrame = true; // Đo lại vị trí hiện tại nếu người xem vừa cuộn trong lúc biên dịch.
+      resize(false);
       requestAnimationFrame(() => { measureChips(); wake(); });
       lastActivity = performance.now();
       wake();
