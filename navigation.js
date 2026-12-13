@@ -379,7 +379,7 @@ function addHistoryWordTools(viewer, pdfUrl) {
       const lib = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
       const [pdfjs, word] = await Promise.all([
         import(lib + 'pdf.min.mjs'),
-        import('https://cdn.jsdelivr.net/npm/docx@9.15.4/+esm')
+        import('https://cdn.jsdelivr.net/npm/docx@9.5.1/+esm')
       ]);
       pdfjs.GlobalWorkerOptions.workerSrc = lib + 'pdf.worker.min.mjs';
       pdf = await pdfjs.getDocument(pdfUrl).promise;
