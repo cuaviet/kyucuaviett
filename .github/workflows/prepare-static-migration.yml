@@ -1,0 +1,29 @@
+name: Check the Cua Viet static hosting bundle
+on:
+  push:
+    branches: ['migration/hosting-2026-12-21']
+    paths:
+      - '.github/workflows/prepare-static-migration.yml'
+      - 'scripts/prepare-static-migration.py'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Validate the tracked public site and preserve published updates
+        run: python3 scripts/prepare-static-migration.py
+      - name: Retain a self-contained copy outside the old web host
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cham-Cua-Viet-public
+          path: dist/
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true
