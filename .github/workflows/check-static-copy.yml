@@ -1,0 +1,115 @@
+name: Validate Chạm Cửa Việt before moving hosting
+on:
+  push:
+    branches: ['migration/hosting-2026-12-21']
+    paths: ['.github/workflows/check-static-copy.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Retrieve the exact migration build
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50745652943
+          name: Cham-Cua-Viet-public
+          path: site
+      - name: Check public files and serving status
+        run: |
+          python3 -u - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          import hashlib, json, re, socket, ssl, struct, subprocess, time
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError
+          
+          root = Path("site")
+          home = "https://chamcuaviet.site/"
+          files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+          assert len(files)==304 and sum((root/p).stat().st_size for p in files)==819557907
+          assert (root/"CNAME").read_text().strip()=="chamcuaviet.site"
+          updates = {"index.html":[38386,"4b5e35bb878feb94e629e80cf51c33c416efa5936ba307d72efa8f3ae272599e"],"app.js":[192928,"f934b99dcde80f05ff51898cf084ebce07aa93f1bc1320727079fa764aca8b7b"],"english.json":[195499,"bd40ca2d78171b0d7ce60ad211d3f36d42a31eb1990da30552307d3b168c6f6d"],"language.js":[10509,"a87c109df28b9f17d1a1b792138c0a4049587323d61339748740fbaa59d65b0d"],"photo-catalog.js":[30148,"64bf12c2183ba6d0d1510702514536be325b3cf7ff348c77b0dc3a159e91d672"],"media/posters/bai-bien-cua-viet-20261215.webp":[148530,"db294eb8157adb784db2c65337866838144e3cda547d2300c5ff48a9ca51688b"],"media/bai-bien-cua-viet-20261215.mp4":[70306703,"1184481078a51187c80a8ec6d3e8f8cd6737022ae567395773e68e8f04fe8bf6"]}
+          for path, (size, expected) in updates.items():
+              data = (root/path).read_bytes()
+              assert len(data) == size and hashlib.sha256(data).hexdigest()==expected
+          for f in files:
+              assert re.fullmatch(r"[\w./-]+",f) and ".." not in f and not (root/f).is_symlink()
+              if f.endswith((".json",".webmanifest")):
+                  json.loads((root/f).read_text(encoding="utf-8-sig"))
+              if f.endswith(".js"):
+                  check = subprocess.run(["node","--input-type=module","--check"],
+                                         input=(root/f).read_bytes(),capture_output=True)
+                  if check.returncode:
+                      check = subprocess.run(["node","--input-type=commonjs","--check"],
+                                             input=(root/f).read_bytes(),capture_output=True)
+                  assert not check.returncode, f
+          for host in ["chamcuaviet.site","www.chamcuaviet.site"]:
+              try:
+                  print("Domain",host, socket.gethostbyname_ex(host))
+                  with socket.create_connection((host,443),timeout=10) as tcp:
+                      with ssl.create_default_context().wrap_socket(tcp,server_hostname=host) as conn:
+                          print("Validated HTTPS",host,"certificate ends",conn.getpeercert()["notAfter"])
+              except Exception as exc:
+                  print("Check HTTPS for",host,type(exc).__name__)
+          clip="media/bai-bien-cua-viet-20261215.mp4"
+          movie=(root/clip).read_bytes()
+          assert movie[4:8]==b"ftyp"
+          mv=movie.index(b"mvhd")+4
+          if movie[mv]:
+              timescale, duration=struct.unpack_from(">IQ",movie,mv+20)
+          else:
+              timescale, duration=struct.unpack_from(">II",movie,mv+12)
+          print("Chạm 5 duration",round(duration/timescale,2),"seconds, size",len(movie))
+          assert 63 < duration/timescale < 69 and (root/"media/posters/bai-bien-cua-viet-20261215.webp").is_file()
+          assert any(clip in (root/f).read_text() for f in ("app.js","index.html","navigation.js"))
+          assert all((root/f).is_file() for f in ["index.html","world3d.js","world3d-scene.js","vendor/three/three.module.min.js","english.json","community.js","media-catalog.json","app.js","navigation.js"])
+          print("Checked scripts, JSON, 3D module, media and domain")
+          for f in ["app.js","index.html","navigation.js","language.js","world3d.js","photo-catalog.js"]:
+              text=(root/f).read_text()
+              names=set(re.findall(r"""(?<![/\w-])((?:media|assets|vendor)/[\w./-]+\.(?:mp4|mp3|webp|jpg|jpeg|png|avif|pdf|js))\b""",text))
+              print("Local references",f,len(names),"missing",sorted(n for n in names if n not in files)[:8])
+              assert all(n in files for n in names)
+              if clip in text:
+                  print("Live Chạm 5 video is linked from",f)
+          class Direct(HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw):
+                  return None
+          def check_origin(name):
+              path=root/name
+              digest=hashlib.sha256(path.read_bytes()).hexdigest()
+              url=home+("" if name=="index.html" else name)
+              for retry in range(2):
+                  try:
+                      req=Request(url,headers={"User-Agent":"Cham-Cua-Viet-Static-Migration/1.0","Accept-Encoding":"identity"})
+                      h=hashlib.sha256()
+                      count=0
+                      with build_opener(Direct()).open(req,timeout=65) as response:
+                          while True:
+                              block=response.read(131072)
+                              if not block: break
+                              count+=len(block)
+                              if count>100*1024*1024:
+                                  return (name,"too large")
+                              h.update(block)
+                      if h.hexdigest()==digest:
+                          return (name,"match")
+                      return (name,"different "+str(count)+" "+h.hexdigest())
+                  except HTTPError as exc:
+                      if exc.code<500 or retry:
+                          return (name,"HTTP "+str(exc.code))
+                  except OSError as exc:
+                      if retry: return (name,type(exc).__name__)
+                  time.sleep(2)
+          paths=[n for n in files if n not in ("CNAME",".nojekyll")]
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              result=dict(pool.map(check_origin,paths))
+          diff={n:v for n,v in result.items() if v!="match"}
+          print("Compared against active site",len(paths),"equal",len(paths)-len(diff),"different",len(diff))
+          for name,state in diff.items(): print("Review",name,state)
+          if diff: raise SystemExit("Review discrepancies before publishing.")
+          print("All published files verified against chamcuaviet.site.")
+          PY
