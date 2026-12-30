@@ -1,0 +1,80 @@
+/* CHẠM CỬA VIỆT · Khung toàn màn hình dùng chung: trình chiếu, hộ chiếu ký ức, biển đèn ký ức
+ * Mọi kích thước tính theo --co, nên nội dung giữ nguyên tỉ lệ trên máy tính, tivi và máy chiếu 4:3.
+ */
+html.co-man-lon { overflow: hidden; scrollbar-gutter: auto; }
+dialog.man-lon {
+  --co: clamp(15px, min(1.4vw, 2.5vh), 44px);
+  --muc: #0d3640;
+  --giay: #fffbef;
+  --bien: #07222c;
+  --vang: #f0b550;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--bien);
+  box-shadow: none;
+  color: var(--muc);
+}
+@media (max-aspect-ratio: 1/1) { dialog.man-lon { --co: clamp(15px, min(3.5vw, 1.95vh), 32px); } }
+dialog.man-lon::backdrop { background: #07222c; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.man-lon-khung {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font: 500 var(--co)/1.5 'Be Vietnam Pro', system-ui, sans-serif;
+  outline: none;
+}
+.man-lon-khung.an-nut { cursor: none; }
+.man-lon-khung :is(h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; padding: 0; }
+.man-lon-khung :is(ol, ul) { list-style: none; }
+.man-lon-khung h2 {
+  font: 600 2.6em/1.2 'Playfair Display', Georgia, serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0;
+  color: inherit;
+  text-wrap: balance;
+}
+.man-lon-khung button { font: inherit; cursor: pointer; }
+.man-lon-khung button:focus-visible { outline: 3px solid var(--vang); outline-offset: 3px; }
+.man-lon-nut {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  transition: background .18s ease;
+}
+.man-lon-nut:hover { background: rgb(255 255 255 / .16); }
+.man-lon-nut:disabled { opacity: .35; cursor: default; }
+.man-lon-nut svg { width: 22px; height: 22px; }
+.man-lon-khung .nut-chinh,
+.man-lon-khung .nut-phu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  min-height: 44px;
+  padding: .5em 1.25em;
+  border: 0;
+  border-radius: 999px;
+  background: #0f5f68;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.man-lon-khung .nut-chinh:hover { background: #0b4d55; }
+.man-lon-khung .nut-phu { background: none; box-shadow: inset 0 0 0 1.5px rgb(13 54 64 / .38); color: #0d3640; }
+.man-lon-khung .nut-phu:hover { background: rgb(13 54 64 / .07); }
+.man-lon-khung :is(.nut-chinh, .nut-phu) svg { width: 1.25em; height: 1.25em; flex: none; }

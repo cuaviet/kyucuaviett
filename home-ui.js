@@ -30,6 +30,7 @@
 
   /* 1b. Thanh trên cùng trong suốt khi đang ở ảnh đầu trang + thanh tiến trình đọc + né nút Về đầu trang */
   const hero = document.querySelector('.hero');
+  const stage = hero?.closest('.mo-man');
   const topBar = document.querySelector('.site-header');
   const toTopBtn = document.querySelector('.to-top');
   const footerEl = document.querySelector('.footer');
@@ -58,7 +59,10 @@
       // reads and writes here used to force several layouts per scroll frame.
       const y = window.scrollY, vh = window.innerHeight;
       const heroHeight = hero.offsetHeight;
-      const limit = hero.offsetTop + heroHeight - topBar.offsetHeight - 24;
+      // Màn mở đầu (mo-man.js) ghim ảnh lại: thanh trên đổi sang nền sáng khi ảnh đã khép gần hết.
+      const pinned = stage && document.documentElement.classList.contains('co-mo-man');
+      const limit = pinned ? stage.offsetTop + heroHeight - vh * .36
+        : hero.offsetTop + heroHeight - topBar.offsetHeight - 24;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const footerRect = toTopBtn && footerEl ? footerEl.getBoundingClientRect() : null;
       const mapRect = toTopBtn && mapCanvasEl && window.innerWidth <= 700 ? mapCanvasEl.getBoundingClientRect() : null;

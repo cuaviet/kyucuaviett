@@ -4,7 +4,7 @@
   const picker = document.getElementById('language-picker');
   if (!picker) return;
   const storageKey = 'cham-cua-viet-language';
-  const dictionaryURL = new URL('english.json?v=1', document.currentScript.src);
+  const dictionaryURL = new URL('english.json?v=2', document.currentScript.src);
   const names = { vi: 'Tiếng Việt', en: 'English' };
   const pageURL = new URL(location.href);
   const query = pageURL.searchParams.get('lang');
@@ -41,6 +41,23 @@
   const status = picker.querySelector('.lang-status');
   const options = [...choices.querySelectorAll('button')];
 
+  // Counts and short messages from the slideshows, passport, sea of memories, film and map tour.
+  const counted = [
+    [/^Chạm ([1-5]) trong 5$/, 'Stop $1 of 5'],
+    [/^(\d+) trên (\d+)$/, '$1 of $2'],
+    [/^Giây (\d+) trên (\d+)$/, '$1 of $2 seconds'],
+    [/^(\d+) phút$/, '$1 min'],
+    [/^(\d+) trang$/, '$1 slides'],
+    [/^Đã mở (\d) trong 8 bước$/, '$1 of 8 steps opened'],
+    [/^Hoàn thành ngày (.+)$/, 'Completed on $1'],
+    [/^Dấu đã đóng vào hộ chiếu\. Bạn có (\d) trên 5 huy hiệu\.$/, 'Stamped in your passport. You have $1 of 5 badges.'],
+    [/^Phiếu học tập Chạm (\d)$/, 'Worksheet for Stop $1'],
+    [/^Quét mã để mở Bước 7 của Chạm (\d) trên điện thoại\.$/, 'Scan the code to open Step 7 of Stop $1 on a phone.'],
+    [/^1 ký ức đang sáng\. Mở toàn màn hình để đọc\.$/, '1 memory is lit. Open full screen to read it.'],
+    [/^(\d+) ký ức đang sáng\. Mở toàn màn hình để đọc\.$/, '$1 memories are lit. Open full screen to read them.'],
+    [/^(\d+) ký ức mới vừa sáng lên\.$/, '$1 new memories just lit up.'],
+    [/^Chưa có ký ức nào ở Chạm (\d)\.$/, 'No memories at Stop $1 yet.']
+  ];
   // Composite labels, counts and progress messages created by the page.
   function english(key) {
     if (Object.hasOwn(dictionary, key)) return dictionary[key];
@@ -68,6 +85,22 @@
     match = key.match(/^Đã tạo Word từ (\d+) trang\. (?:Có (\d+) trang|Vui lòng)/);
     if (match) return 'Word file created from ' + match[1] + ' pages. ' +
       (match[2] ? 'Pages with uncertain text: ' + match[2] + '. ' : '') + 'Check against the original PDF.';
+    match = key.match(/^(Sang |Mở )?Chạm 0?([1-5])([:,]) (.+)$/);
+    if (match) return ({ 'Sang ': 'Go to ', 'Mở ': 'Open ' }[match[1]] || '') + 'Stop ' + match[2] + match[3] + ' ' + english(match[4]);
+    match = key.match(/^(.+)\. Trang dành cho giáo viên$/);
+    if (match) return english(match[1]) + '. For teachers';
+    for (const [pattern, text] of counted) if (pattern.test(key)) return key.replace(pattern, text);
+    // Slides and worksheets show quiz questions without their number, and
+    // explanations without the opening "Correct!". Reuse those entries.
+    for (let number = 1; number < 10; number++) {
+      const question = dictionary[number + '. ' + key];
+      if (question) return question.replace(/^\d+\. /, '');
+    }
+    const explanation = dictionary['Đúng rồi! ' + key];
+    if (explanation) return explanation.replace(/^Correct! /, '');
+    // Large answer labels drop the closing full stop of the quiz options.
+    const sentence = dictionary[key + '.'];
+    if (sentence) return sentence.replace(/\.$/, '');
     return key;
   }
 
@@ -188,6 +221,9 @@
       }
     }
   }
+
+  // Printed pages (worksheets, passport) live in their own document, outside the observer.
+  window.dichTrang = root => { if (language === 'en') visit(root); };
 
   toggle.addEventListener('click', () => showChoices(choices.hidden));
   for (const button of options) button.addEventListener('click', () => {

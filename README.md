@@ -27,6 +27,16 @@ Website giáo dục lịch sử, văn hóa và con người Cửa Việt (Quản
   Nếu thiết bị bật chế độ giảm chuyển động, sa bàn hiện đầy đủ ngay khi sẵn sàng.
   Máy không hỗ trợ WebGL2 hoặc gặp lỗi tải cảnh sẽ dùng bản đồ 2D.
 - Khi trình chiếu: thêm `?3d=1` (luôn bật, kể cả máy không có card đồ họa) hoặc `?3d=0` (luôn tắt) vào địa chỉ.
+- Nút "Bay 5 Chạm" trên bản đồ đưa camera qua 5 điểm Chạm, mỗi điểm dừng lại vài giây kèm lời giới thiệu.
+
+## Mở màn, dòng sông ký ức, lớp học và hộ chiếu
+
+- Nạp cùng trang chủ: `mo-man.*` (phần mở màn), `dong-song.*` (tám mốc trên sông Thạch Hãn), `nang-tam.*` (nút bấm và lời gọi tới các phần còn lại).
+- Chỉ tải khi người xem mở tới: `phim-mot-phut.*` (phim một phút), `tieng-song.js` (tiếng sóng tạo bằng mã, không có tệp âm thanh), `trinh-chieu.*` (trình chiếu và phiếu học tập), `ho-chieu.*` (hộ chiếu), `bien-den.*` (biển đèn ký ức). `man-lon.*` là khung toàn màn hình và lệnh in dùng chung; `in-an.css` là kiểu cho bản in.
+- Mở thẳng một bài chiếu: thêm `?trinh-chieu=3` vào địa chỉ (số từ 1 tới 5, `0` là trang chọn bài).
+- Câu hỏi, lời dẫn và chú thích ảnh trong bài chiếu lấy từ `questionBanks`, `points` và `photo-catalog.js`, nên chỉ cần sửa ở đó. Thứ tự các trang của từng bài nằm ở đầu `trinh-chieu.js`.
+- Mã QR trong bài chiếu, phiếu học tập và hộ chiếu tạo sẵn cho `https://chamcuaviet.site`. Đổi tên miền thì phải tạo lại.
+- Hộ chiếu lưu tên và ngày đóng dấu trong trình duyệt của người xem (khóa `cham_cua_viet_ho_chieu_v1`), không gửi đi đâu. Biển đèn chỉ đọc những ký ức đã hiện công khai trên Bảng ký ức chung.
 
 ## Chạy thử trên máy
 

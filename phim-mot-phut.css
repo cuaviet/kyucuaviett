@@ -1,0 +1,321 @@
+/* CHẠM CỬA VIỆT · Phim "Một phút chạm Cửa Việt" (phim-mot-phut.js) */
+
+/* Trong lúc chiếu: chỉ còn sa bàn 3D và khung phim */
+html.dang-chieu-phim { overflow: hidden; scrollbar-gutter: auto; }
+html.dang-chieu-phim body > :not(#world3d):not(.phim) { visibility: hidden !important; }
+html.dang-chieu-phim body > :not(#world3d):not(.phim) * { visibility: hidden !important; animation-play-state: paused !important; }
+html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
+
+/* Trời trong phim: chân trời nằm khoảng một phần ba khung hình, nên sắc ấm dồn về đó */
+html.dang-chieu-phim #world3d::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100lvh;
+  background: linear-gradient(180deg, #5c9fd6 0%, #93c5e9 18%, #d3e8f2 34%, #f3f3ea 58%);
+}
+html.dang-chieu-phim #world3d .w3d-dawn {
+  background: linear-gradient(180deg, #5f86c4 0%, #9db1dc 13%, #e3b9c4 25%, #ffc48c 34%, #ffe0b4 46%, #fff0da 100%);
+}
+html.dang-chieu-phim #world3d .w3d-dusk {
+  background: linear-gradient(180deg, #6b83c2 0%, #b195c6 13%, #ee9f91 24%, #ffb06d 33%, #ffd096 45%, #f8dcc2 100%);
+}
+html.dang-chieu-phim #world3d .w3d-blue {
+  background: linear-gradient(180deg, #0b1534 0%, #1b2b60 13%, #46417f 23%, #995f88 30%, #dd8a72 36%, #4d4c87 50%, #1c2858 100%);
+}
+
+.phim {
+  --vien: clamp(9svh, calc((100svh - 100vw / 2.25) / 2), 15svh);
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  color: #fff6e2;
+  font: 500 16px/1.5 'Be Vietnam Pro', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.phim:focus { outline: none; }
+.phim.an-nut { cursor: none; }
+.phim.bang-anh { background: #06212b; }
+.phim::after {                     /* tối dần khi đóng phim */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #041820;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.phim.dang-dong::after { opacity: 1; }
+
+/* ---------- Ảnh ---------- */
+/* Khung ảnh nằm gọn giữa hai viền, để điện thoại thấy được nhiều phần ảnh nhất */
+.phim-anh-chieu { position: absolute; inset: var(--tren, var(--vien)) 0 var(--duoi, var(--vien)); }
+.phim-anh { position: absolute; inset: 0; margin: 0; visibility: hidden; overflow: hidden; background: #06212b; }
+.phim-anh::after {                  /* nền tối nhẹ cho dòng ghi nguồn */
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: min(130px, 34%);
+  background: linear-gradient(0deg, rgb(4 24 32 / .78), rgb(4 24 32 / .4) 45%, transparent);
+}
+.phim-anh img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.phim-anh.la-ban-in { display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #123f49, #06212b 72%); }
+.phim-anh.la-ban-in img {
+  width: auto;
+  height: auto;
+  max-width: 84%;
+  max-height: 78%;
+  aspect-ratio: 627 / 352;
+  object-fit: contain;
+  padding: clamp(8px, 1vw, 14px);
+  background: #f6eedb;
+  box-shadow: 0 30px 70px rgb(0 10 16 / .55);
+  rotate: -1.6deg;
+}
+/* Mép nước chạy theo vòng ảnh đang mở hoặc khép */
+.phim-vong {
+  position: absolute;
+  left: -500px;
+  top: -500px;
+  width: 1000px;
+  height: 1000px;
+  border-radius: 50%;
+  visibility: hidden;
+  background: radial-gradient(closest-side, transparent 90%, rgb(3 34 58 / .2) 94%, rgb(255 255 255 / .14) 97%, rgb(255 240 206 / .7) 99.4%, #fff3d6 100%);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.phim-giot {
+  position: absolute;
+  left: -6px;
+  top: -9px;
+  z-index: 6;
+  width: 12px;
+  height: 18px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 40% 40%;
+  background: radial-gradient(circle at 50% 72%, #fff5d8, #ffd58c 55%, #f0ad4e);
+  box-shadow: 0 0 22px 4px rgb(255 205 130 / .5);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Tên phim ---------- */
+.phim-man-ten {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(90% 70% at 50% 36%, #0d3a47, #062029 60%, #041820);
+}
+.phim-gon {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: min(150vw, 1500px);
+  aspect-ratio: 1 / .42;
+  border: 2px solid rgb(255 226 170 / .5);
+  border-radius: 50%;
+  visibility: hidden;
+}
+.phim-ten {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 92vw;
+  margin: 0;
+  padding: .3em .5em;
+  color: #ffe6b8;
+  font: 600 clamp(38px, 6.6vw, 92px)/1.12 'Playfair Display', Georgia, serif;
+  text-align: center;
+  text-shadow: 0 3px 30px rgb(4 20 34 / .55);
+  translate: -50% -50%;
+}
+.phim-cho {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--vien) + 22px);
+  z-index: 5;
+  margin: 0;
+  color: #cfe3e0;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---------- Hai viền, phụ đề, điều khiển ---------- */
+.phim-vien {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  min-height: var(--vien);
+  background: #041820;
+}
+.phim-vien-tren { top: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 clamp(14px, 2.4vw, 32px); }
+.phim-vien-duoi {
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  padding: 0 clamp(14px, 2.4vw, 32px);
+}
+.phim-loi {
+  grid-area: 1 / 1;
+  max-width: min(760px, calc(100% - 430px));
+  margin: 0;
+  color: #fff6e2;
+  font-size: clamp(17px, 1.65vw, 25px);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+.phim-nguon {
+  position: absolute;
+  left: clamp(14px, 2.4vw, 32px);
+  bottom: calc(100% + 12px);
+  max-width: min(520px, calc(100% - 28px));
+  margin: 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-shadow: 0 1px 2px rgb(0 12 18 / .95), 0 0 14px rgb(0 12 18 / .85);
+}
+.phim-dieu-khien {
+  grid-area: 1 / 1;
+  display: contents;
+}
+.phim-dieu-khien > .phim-nut { position: absolute; top: 50%; translate: 0 -50%; }
+.phim-dieu-khien [data-phim="play"] { left: clamp(14px, 2.4vw, 32px); }
+.phim-dieu-khien [data-phim="sound"] { right: calc(clamp(14px, 2.4vw, 32px) + 54px); }
+.phim-dieu-khien [data-phim="full"] { right: clamp(14px, 2.4vw, 32px); }
+.phim-dieu-khien [data-phim="full"][hidden] { display: none; }
+.phim-nut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 246 226 / .3);
+  border-radius: 999px;
+  background: rgb(4 24 32 / .5);
+  color: #fff6e2;
+  font: 600 14.5px/1 'Be Vietnam Pro', system-ui, sans-serif;
+  cursor: pointer;
+  transition: opacity .35s ease, background .2s ease, border-color .2s ease;
+}
+.phim-dieu-khien .phim-nut { padding: 0; }
+.phim-nut:hover { background: rgb(255 246 226 / .14); border-color: rgb(255 246 226 / .6); }
+.phim-nut:focus-visible, .phim-nhan:focus-visible, .phim-tua:focus-visible { outline: 3px solid #ffdc9c; outline-offset: 3px; }
+.phim-nut svg { width: 19px; height: 19px; flex: none; }
+.phim-nut-chinh { border-color: transparent; background: #ffdc9c; color: #10333c; }
+.phim-nut-chinh:hover { background: #ffe9c1; border-color: transparent; }
+.phim.an-nut :is(.phim-nut, .phim-tua) { opacity: 0; }
+.phim.an-nut :is(.phim-nut, .phim-tua):focus-visible { opacity: 1; }
+
+.phim-tua {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -11px;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(90deg, #ffdc9c var(--da-xem, 0%), rgb(255 246 226 / .22) var(--da-xem, 0%)) center / 100% 2px no-repeat;
+  cursor: pointer;
+  transition: opacity .35s ease;
+}
+.phim-tua::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffdc9c;
+  box-shadow: 0 0 14px rgb(255 214 150 / .7);
+}
+.phim-tua::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #ffdc9c; }
+
+/* ---------- Hết phim: năm điểm chạm trên sa bàn đêm ---------- */
+.phim-nhan-diem { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.phim-nhan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 270px;
+  min-height: 44px;
+  padding: 5px 16px 5px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(4 24 32 / .82);
+  color: #fff6e2;
+  font: 600 15px/1.25 'Be Vietnam Pro', system-ui, sans-serif;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+  transition: opacity .5s ease, visibility 0s linear .5s, background .2s ease;
+}
+.phim-nhan b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffdc9c;
+  color: #10333c;
+  font: 700 17px/1 'Playfair Display', Georgia, serif;
+}
+.phim-nhan.hien { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s ease, visibility 0s, background .2s ease; }
+.phim-nhan:hover { background: #12505c; }
+.phim-ket { grid-area: 1 / 1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.phim-ket[hidden] { display: none; }
+.phim.da-het .phim-dieu-khien :is([data-phim="play"], .phim-tua) { display: none; }
+.phim.da-het .phim-loi { grid-area: 1 / 1; }
+.phim.da-het .phim-vien-duoi { gap: 10px; }
+.phim.da-het .phim-ket { grid-row: 2; }
+
+/* Bản chiếu bằng ảnh: năm điểm chạm xếp thành danh sách giữa khung hình */
+.phim.bang-anh .phim-nhan-diem {
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  padding: calc(var(--vien) + 12px) 20px;
+}
+.phim.bang-anh .phim-nhan { position: static; max-width: min(520px, 88vw); font-size: 17px; }
+
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+  .phim { --vien: 12svh; }
+  .phim-vien-duoi { min-height: 25svh; align-content: start; padding-top: 22px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .phim-loi { max-width: 100%; min-height: 3.2em; font-size: 18px; }
+  .phim-nguon { bottom: calc(100% + 14px); font-size: 12.5px; }
+  .phim-dieu-khien > .phim-nut { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); translate: none; }
+  .phim.da-het .phim-loi { min-height: 0; }
+  .phim-nhan { max-width: 190px; gap: 7px; padding: 4px 12px 4px 5px; font-size: 13.5px; }
+  .phim-nhan b { width: 30px; height: 30px; font-size: 15px; }
+  .phim.da-het .phim-dieu-khien { display: none; }
+  .phim-cho { bottom: calc(25svh + 20px); }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .phim { --vien: 15svh; }
+  .phim-loi { font-size: 16px; line-height: 1.3; }
+  .phim-nut { min-height: 40px; min-width: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phim *, .phim::after { transition-duration: .01s !important; }
+}

@@ -12,11 +12,17 @@ const forced = params.get('3d');
 // Xóa lựa chọn tắt 3D cũ nếu trình duyệt từng lưu
 try { localStorage.removeItem(KEY); } catch { /* chế độ riêng tư */ }
 
+let gpu = '';   // tên card đồ họa, để sa bàn chọn mức chi tiết vừa sức máy
 function hasWebGL2() {
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: forced !== '1' });
     if (!gl) return false;
+    gpu = String(gl.getParameter(gl.RENDERER) || '');
+    if (/^WebKit/i.test(gpu)) {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      if (info) gpu = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '');
+    }
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return true;
   } catch {
@@ -126,13 +132,14 @@ async function startWorld() {
     preload.rel = 'modulepreload';
     preload.href = new URL('./vendor/three/three.module.min.js', import.meta.url);
     document.head.append(preload);
-    const mod = await import('./world3d-scene.js?v=20261213-coast');
+    const mod = await import('./world3d-scene.js?v=20261231-nang-tam');
     await whenPageAvailable();
     world = await mod.createWorld({
       onFail: giveUp,
       onReady: hidePreview,
       whenAvailable: whenPageAvailable,
       allowSoftware: forced === '1',
+      gpu,
     });
     await whenPageAvailable();
     if (wanted) world.enable();
@@ -141,16 +148,26 @@ async function startWorld() {
   }
 }
 
+let starting = null, approach = null;
+const start = () => (starting ??= startWorld());
+// Phim "Một phút chạm Cửa Việt" (phim-mot-phut.js) cần sa bàn trước khi người xem cuộn tới bản đồ.
+window.moSaBan3D = async () => {
+  if (!supported || !map) return null;
+  approach?.disconnect();
+  await start();
+  return world;
+};
+
 if (supported && map) {
   root.classList.add('w3d-supported');
   const ahead = Math.max(560, innerHeight);
-  const observer = new IntersectionObserver(([entry]) => {
+  approach = new IntersectionObserver(([entry]) => {
     // Kể cả khi mở liên kết thẳng tới một mục sau bản đồ.
     if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
-    observer.disconnect();
-    startWorld();
+    approach.disconnect();
+    start();
   }, { rootMargin: `${ahead}px 0px` });
-  observer.observe(map);
+  approach.observe(map);
 } else {
   root.classList.add('w3d-unsupported', 'w3d-off');
   showFallbackNote();
