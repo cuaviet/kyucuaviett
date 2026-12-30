@@ -109,6 +109,31 @@ if (board) new IntersectionObserver((entries, watcher) => {
   Promise.all([import('./bien-den.js?v=1'), style('man-lon.css?v=1'), style('bien-den.css?v=1')]).then(([sea]) => sea.band(board)).catch(() => {});
 }, { rootMargin: '700px 0px' }).observe(board);
 
+// Bấm tới một phần, hoặc mở thẳng địa chỉ có #: bảng ký ức tải xong giữa chừng sẽ dài ra và đẩy phần đó đi.
+// Giữ cho trang dừng đúng chỗ trong ít giây đầu; người xem tự cuộn hay bấm gì thì thôi ngay.
+let goal = null, goalUntil = 0, lastScroll = 0;
+const aim = hash => {
+  goal = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+  goalUntil = performance.now() + 12000;
+};
+const keepAim = () => {
+  if (!goal || performance.now() > goalUntil) return;
+  const gap = goal.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+  if (Math.abs(gap) > 4) goal.scrollIntoView({ block: 'start', behavior: performance.now() - lastScroll < 200 ? 'auto' : 'instant' });
+};
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  addEventListener(type, () => { goal = null; }, { capture: true, passive: true });
+}
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented) return;
+  aim(link.hash);
+  lastScroll = performance.now();
+});
+if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') aim(location.hash);
+new ResizeObserver(() => { keepAim(); requestAnimationFrame(keepAim); }).observe(document.body);
+
 // Hộ chiếu: cuốn sổ mới thay cho hộp chữ cũ, ngày đóng dấu ghi ngay lúc nhận huy hiệu
 const loadPassport = () => Promise.all([import('./ho-chieu.js?v=1'), style('man-lon.css?v=1'), style('ho-chieu.css?v=1')]).then(([book]) => book);
 const { openPassport: plainPassport, awardStamp: giveStamp, showStampAward: plainAward } = window;
