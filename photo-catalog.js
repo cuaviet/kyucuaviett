@@ -35,9 +35,9 @@ const photoCatalog = {
   "assets/cham-3-cau-cua-viet.webp": {
     "caption": "Cầu Cửa Việt bắc qua sông Thạch Hãn.",
     "label": "Ảnh do nhóm dự án CHẠM CỬA VIỆT cung cấp.",
-    "locations": ["Chạm 3"]
+    "locations": ["Trang chủ","Chạm 3"]
   },
-  "assets/cham-2-tran-cua-viet-1973.jpg": {"caption":"Quân Giải phóng truy kích trong trận Cửa Việt năm 1973.","label":"Thông tấn xã Việt Nam – Trận Cửa Việt năm 1973","url":"https://nvsk.vnanet.vn/tran-cua-viet-31-1-1973-1-33439.vna","locations":["Chạm 2"]},
+  "assets/cham-2-tran-cua-viet-1973.jpg": {"caption":"Quân Giải phóng truy kích trong trận Cửa Việt năm 1973.","label":"Thông tấn xã Việt Nam – Trận Cửa Việt năm 1973","url":"https://nvsk.vnanet.vn/tran-cua-viet-31-1-1973-1-33439.vna","locations":["Trang chủ","Chạm 2"]},
   "assets/cham-2-bien-cua-viet-hien-nay.jpg": {"caption":"Bờ biển Cửa Việt nhìn từ trên cao.","label":"Báo Nhân Dân – Du lịch Gio Linh bứt phá","url":"https://nhandan.vn/special/du-lich-Gio-Linh-but-pha/index.html","locations":["Chạm 2","Chạm 5"]},
 
   "https://baoquangtri.vn/file/2c97e081942a2a4401942a2ce33c0003/062026/1_18_20260607063130.jpg": {
@@ -242,6 +242,7 @@ const photoCatalog = {
     "label": "Lê Trường, XANH EWEC",
     "url": "https://xanhx.vn/du-lich-az/phong-su-anh-duoc-mua-ruoc-bien-21268.html",
     "locations": [
+      "Trang chủ",
       "Chạm 3",
       "Chạm 4"
     ]
@@ -367,7 +368,7 @@ Object.assign(photoCatalog, {
   "assets/tu-lieu-dia-phuong/Cua_Viet_04.jpg": {"caption":"Du kích Gio Hải chuẩn bị cho cuộc đấu tranh chính trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_05.jpg": {"caption":"Bia tưởng niệm các liệt sĩ và đồng bào hy sinh trong trận bom B52 ở thôn Điềm Hà Hạ.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Hải (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_13.jpg": {"caption":"Hình ảnh làng xóm bốc cháy trong tư liệu Gio Mai.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
-  "assets/tu-lieu-dia-phuong/Cua_Viet_17.jpg": {"caption":"Đội thuyền vận chuyển phục vụ chiến dịch giải phóng Quảng Trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
+  "assets/tu-lieu-dia-phuong/Cua_Viet_17.jpg": {"caption":"Đội thuyền vận chuyển phục vụ chiến dịch giải phóng Quảng Trị.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Trang chủ","Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_20.jpg": {"caption":"Tư liệu về trận địa Bạch Đằng trên tuyến đường thủy Cửa Việt – Đông Hà.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_21.jpg": {"caption":"Lực lượng địa phương và Đặc công Lữ đoàn 126 Hải quân.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_22.jpg": {"caption":"Ban chỉ huy kiểm tra công tác xây dựng trận địa.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 2"]},
@@ -383,10 +384,10 @@ Object.assign(photoCatalog, {
   "assets/tu-lieu-dia-phuong/Cua_Viet_10.jpg": {"caption":"Ngư dân làm việc bên mẻ cá và ngư cụ.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018) và Lịch sử Đảng bộ và nhân dân xã Gio Mai (1930–2010)","locations":["Chạm 4"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_11.jpg": {"caption":"Mẻ cá trong lưới kéo trên biển.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018)","locations":["Chạm 4"]},
   "assets/tu-lieu-dia-phuong/Cua_Viet_12.jpg": {"caption":"Thuyền trang trí cờ trong sinh hoạt cộng đồng trên mặt nước.","label":"Lịch sử Đảng bộ và nhân dân xã Gio Việt (1930–2018)","locations":["Chạm 4"]},
-  "assets/tu-lieu-doan-126/30.webp": {"caption":"Nhân dân huyện Gio Linh, tỉnh Quảng Trị đưa cán bộ Đoàn 126 qua sông đánh tàu địch.","label":"Ảnh tư liệu số 30 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/30.webp": {"caption":"Nhân dân huyện Gio Linh, tỉnh Quảng Trị đưa cán bộ Đoàn 126 qua sông đánh tàu địch.","label":"Ảnh tư liệu số 30 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Trang chủ","Chạm 2"]},
   "assets/tu-lieu-doan-126/32.webp": {"caption":"Chị Lành, du kích xã Do Hà, Gio Linh, Quảng Trị che dấu cán bộ, chiến sĩ Đoàn 126 tại cơ sở cách mạng tại Gio Linh.","label":"Ảnh tư liệu số 32 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
   "assets/tu-lieu-doan-126/33.webp": {"caption":"Tổ du kích xã Gio Linh, Quảng Trị phối hợp với chiến sĩ Đoàn 126 vận chuyển vũ khí đi đánh địch, năm 1968 - 1972.","label":"Ảnh tư liệu số 33 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/50.webp": {"caption":"Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó có trận đánh tiêu biểu năm 1968. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.","label":"Ảnh tư liệu số 50 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
+  "assets/tu-lieu-doan-126/50.webp": {"caption":"Bến đò Mai Xá: Trong những năm chống Mỹ, bến đò Mai Xá là nơi bí mật đưa đón cán bộ ra vào hoạt động vùng Triệu Hải từ năm 1967 - 1971. Lực lượng Đặc công thuỷ chọn bến đò làm điểm xuất phát diệt tàu địch trên tuyến Cửa Việt - Cảng Đông Hà, trong đó có trận đánh tiêu biểu năm 1968. Đặc biệt trong 81 ngày đêm chiến đấu bảo vệ thành cổ, bến đò, đình làng Mai Xá đã trở thành điểm trung chuyển lương thực, vũ khí của nhân dân Gio Mai, Đoàn 126 và Đoàn 559 phục vụ chiến trường, góp phần tích cực vào thắng lợi chung của chiến dịch năm 1972 và sự nghiệp đấu tranh thống nhất đất nước.","label":"Ảnh tư liệu số 50 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Trang chủ","Chạm 2"]},
   "assets/tu-lieu-doan-126/51.webp": {"caption":"Đồng chí Phó Đô đốc Nguyễn Văn Tình, Anh hùng LLVTND, nguyên UVBCHTW Đảng, UVĐUQSTW, Bí thư Đảng ủy, Chính ủy Quân chủng Hải quân, nguyên Đoàn trưởng Đoàn 126 cùng các đại biểu và bà con nhân dân huyện Gio Linh tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Ảnh tư liệu số 51 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]},
-  "assets/tu-lieu-doan-126/211.webp": {"caption":"Các AHLLVTND của Lữ đoàn Đặc công Hải quân 126 kể truyện truyền thống tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Ảnh tư liệu số 211 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Chạm 2"]}
+  "assets/tu-lieu-doan-126/211.webp": {"caption":"Các AHLLVTND của Lữ đoàn Đặc công Hải quân 126 kể truyện truyền thống tại Đài chiến thắng Cửa Việt, Quảng Trị.","label":"Ảnh tư liệu số 211 về Đoàn 126 Đặc công Hải quân, do nhóm nghiên cứu sưu tầm; chú thích theo tư liệu gốc.","locations":["Trang chủ","Chạm 2"]}
 });

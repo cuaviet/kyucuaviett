@@ -100,6 +100,19 @@ function canvasTexture(w, h, draw) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+/* Vân sáng tính từng điểm ảnh: alpha(u, v) từ 0 đến 1, màu do vật liệu quyết định */
+function pixelTexture(w, h, alpha) {
+  return canvasTexture(w, h, ctx => {
+    const image = ctx.createImageData(w, h), data = image.data;
+    for (let y = 0, o = 0; y < h; y++) {
+      for (let x = 0; x < w; x++, o += 4) {
+        data[o] = data[o + 1] = data[o + 2] = 255;
+        data[o + 3] = 255 * alpha((x + 0.5) / w, (y + 0.5) / h);
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  });
+}
 /* Lưới ô vuông để tìm nhanh vật ở gần một điểm */
 function spatialGrid(cell) {
   const map = new Map();
@@ -232,17 +245,20 @@ for (const x of ISLAND_BOX.slice(0, 2)) {
 }
 const HEAD_Y = 1.32;   // độ cao đầu cột mốc Chạm
 
-function pickQuality() {
+function pickQuality(gpu = '') {
   const dpr = window.devicePixelRatio || 1;
   const coarse = matchMedia('(pointer: coarse)').matches;
   const small = Math.min(screen.width, screen.height) < 820;
   const mobile = coarse || small;
   const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
   const low = mem <= 2 || cores <= 3;
+  // Đồ họa liền máy (máy văn phòng, phòng tin học, điện thoại đời cũ) chậm ở khâu tô từng điểm ảnh:
+  // vẽ ít điểm ảnh hơn ngay từ đầu, khỏi chờ khựng rồi mới hạ.
+  const weak = /\bU?HD Graphics\b|\bGMA\b|Mali-[4T]|Mali-G[35]\d|Adreno \(TM\) [2-5]\d\d|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(gpu);
   return {
-    mobile, low,
+    mobile, low, weak,
     dpr: Math.min(dpr, mobile ? 1.6 : 1.5) * (low ? 0.8 : 1),
-    pixelBudget: mobile ? 1000000 : 2100000,
+    pixelBudget: weak ? (coarse ? 640000 : 1000000) : mobile ? 1000000 : 2100000,
     antialias: dpr < 1.5,
     shadows: !low,
     shadowSize: mobile || low ? 1024 : 1536,
@@ -271,7 +287,7 @@ float w3dNoise(vec2 p) {
 export async function createWorld(opts = {}) {
   // Không dựng cảnh nặng trong lúc người xem đang mở nội dung của một Chạm.
   await opts.whenAvailable?.();
-  const Q = pickQuality();
+  const Q = pickQuality(opts.gpu);
   const root = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const rand = makeRandom(1973);
@@ -285,6 +301,11 @@ export async function createWorld(opts = {}) {
   nightLayer.className = 'w3d-night';
   const duskLayer = document.createElement('div');
   duskLayer.className = 'w3d-dusk';
+  // Rạng đông và "giờ xanh" (sau khi mặt trời lặn, trước khi trời tối hẳn)
+  const dawnLayer = document.createElement('div');
+  dawnLayer.className = 'w3d-dawn';
+  const blueLayer = document.createElement('div');
+  blueLayer.className = 'w3d-blue';
   const veilLayer = document.createElement('div');
   veilLayer.className = 'w3d-veil';
   const renderer = new THREE.WebGLRenderer({
@@ -295,6 +316,8 @@ export async function createWorld(opts = {}) {
     failIfMajorPerformanceCaveat: !opts.allowSoftware,
   });
   renderer.setClearColor(0x000000, 0);
+  // Bật lên khi cần dò lỗi shader. Bình thường để tắt: mỗi shader phải hỏi card đồ hoạ thêm ba lượt, gây khựng lúc cuộn.
+  renderer.debug.checkShaderErrors = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = Q.shadows;
@@ -303,11 +326,11 @@ export async function createWorld(opts = {}) {
   const canvas = renderer.domElement;
   canvas.className = 'w3d-canvas';
   if (!reduceMotion.matches) canvas.style.opacity = '0';
-  host.append(nightLayer, duskLayer, canvas, veilLayer);
+  host.append(dawnLayer, duskLayer, blueLayer, nightLayer, canvas, veilLayer);
   document.body.prepend(host);
 
   const scene = new THREE.Scene();
-  const FOG_DAY = col('#e8f4f9'), FOG_DUSK = col('#f6dcd0'), FOG_NIGHT = col('#0c1e3a');
+  const FOG_DAY = col('#e8f4f9'), FOG_DAWN = col('#f5e0da'), FOG_DUSK = col('#f6dcd0'), FOG_BLUE = col('#474b80'), FOG_NIGHT = col('#0c1e3a');
   scene.fog = new THREE.Fog(FOG_DAY.clone(), 40, 120);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 400);
   const uniforms = {
@@ -987,6 +1010,7 @@ export async function createWorld(opts = {}) {
     // Cảng cá: kè dọc bờ Bắc gần cửa sông, thuyền neo thành hàng
     const fish = quayBox(1.55, 4.25, 0.34, '#d9d4c8');
     parts.push(fish.geo);
+    port.quay = fish;
     port.x = (fish.xa + fish.xb) / 2; port.z = (fish.za + fish.zb) / 2; port.yaw = fish.yaw;
     const meshes = boatGeos.map(g => new THREE.InstancedMesh(g, boatInstMat, 8));
     meshes.forEach(m => { m.count = 0; m.receiveShadow = true; island.add(m); });
@@ -1016,11 +1040,19 @@ export async function createWorld(opts = {}) {
     lightSpots.push([bx + 0.1, 0.72, bz]);
     beaconPivot = new THREE.Group();
     beaconPivot.position.set(bx + 0.1, 0.71, bz);
-    beaconSweepMat = new THREE.MeshBasicMaterial({
-      color: '#ffe29c', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
+    const beamMap = pixelTexture(128, 64, (u, v) => {
+      const spread = 0.05 + 0.95 * u, across = (v - 0.5) * 2 / spread;
+      return Math.exp(-across * across * 4.2) * (1 - u) ** 1.7;
     });
-    const sweepGeo = new THREE.ConeGeometry(0.55, 2.2, 14, 1, true).translate(0, -1.1, 0).rotateZ(PI / 2);
-    beaconPivot.add(new THREE.Mesh(sweepGeo, beaconSweepMat));
+    beaconSweepMat = new THREE.MeshBasicMaterial({
+      map: beamMap, color: '#ffe3a6', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
+    });
+    const sweepGeo = new THREE.PlaneGeometry(4.8, 1.5).translate(2.4, 0, 0);
+    for (let i = 0; i < 3; i++) {
+      const blade = new THREE.Mesh(sweepGeo, beaconSweepMat);
+      blade.rotation.x = i * PI / 3;
+      beaconPivot.add(blade);
+    }
     beaconGlow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: glowTex, color: '#ffd98a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false,
     }));
@@ -1199,6 +1231,52 @@ export async function createWorld(opts = {}) {
     island.add(mesh);
   }
 
+  /* ------------------------------------------------ Trên bãi: tốp người kéo lưới rùng, dù ở bãi tắm; ngoài khơi: đèn câu đêm */
+  function buildBeachLife() {
+    const pick = makeRandom(1967), parts = [];
+    const person = (x, z, lean, shirt, y = Math.max(heightAt(x, z), 0.012)) => {
+      parts.push(
+        paint(new THREE.CylinderGeometry(0.013, 0.023, 0.082, 6).translate(0, 0.041, 0).rotateZ(lean).translate(x, y, z), shirt),
+        paint(new THREE.ConeGeometry(0.037, 0.024, 8).translate(0, 0.094, 0).rotateZ(lean).translate(x, y, z), '#f0dfae'),
+      );
+    };
+    const shirts = ['#c8553d', '#2f6f86', '#e4a53a', '#4f7d56', '#7b4a6b', '#e9e2d2'];
+    // Lưới rùng: hai tốp đứng trên cát kéo hai đầu dây, phao lưới vòng ra ngoài biển
+    const z0 = 4.7, z1 = 6.9;
+    for (const [z, side] of [[z0, -1], [z1, 1]]) {
+      const shore = coastX(z);
+      for (let i = 0; i < 5; i++) person(shore - 0.12 - i * 0.15, z + side * (0.015 + i * 0.03), 0.2 + pick() * 0.14, shirts[(i + (side > 0 ? 3 : 0)) % shirts.length]);
+      const rope = new THREE.BoxGeometry(1.05, 0.007, 0.007).rotateY(side * 0.19);
+      parts.push(paint(rope.translate(shore - 0.36, heightAt(shore - 0.36, z) + 0.075, z + side * 0.055), '#efe5ca'));
+    }
+    const floats = Q.low ? 18 : 34;
+    for (let i = 0; i <= floats; i++) {
+      const u = i / floats, z = lerp(z0, z1, u), x = coastX(z) + 0.06 + 1.75 * Math.sin(PI * u) ** 0.75;
+      parts.push(paint(new THREE.SphereGeometry(0.02, 6, 4).translate(x, 0.05, z), i % 4 ? '#fbf4e4' : '#e86a3a'));
+    }
+    // Dù che nắng ở bãi tắm phía Bắc
+    for (let i = 0; i < (Q.low ? 7 : 13); i++) {
+      const z = lerp(-8.1, -5.4, (i + 0.5 * pick()) / 13), x = coastX(z) - 0.3 - (i % 2) * 0.24 - pick() * 0.08, y = heightAt(x, z);
+      if (y < 0.02) continue;
+      parts.push(
+        paint(new THREE.CylinderGeometry(0.005, 0.005, 0.15, 5).translate(x, y + 0.075, z), '#f3ead6'),
+        paint(new THREE.ConeGeometry(0.105, 0.05, 8).translate(x, y + 0.16, z), ['#d9583f', '#f6efe0', '#2d7f8c', '#eab04a'][i % 4]),
+      );
+      if (i % 3 === 0) person(x + 0.1, z + 0.09, 0, shirts[i % shirts.length]);
+    }
+    // Người mua bán trên kè cảng cá
+    const quay = port.quay;
+    for (let i = 0; i < (Q.low ? 8 : 16); i++) {
+      const t = lerp(0.05, 0.95, (i + pick() * 0.8) / 16), across = (pick() - 0.5) * 0.24;
+      person(lerp(quay.xa, quay.xb, t) + Math.sin(quay.yaw) * across, lerp(quay.za, quay.zb, t) + Math.cos(quay.yaw) * across, 0, shirts[Math.floor(pick() * shirts.length)], 0.158);
+    }
+    const mesh = new THREE.Mesh(merge(parts), lambert('beach', { grow: 'late' }));
+    mesh.castShadow = true;
+    island.add(mesh);
+    // Đèn câu mực ngoài khơi, chỉ thấy lúc trời tối
+    for (let i = 0; i < (Q.mobile ? 6 : 10); i++) lightSpots.push([lerp(9.6, 12.4, pick()), 0.12, lerp(-8.2, 8.2, (i + pick()) / 10)]);
+  }
+
   /* ------------------------------------------------ Đài tưởng niệm (minh họa) và lá cờ bay */
   function buildMonument() {
     const h = heightAt(MON.x, MON.z);
@@ -1327,23 +1405,13 @@ export async function createWorld(opts = {}) {
     }));
     sunHalo.visible = false;
     sunHalo.renderOrder = -2;
-    const raysTex = canvasTexture(256, 256, (ctx, w, h) => {
-      ctx.translate(w / 2, h / 2);
-      for (let i = 0; i < 12; i++) {
-        ctx.save();
-        ctx.rotate((i * PI) / 6);
-        const g = ctx.createLinearGradient(0, 0, 0, -h * 0.48);
-        g.addColorStop(0, 'rgba(255,222,162,0.36)');
-        g.addColorStop(1, 'rgba(255,180,128,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.lineTo(24, -h * 0.48); ctx.lineTo(-24, -h * 0.48);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
+    const raysTex = pixelTexture(160, 160, (u, v) => {
+      const x = u * 2 - 1, y = v * 2 - 1, r = Math.hypot(x, y), a = Math.atan2(y, x);
+      const ray = 0.5 + 0.28 * Math.sin(a * 7 + 0.6) + 0.22 * Math.sin(a * 13 + 2.1);
+      return Math.max(0, 1 - r) ** 2.2 * (0.25 + 0.75 * ray * ray) * smooth(0.02, 0.16, r) * 0.5;
     });
     sunRays = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: raysTex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: 0,
+      map: raysTex, color: '#ffd9a6', transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: 0,
     }));
     sunRays.visible = false;
     sunRays.renderOrder = -2;
@@ -1571,7 +1639,7 @@ export async function createWorld(opts = {}) {
       const m = {
         id, x, y, z, group, head, ring, halo, pulse, beam, glow, hit, headMat, color, baseColor: color.clone(),
         title: info[id].title, short: shortTitle(info[id].title), sub: info[id].sub, img: info[id].img,
-        scale: 1, hover: false, active: false, stamped: false, filtered: false, sx: 0, sy: 0, onScreen: false,
+        scale: 1, appear: 1, hover: false, active: false, stamped: false, filtered: false, sx: 0, sy: 0, onScreen: false,
       };
       hit.userData.marker = m;
       markers.push(m);
@@ -1599,7 +1667,7 @@ export async function createWorld(opts = {}) {
 
   /* ------------------------------------------------ Dựng lần lượt, nhường máy giữa các bước */
   const builders = [buildPlinth, buildTerrain, buildSkirt, buildWater, buildRoads, buildBridge, buildForest,
-    buildVillage, buildRoundTrees, buildBushes, buildPort, buildSailing, buildTraffic, buildBaskets, buildMonument, buildLamps,
+    buildVillage, buildRoundTrees, buildBushes, buildPort, buildSailing, buildTraffic, buildBaskets, buildBeachLife, buildMonument, buildLamps,
     buildGlows, buildClouds, buildBirds, buildSunDisk, buildSkyNight, buildAtmosphere, buildMarkers, bakeOcclusion];
   try {
     // Nhóm các bước nhỏ, nhường luồng chính cho cuộn và bấm sau mỗi lát khoảng 6 ms.
@@ -1691,9 +1759,12 @@ export async function createWorld(opts = {}) {
     return { tod, clock: `${two(now.getHours())}:${two(now.getMinutes())}`, label };
   }
   let userTod = null, todMode = 'real', autoOrbit = false, clockTimer = 0;
-  const tour = { active: false, step: 0, timer: 0, orbit: 0 };
+  const TOUR_STOP_MS = 7600;
+  const tour = { active: false, held: false, step: 0, timer: 0, orbit: 0 };
+  // Chặng bay giữa hai cột mốc: nhấc lên cao, lượn sang rồi hạ xuống (t chạy từ 0 đến 1)
+  const hop = { from: null, t: 1, seconds: 2.6 };
   let tools = null, hint = null, todBar = null, tourHud = null;
-  let tourBtn = null, orbitBtn = null, realTodBtn = null, compass = null;
+  let tourBtn = null, holdBtn = null, orbitBtn = null, realTodBtn = null, compass = null;
   function syncClockBtn() {
     if (!realTodBtn) return;
     const info = getRealTimeInfo();
@@ -1710,23 +1781,38 @@ export async function createWorld(opts = {}) {
   }
   function updateTourHud(m) {
     if (!tourHud || !m) return;
-    tourHud.querySelector('.tour-step-num').textContent = `${two(tour.step + 1)}/05`;
+    tourHud.querySelector('.tour-count').textContent = `Chạm ${m.id} trong ${markers.length}`;
     tourHud.querySelector('.tour-title').textContent = m.title;
     tourHud.querySelector('.tour-sub').textContent = m.sub || m.short;
+    // Ảnh nền CSS như thẻ nhãn: phần ghi nguồn ảnh của trang không gắn chú thích vào khung nhỏ này
+    tourHud.querySelector('.tour-photo').style.backgroundImage = m.img ? `url("${m.img.replace(/"/g, '%22')}")` : '';
+    [...tourHud.querySelectorAll('.tour-steps i')].forEach((bar, i) => {
+      bar.className = i < tour.step ? 'is-past' : '';
+      if (i !== tour.step) return;
+      void bar.offsetWidth;                       // chạy lại vạch thời gian từ đầu
+      bar.className = 'is-now';
+    });
+  }
+  function holdTour(on) {
+    tour.held = on;
+    tourHud.classList.toggle('is-held', on);
+    tourHud.querySelector('.tour-meta').setAttribute('aria-live', on ? 'polite' : 'off');
+    holdBtn.setAttribute('aria-label', on ? 'Bay tiếp' : 'Tạm dừng');
+    holdBtn.title = on ? 'Bay tiếp' : 'Tạm dừng';
   }
   function scheduleTourNext() {
     clearTimeout(tour.timer);
-    if (!tour.active || reduceMotion.matches) return;
+    if (!tour.active || tour.held || reduceMotion.matches) return;
     tour.timer = setTimeout(() => {
       if (!tour.active || modalOpen || document.hidden) { scheduleTourNext(); return; }
       setTour(true, (tour.step + 1) % markers.length);
-    }, 6400);
+    }, TOUR_STOP_MS);
   }
   function setTour(on, stepIdx = tour.step) {
     clearTimeout(tour.timer);
     if (!on) {
       tour.active = false;
-      tour.orbit = 0;
+      hop.t = 1;
       if (tourHud) tourHud.hidden = true;
       if (tourBtn) tourBtn.setAttribute('aria-pressed', 'false');
       mapCard?.classList.remove('is-touring');
@@ -1735,10 +1821,13 @@ export async function createWorld(opts = {}) {
       return;
     }
     setOrbit(false);
+    const previous = tour.active && fly.weight > 0.4 ? markers[tour.step] : null;
+    if (!previous) tour.orbit = 0;
+    if (!tour.active) holdTour(false);
     tour.active = true;
     tour.step = ((stepIdx % markers.length) + markers.length) % markers.length;
-    tour.orbit = 0;
     const m = markers[tour.step];
+    if (previous && previous !== m) { hop.from = previous; hop.t = 0; }
     fly.id = m.id;
     fly.goal = 1;
     updateTourHud(m);
@@ -1792,22 +1881,28 @@ export async function createWorld(opts = {}) {
     tourHud.setAttribute('role', 'region');
     tourHud.setAttribute('aria-label', 'Chuyến bay qua 5 điểm chạm');
     tourHud.hidden = true;
+    tourHud.style.setProperty('--tour-stop', `${TOUR_STOP_MS}ms`);
     tourHud.innerHTML = `
-      <div class="tour-meta">
-        <span class="tour-badge">BAY 3D · <b class="tour-step-num">01/05</b></span>
+      <span class="tour-photo" aria-hidden="true"></span>
+      <div class="tour-meta" aria-live="off">
+        <span class="tour-count"></span>
         <strong class="tour-title"></strong>
-        <small class="tour-sub"></small>
+        <span class="tour-sub"></span>
       </div>
       <div class="tour-actions">
-        <button type="button" data-tour="prev" aria-label="Điểm chạm trước">‹</button>
-        <button type="button" class="tour-open-btn" data-tour="open">Mở Chạm này →</button>
-        <button type="button" data-tour="next" aria-label="Điểm chạm tiếp theo">›</button>
-        <button type="button" data-tour="stop" aria-label="Dừng chuyến bay">✕</button>
-      </div>`;
+        <button type="button" data-tour="prev" aria-label="Điểm chạm trước" title="Điểm chạm trước">${icon('M14.5 6l-6 6 6 6')}</button>
+        <button type="button" data-tour="hold" aria-label="Tạm dừng" title="Tạm dừng">${icon('M9 6v12M15 6v12')}${icon('M8 5.5l10 6.5-10 6.5z')}</button>
+        <button type="button" data-tour="next" aria-label="Điểm chạm tiếp theo" title="Điểm chạm tiếp theo">${icon('M9.5 6l6 6-6 6')}</button>
+        <button type="button" class="tour-open-btn" data-tour="open">Mở Chạm này</button>
+      </div>
+      <button type="button" class="tour-close" data-tour="stop" aria-label="Dừng chuyến bay" title="Dừng chuyến bay">${icon('M7 7l10 10M17 7L7 17')}</button>
+      <span class="tour-steps" aria-hidden="true">${'<i></i>'.repeat(markers.length)}</span>`;
+    holdBtn = tourHud.querySelector('[data-tour="hold"]');
+    holdBtn.hidden = reduceMotion.matches;
 
     hint = document.createElement('p');
     hint.className = 'world-map-hint';
-    hint.textContent = touchLike ? 'Vuốt ngang để xoay sa bàn · chạm cột mốc để mở' : 'Kéo để xoay sa bàn · bấm cột mốc hoặc Bay 5 Chạm';
+    hint.textContent = touchLike ? 'Vuốt ngang để xoay, chạm cột mốc để mở' : 'Kéo để xoay sa bàn, bấm cột mốc để mở';
     const dock = document.createElement('div');
     dock.className = 'world-map-dock';
     dock.append(tourHud, hint, todBar, tools);
@@ -1832,7 +1927,12 @@ export async function createWorld(opts = {}) {
       if (!b) return;
       const act = b.dataset.w3d;
       lastActivity = performance.now();
-      if (act === 'tour') { setTour(!tour.active, 0); return; }
+      if (act === 'tour') {
+        setTour(!tour.active, 0);
+        // Trên điện thoại hàng nút này nhường chỗ cho thẻ chuyến bay: đưa con trỏ bàn phím theo.
+        if (tour.active && getComputedStyle(tools).display === 'none') tourHud.querySelector('.tour-open-btn').focus({ preventScroll: true });
+        return;
+      }
       if (act === 'orbit') { if (tour.active) setTour(false); setOrbit(!autoOrbit); markUsed(); return; }
       if (act === 'zoom-in') view.userZoom = clamp(view.userZoom - 0.14, 0.66, 1.34);
       else if (act === 'zoom-out') view.userZoom = clamp(view.userZoom + 0.14, 0.66, 1.34);
@@ -1854,7 +1954,8 @@ export async function createWorld(opts = {}) {
       lastActivity = performance.now();
       if (act === 'prev') setTour(true, tour.step - 1);
       else if (act === 'next') setTour(true, tour.step + 1);
-      else if (act === 'stop') setTour(false);
+      else if (act === 'hold') { holdTour(!tour.held); scheduleTourNext(); wake(); }
+      else if (act === 'stop') { setTour(false); tourBtn.focus({ preventScroll: true }); }
       else if (act === 'open') {
         const m = markers[tour.step];
         if (m) openMarker(m, tourBtn);
@@ -1939,6 +2040,8 @@ export async function createWorld(opts = {}) {
     layoutDirty = true;
     wake();
   });
+  const opening = document.querySelector('.mo-man');
+  let openingEnd = 0, coverBands = [];
   function layoutShots() {
     layoutDirty = false;
     const vh = innerHeight, sy = scrollY;
@@ -1948,6 +2051,10 @@ export async function createWorld(opts = {}) {
       return { left: r.left, right: r.right, top: r.top + sy, bottom: r.bottom + sy, width: r.width, height: r.height };
     };
     mapBounds = documentRect(mapCard);
+    // Màn mở đầu (mo-man.js) ghim ảnh biển phía trên cảnh 3D: ghi lại điểm cuộn mà ảnh khép hẳn.
+    openingEnd = root.classList.contains('co-mo-man') && opening ? opening.offsetTop + opening.firstElementChild.offsetHeight : 0;
+    // Phần có ảnh phủ kín màn hình (data-che-nen): đang đọc phần đó thì sa bàn phía sau không cần vẽ.
+    coverBands = [...document.querySelectorAll('[data-che-nen]')].map(documentRect);
     activeShots = [];
     for (const shot of SHOTS) {
       const s = (realMap && REAL_MAP_SHOTS[shot.sel]) || shot;
@@ -1955,7 +2062,9 @@ export async function createWorld(opts = {}) {
       if (!el) continue;
       const r = el.getBoundingClientRect();
       if (!r.height) continue;
-      const center = r.top + sy + r.height / 2 - vh / 2, hold = Math.max(0, (r.height - vh) / 2) * 0.9;
+      // Đầu trang được ghim trong khung cao hơn (mo-man.css): chỉ tính chiều cao của chính tấm ảnh.
+      const height = el.classList.contains('mo-man') ? el.firstElementChild.offsetHeight : r.height;
+      const center = r.top + sy + height / 2 - vh / 2, hold = Math.max(0, (height - vh) / 2) * 0.9;
       activeShots.push({ ...s, stageBounds: s.stage ? documentRect(document.querySelector(s.stage)) : null, a: center - hold, b: center + hold });
     }
     activeShots.sort((p, q) => p.a - q.a);
@@ -1996,9 +2105,11 @@ export async function createWorld(opts = {}) {
       const bearing = portrait && s.map ? 0.075 : s.az;
       az = bearing + (portrait ? -PI / 2 : 0) + (s.map ? view.userAz : 0);
       el = clamp(s.el + (s.map ? view.userEl : 0), 0.5, 1.35);
+      // Điện thoại: hai hàng nút nằm ở đáy khung nên sa bàn nhích lên, cân giữa phần còn trống.
+      const free = mapRect.height - (narrow && s.map ? 52 : 0);
       out.ax = mapRect.left + mapRect.width / 2;
-      out.ay = mapRect.top + mapRect.height / 2;
-      out.dist = fitDistance(az, el, s.target, mapRect.width * s.fit, mapRect.height * s.fit) * (s.map ? view.userZoom : 1);
+      out.ay = mapRect.top + free / 2;
+      out.dist = fitDistance(az, el, s.target, mapRect.width * s.fit, free * s.fit) * (s.map ? view.userZoom : 1);
     } else if (s.fit) {
       const a = narrow ? (s.mAnchor || [0.5, s.anchor[1]]) : s.anchor, f = narrow ? (s.mFit || s.fit) : s.fit;
       out.ax = a[0] * vw; out.ay = a[1] * vh;
@@ -2042,11 +2153,14 @@ export async function createWorld(opts = {}) {
       const m = markers.find(mm => mm.id === fly.id);
       if (m) {
         const f = smooth(0, 1, fly.weight);
+        const from = hop.t < 1 ? hop.from : m, along = smooth(0, 1, hop.t);
+        // Càng xa càng phải nhấc cao để thấy đường đi giữa hai nơi
+        const climb = Math.sin(along * PI) * clamp(Math.hypot(m.x - from.x, m.z - from.z) / 8, 0.35, 1);
         Object.assign(flyShot, goal);
-        flyShot.tx = m.x; flyShot.ty = m.y + 0.6; flyShot.tz = m.z;
+        flyShot.tx = lerp(from.x, m.x, along); flyShot.ty = lerp(from.y, m.y, along) + 0.6; flyShot.tz = lerp(from.z, m.z, along);
         if (tour.active) flyShot.az = goal.az + tour.orbit;
-        flyShot.el = 0.6; flyShot.dist = (5.5 / (2 * horizontalTan())) * view.userZoom;
-        flyShot.ax = view.w / 2; flyShot.ay = innerHeight * (view.w < 700 ? 0.45 : 0.42); flyShot.veil = 0; flyShot.markers = 1;
+        flyShot.el = 0.56 + climb * 0.24; flyShot.dist = (5.5 / (2 * horizontalTan())) * view.userZoom * (1 + climb * 0.72);
+        flyShot.ax = view.w / 2; flyShot.ay = innerHeight * 0.42; flyShot.veil = 0; flyShot.markers = 1;
         mix(goal, flyShot, f, goal);
         goal.el = clamp(goal.el + Math.sin(f * PI) * 0.14, 0.35, 1.38);
       }
@@ -2057,7 +2171,9 @@ export async function createWorld(opts = {}) {
     const flying = Math.abs(flightDelta) > 0.002;
     fly.weight = flying && !reduceMotion.matches ? fly.weight + flightDelta * (1 - Math.exp(-dt * 5)) : fly.goal;
     if (flightDelta && !flying) renderDirty = true;
-    return flying && !reduceMotion.matches;
+    const hopping = hop.t < 1;
+    if (hopping) hop.t = reduceMotion.matches ? 1 : Math.min(1, hop.t + dt / hop.seconds);
+    return (flying || hopping) && !reduceMotion.matches;
   }
   function approach(dt) {
     if (firstFrame || reduceMotion.matches) {
@@ -2101,25 +2217,34 @@ export async function createWorld(opts = {}) {
   }
 
   /* ---------------- Giờ trong ngày: bình minh → trưa → hoàng hôn → đêm sao */
-  const SUN_DAY = col('#fff4e3'), SUN_DUSK = col('#ffb27c'), SUN_NIGHT = col('#b8d6ff');
-  const SKY_DAY = col('#e4f4ff'), SKY_DUSK = col('#ffd7c4'), SKY_NIGHT = col('#2b4a7d');
-  const GROUND_DAY = col('#eadfc4'), GROUND_DUSK = col('#d4b08f'), GROUND_NIGHT = col('#1e2d48');
-  const FILL_DAY = col('#bfe3ff'), FILL_DUSK = col('#c9c3ff'), FILL_NIGHT = col('#5e8bd4');
+  const SUN_DAY = col('#fff4e3'), SUN_DAWN = col('#ffcf9f'), SUN_DUSK = col('#ffb27c'), SUN_BLUE = col('#9d9fe0'), SUN_NIGHT = col('#b8d6ff');
+  const SKY_DAY = col('#e4f4ff'), SKY_DAWN = col('#f2dfe6'), SKY_DUSK = col('#ffd7c4'), SKY_BLUE = col('#6b7ac4'), SKY_NIGHT = col('#2b4a7d');
+  const GROUND_DAY = col('#eadfc4'), GROUND_DUSK = col('#d4b08f'), GROUND_BLUE = col('#584c6b'), GROUND_NIGHT = col('#1e2d48');
+  const FILL_DAY = col('#bfe3ff'), FILL_DUSK = col('#c9c3ff'), FILL_BLUE = col('#7d86d8'), FILL_NIGHT = col('#5e8bd4');
+  const RIM_BLUE = col('#ff9c86');
   // Ánh phản quang của mặt biển: ban ngày sáng, đêm dịu xuống (đỡ lấm tấm trắng)
   const WSPEC_DAY = col('#598998'), WSPEC_NIGHT = col('#3d5a80');
-  const GLINT_DAY = col('#fff6e2'), GLINT_DUSK = col('#ffc27a'), GLINT_NIGHT = col('#dceeff');
-  const REFLECT_DAY = col('#cbeaf8'), REFLECT_DUSK = col('#f7b58e'), REFLECT_NIGHT = col('#1a3864');
-  const CLOUD_DAY = col('#ffffff'), CLOUD_DUSK = col('#ffe3cc'), CLOUD_NIGHT = col('#4d648c');
-  const CLOUD_EM_DAY = col('#e8f4ff'), CLOUD_EM_DUSK = col('#ff9f70'), CLOUD_EM_NIGHT = col('#243d68');
+  const GLINT_DAY = col('#fff6e2'), GLINT_DAWN = col('#ffd9a2'), GLINT_DUSK = col('#ffc27a'), GLINT_NIGHT = col('#dceeff');
+  const REFLECT_DAY = col('#cbeaf8'), REFLECT_DAWN = col('#f6d2c2'), REFLECT_DUSK = col('#f7b58e'), REFLECT_BLUE = col('#6a629c'), REFLECT_NIGHT = col('#1a3864');
+  const CLOUD_DAY = col('#ffffff'), CLOUD_DUSK = col('#fde4d2'), CLOUD_BLUE = col('#a99bbd'), CLOUD_NIGHT = col('#7f92b0');
+  const CLOUD_EM_DAY = col('#e8f4ff'), CLOUD_EM_DUSK = col('#f0ab8b'), CLOUD_EM_BLUE = col('#5b4a7a'), CLOUD_EM_NIGHT = col('#1c2c49');
   const MOTE_DAY = col('#fff8de'), MOTE_DUSK = col('#ffc868'), MOTE_NIGHT = col('#9ee8ff');
+  const STAMP_GOLD = col('#e3b04b'), LAMP_WARM = col('#ffd9a0');
   const sunGoal = new THREE.Vector3(), vSunNight = new THREE.Vector3(14, 21, -11);
   let sunMoved = true;
-  let lastTod = -1, lastShadow = -1e9, lastVeil = -1, lastDusk = -1, lastNight = -1, lastNightClass = null;
+  let lastTod = -1, lastShadow = -1e9, lastVeil = -1, lastNightClass = null;
+  const skyShown = {};
+  function setSky(name, value) {
+    const v = Math.round(value * 1000) / 1000;
+    if (skyShown[name] === v) return;
+    skyShown[name] = v;
+    host.style.setProperty(`--w3d-${name}`, String(v));
+  }
   // Đặt mặt trời và vẽ lại bóng đổ. Lúc máy quay đang lướt, chờ ít nhất 1,8 giây giữa hai lần vẽ bóng.
   // (trước đây 0,2 giây một lần — gây giật nhẹ đều đặn khi cuộn), dừng lại thì cập nhật ngay.
   function placeSun(now, moving) {
     if (!sunMoved || intro.state === 'playing') return;
-    if (Q.shadows && moving && now - lastShadow < 1800) return;
+    if (Q.shadows && moving && now - lastShadow < (film ? 2600 : 1800)) return;
     sunMoved = false;
     sun.position.copy(sunGoal);
     fill.position.set(-sunGoal.x, 12, -sunGoal.z);
@@ -2132,53 +2257,65 @@ export async function createWorld(opts = {}) {
     const clampedDay = clamp(tod, 0, 1);
     const sunset = smooth(0.55, 1, clampedDay);
     const deepNight = Math.max(smooth(1.0, 1.32, tod), smooth(0, 0.32, -tod));
-    const duskBg = sunset * (1 - deepNight * 0.94);
+    // Trời: bình minh hồng nhạt → ngày → hoàng hôn → giờ xanh → đêm. Mỗi lớp phủ kín lớp trước rồi mới tới lớp sau,
+    // nên lúc giao giờ không còn màu xám đục như khi pha thẳng nền sáng với nền đêm.
+    const before = -tod, after = tod - 1;
+    const blueHour = Math.max(smooth(0, 0.11, after), smooth(0.015, 0.11, before));
+    const nightSky = Math.max(smooth(0.13, 0.31, after), smooth(0.13, 0.31, before));
+    const dawnSky = smooth(-0.12, 0.01, tod) * (1 - smooth(0.05, 0.19, tod));
     const twilight = sunset * (1 - deepNight * 0.72);
     const nightGlow = clamp(Math.max(smooth(0.72, 1, clampedDay), deepNight), 0, 1);
     const lampPower = clamp(Math.max(smooth(0.68, 0.98, clampedDay) + deepNight * 0.45, deepNight * 1.45), 0, 1.45);
-    sun.color.copy(SUN_DAY).lerp(SUN_DUSK, sunset).lerp(SUN_NIGHT, deepNight);
-    sun.intensity = lerp(lerp(2.75, 2.3, sunset), 1.15, deepNight);
-    hemi.color.copy(SKY_DAY).lerp(SKY_DUSK, sunset).lerp(SKY_NIGHT, deepNight);
-    hemi.groundColor.copy(GROUND_DAY).lerp(GROUND_DUSK, sunset).lerp(GROUND_NIGHT, deepNight);
-    hemi.intensity = lerp(lerp(1.25, 1.6, sunset), 0.92, deepNight);
-    fill.color.copy(FILL_DAY).lerp(FILL_DUSK, sunset).lerp(FILL_NIGHT, deepNight);
-    fill.intensity = lerp(lerp(0.48, 0.62, sunset), 0.56, deepNight);
-    rim.color.copy(SUN_DUSK).lerp(SUN_NIGHT, deepNight);
-    rim.intensity = lerp(lerp(0, 0.95, sunset), 0.78, deepNight);
-    // Sáng: mặt trời mọc phía biển. Chiều: lặn phía đất liền. Đêm: ánh trăng dịu từ trên cao.
-    const theta = lerp(0.3 * PI, 0.9 * PI, clampedDay);
+    // Bốn nấc nối nhau: ngày → hoàng hôn → giờ xanh → đêm (bình minh pha thêm vào nấc ngày)
+    const shade = (day, dusk, blue, night) => lerp(lerp(lerp(day, dusk, sunset), blue, blueHour), night, nightSky);
+    sun.color.copy(SUN_DAY).lerp(SUN_DAWN, dawnSky).lerp(SUN_DUSK, sunset).lerp(SUN_BLUE, blueHour).lerp(SUN_NIGHT, nightSky);
+    sun.intensity = shade(2.75 + 0.35 * dawnSky, 2.3, 0.72, 1.15);
+    hemi.color.copy(SKY_DAY).lerp(SKY_DAWN, dawnSky).lerp(SKY_DUSK, sunset).lerp(SKY_BLUE, blueHour).lerp(SKY_NIGHT, nightSky);
+    hemi.groundColor.copy(GROUND_DAY).lerp(GROUND_DUSK, sunset).lerp(GROUND_BLUE, blueHour).lerp(GROUND_NIGHT, nightSky);
+    hemi.intensity = shade(1.25 + 0.2 * dawnSky, 1.6, 1.3, 0.92);
+    fill.color.copy(FILL_DAY).lerp(FILL_DUSK, sunset).lerp(FILL_BLUE, blueHour).lerp(FILL_NIGHT, nightSky);
+    fill.intensity = shade(0.48, 0.62, 0.7, 0.56);
+    rim.color.copy(SUN_DUSK).lerp(RIM_BLUE, blueHour).lerp(SUN_NIGHT, nightSky);
+    rim.intensity = shade(0, 0.95, 0.62, 0.78);
+    // Sáng: mặt trời mọc phía biển, bóng đổ dài. Chiều: lặn phía đất liền. Đêm: ánh trăng dịu từ trên cao.
+    const theta = PI * lerp(0.15, 0.9, clampedDay);
     sunGoal.set(Math.cos(theta) * 30, Math.max(0.25, Math.sin(theta)) * 24 + 3, lerp(14, 9, sunset));
     if (deepNight > 0) sunGoal.lerp(vSunNight, deepNight);
     if (!Q.shadows || sunGoal.distanceToSquared(sun.position) > 0.36 || sun.position.lengthSq() < 1) sunMoved = true;
     uniforms.uNight.value = lampPower;
-    uniforms.uDusk.value = twilight;
+    uniforms.uDusk.value = Math.max(twilight, dawnSky * 0.6);
     uniforms.uDeepNight.value = deepNight;
     uniforms.uSunDir.value.copy(sunGoal).normalize();
-    uniforms.uGlint.value.copy(GLINT_DAY).lerp(GLINT_DUSK, sunset).lerp(GLINT_NIGHT, deepNight);
-    uniforms.uSkyReflect.value.copy(REFLECT_DAY).lerp(REFLECT_DUSK, sunset).lerp(REFLECT_NIGHT, deepNight);
+    uniforms.uGlint.value.copy(GLINT_DAY).lerp(GLINT_DAWN, dawnSky).lerp(GLINT_DUSK, sunset).lerp(GLINT_NIGHT, deepNight);
+    uniforms.uSkyReflect.value.copy(REFLECT_DAY).lerp(REFLECT_DAWN, dawnSky).lerp(REFLECT_DUSK, sunset).lerp(REFLECT_BLUE, blueHour).lerp(REFLECT_NIGHT, nightSky);
     if (waterMat) waterMat.specular.copy(WSPEC_DAY).lerp(WSPEC_NIGHT, deepNight);
-    cloudMat.color.copy(CLOUD_DAY).lerp(CLOUD_DUSK, sunset).lerp(CLOUD_NIGHT, deepNight);
-    cloudMat.emissive.copy(CLOUD_EM_DAY).lerp(CLOUD_EM_DUSK, sunset).lerp(CLOUD_EM_NIGHT, deepNight);
-    cloudMat.emissiveIntensity = lerp(lerp(0.35, 0.62, sunset), 0.36, deepNight);
+    cloudMat.color.copy(CLOUD_DAY).lerp(CLOUD_DUSK, sunset).lerp(CLOUD_BLUE, blueHour).lerp(CLOUD_NIGHT, nightSky);
+    cloudMat.emissive.copy(CLOUD_EM_DAY).lerp(CLOUD_EM_DUSK, sunset).lerp(CLOUD_EM_BLUE, blueHour).lerp(CLOUD_EM_NIGHT, nightSky);
+    cloudMat.emissiveIntensity = lerp(lerp(lerp(0.35, 0.5, sunset), 0.42, blueHour), 0.34, nightSky);
     if (moteMat) moteMat.color.copy(MOTE_DAY).lerp(MOTE_DUSK, nightGlow).lerp(MOTE_NIGHT, deepNight * 0.65);
     lampWorldMat.emissiveIntensity = lampInstMat.emissiveIntensity = lampPower * 2.5;
     if (glowPoints) { glowPoints.material.opacity = nightGlow; glowPoints.visible = nightGlow > 0.02; }
     for (const s of sailing) { s.lamp.material.opacity = nightGlow * 0.92; s.lamp.visible = nightGlow > 0.02; }
     if (beaconPivot && beaconSweepMat) {
       beaconPivot.visible = nightGlow > 0.02 && uniforms.uGrow.value > 0.5;
-      beaconSweepMat.opacity = clamp(lampPower * 0.32, 0, 0.45) * smooth(0.5, 0.85, uniforms.uGrow.value);
+      beaconSweepMat.opacity = clamp(lampPower * 0.34, 0, 0.46) * smooth(0.5, 0.85, uniforms.uGrow.value);
     }
     if (starPoints && starMat) {
       const starO = smooth(0.06, 0.65, deepNight);
       starPoints.visible = starO > 0.01;
       starMat.uniforms.uOpacity.value = starO;
     }
-    scene.fog.color.copy(FOG_DAY).lerp(FOG_DUSK, sunset).lerp(FOG_NIGHT, deepNight);
-    const d = Math.round(duskBg * 0.85 * 1000) / 1000;
-    if (d !== lastDusk) { lastDusk = d; host.style.setProperty('--w3d-dusk', String(d)); }
-    const n = Math.round(deepNight * 1000) / 1000;
-    if (n !== lastNight) { lastNight = n; host.style.setProperty('--w3d-night', String(n)); }
-    const isNight = deepNight > 0.42;
+    scene.fog.color.copy(FOG_DAY).lerp(FOG_DAWN, dawnSky).lerp(FOG_DUSK, sunset).lerp(FOG_BLUE, blueHour).lerp(FOG_NIGHT, nightSky);
+    // Trời tối thì cột mốc tự sáng lên như đèn
+    for (const m of markers) {
+      m.headMat.emissiveIntensity = 0.22 + 0.62 * nightGlow;
+      m.glow.material.color.copy(m.stamped ? STAMP_GOLD : m.baseColor).lerp(LAMP_WARM, nightGlow * 0.55);
+    }
+    setSky('dawn', dawnSky);
+    setSky('dusk', sunset * 0.85);
+    setSky('blue', blueHour);
+    setSky('night', nightSky);
+    const isNight = blueHour > 0.5;
     if (isNight !== lastNightClass) {
       lastNightClass = isNight;
       root.classList.toggle('w3d-is-night', isNight);
@@ -2186,11 +2323,12 @@ export async function createWorld(opts = {}) {
   }
   /* Mặt trời bình minh / hoàng hôn & mặt trăng đêm sao */
   const sunDir = new THREE.Vector3(), sunRay = new THREE.Vector3();
-  const DISK_DAWN = col('#fff4dc'), DISK_DUSK = col('#ffab6e'), sunWarm = new THREE.Color();
+  let moonSpot = null;   // chỗ đặt trăng do phim chọn; bình thường tính theo mép sa bàn
+  const DISK_DAWN = col('#ffe7b8'), DISK_DUSK = col('#ffab6e'), sunWarm = new THREE.Color();
   function placeSunDisk() {
     if (!sunDisk) return;
     const tod = cur.tod ?? 0;
-    const dawnO = (1 - smooth(0.02, 0.16, tod)) * smooth(-0.14, 0.02, tod) * 0.56;
+    const dawnO = (1 - smooth(0.02, 0.16, tod)) * smooth(-0.1, 0.02, tod) * 0.86;
     const duskBase = cur.markers > 0.5 ? 0.88 : 0.96;
     const duskO = smooth(0.78, 1, tod) * (1 - smooth(1.02, 1.18, tod)) * duskBase;
     const o = Math.max(dawnO, duskO);
@@ -2229,8 +2367,8 @@ export async function createWorld(opts = {}) {
       if (moonDisk.visible) {
         moonDisk.material.opacity = moonO;
         const narrow = view.w < 700;
-        const my = Math.min(0.84, edgeY + (cur.markers > 0.5 ? (narrow ? 0.16 : 0.24) : 0.34));
-        sunRay.set(tmp.x + (narrow ? 0.26 : 0.24), my, 0.5).unproject(camera).sub(camera.position).normalize();
+        const my = moonSpot ? moonSpot[1] : Math.min(0.84, edgeY + (cur.markers > 0.5 ? (narrow ? 0.16 : 0.24) : 0.34));
+        sunRay.set(moonSpot ? moonSpot[0] : tmp.x + (narrow ? 0.26 : 0.24), my, 0.5).unproject(camera).sub(camera.position).normalize();
         moonDisk.position.copy(camera.position).addScaledVector(sunRay, cur.dist * 2.05);
         moonDisk.scale.setScalar(cur.dist * (narrow ? 0.16 : 0.19));
         moonHalo.material.opacity = moonO * 0.58;
@@ -2248,11 +2386,12 @@ export async function createWorld(opts = {}) {
     const drop = 1 - (1 - smooth(0.62, 0.96, grow)) ** 3;
     const markerScale = Math.max(0.001, smooth(0, 1, mw));
     const shown = markerScale * smooth(0.62, 0.73, grow);
+    const dark = Math.min(1, uniforms.uNight.value);
     if (plinthShadowMat) plinthShadowMat.opacity = 0.56 * smooth(0, 0.45, grow);
     for (const m of markers) {
-      m.group.visible = mw > 0.02 && shown > 0.01;
+      m.group.visible = mw > 0.02 && shown > 0.01 && m.appear > 0.01;
       if (!m.group.visible) continue;
-      m.group.scale.setScalar(markerScale);
+      m.group.scale.setScalar(markerScale * m.appear);
       m.group.position.y = m.y + (1 - drop) * 1.3;
       const bob = Math.sin(t * 1.8 + m.id) * 0.04;
       m.scale = m.hover ? 1.22 : m.active ? 1.13 : 1;
@@ -2263,13 +2402,13 @@ export async function createWorld(opts = {}) {
       const k = (t * 0.55 + m.id * 0.21) % 1;
       m.pulse.scale.setScalar(1 + k * 2.4);
       m.pulse.material.opacity = (1 - k) * (m.filtered ? 0.1 : m.hover ? 0.54 : 0.38);
-      m.beam.material.opacity = (m.filtered ? 0.06 : m.hover ? 0.68 : 0.28 + Math.sin(t * 2 + m.id) * 0.05) * drop;
+      m.beam.material.opacity = (m.filtered ? 0.06 : m.hover ? 0.68 : 0.28 + dark * 0.24 + Math.sin(t * 2 + m.id) * 0.05) * drop;
       m.head.scale.setScalar(m.scale);
       m.ring.scale.setScalar(m.scale);
       m.halo.scale.setScalar(m.scale * (m.hover ? 1.14 : 1));
       m.halo.material.opacity = m.filtered ? 0.14 : m.hover ? 0.92 : 0.6;
-      m.glow.scale.setScalar(1.22 * m.scale);
-      m.glow.material.opacity = m.filtered ? 0.15 : m.hover ? 0.9 : 0.58;
+      m.glow.scale.setScalar((1.22 + dark * 0.5) * m.scale);
+      m.glow.material.opacity = m.filtered ? 0.15 : m.hover ? 0.9 : 0.58 + dark * 0.24;
       m.headMat.opacity = m.filtered ? 0.45 : 1;
     }
     const touched = new Set();
@@ -2304,7 +2443,7 @@ export async function createWorld(opts = {}) {
       beaconPivot.rotation.y = t * 0.85;
       const bVis = uniforms.uNight.value > 0.02 && grow > 0.5;
       beaconPivot.visible = bVis;
-      beaconSweepMat.opacity = clamp(uniforms.uNight.value * 0.32, 0, 0.45) * smooth(0.5, 0.85, grow);
+      beaconSweepMat.opacity = clamp(uniforms.uNight.value * 0.34, 0, 0.46) * smooth(0.5, 0.85, grow);
       if (beaconGlow) {
         beaconGlow.material.opacity = clamp(uniforms.uNight.value * 0.85, 0, 1) * (0.65 + 0.25 * Math.sin(t * 3.2)) * smooth(0.5, 0.85, grow);
       }
@@ -2448,8 +2587,8 @@ export async function createWorld(opts = {}) {
     }
     // Nhãn ở thấp xếp trước; nhãn nào đè lên nhãn đã xếp thì đẩy lên trên
     const order = [...markers].sort((a, b) => b.sy - a.sy);
-    const topLimit = Math.max(visTop + 26, mapRect.top + (narrow ? 118 : 34));
-    const botLimit = Math.min(visBot - 6, mapRect.bottom - (narrow ? 44 : 18));
+    const topLimit = Math.max(visTop + 26, mapRect.top + (narrow ? 86 : 34));
+    const botLimit = Math.min(visBot - 6, mapRect.bottom - (narrow ? 112 : 18));
     const leftLimit = Math.max(mapRect.left, 0) + 5;
     const rightLimit = Math.min(mapRect.right, view.w) - 5;
     for (const m of order) {
@@ -2677,6 +2816,86 @@ export async function createWorld(opts = {}) {
     renderDirty = true;
     return false;
   }
+  /* ---------------- Phim (phim-mot-phut.js): máy quay đi theo kịch bản thay cho vị trí cuộn trang.
+     film.shot() trả về góc máy của khung hình này, hoặc null khi ảnh đang che kín màn hình (khỏi vẽ sa bàn). */
+  let film = null, filmSlow = 0, filmScale = 1;
+  const trial = { frames: 0, start: 0, rounds: 0 };
+  function startFilm(script) {
+    film = script;
+    filmSlow = 0;
+    filmScale = qualityScale;
+    trial.frames = trial.rounds = 0;
+    film.tuned = false;
+    if (Q.weak && qualityScale > 0.8) { qualityScale *= 0.8; resizeBuffer(); }
+    if (tour.active) setTour(false);
+    setOrbit(false);
+    cancelMarkerFlight();
+    clearMapPointer();
+    fly.goal = fly.weight = 0;
+    if (intro.state !== 'done') {
+      uniforms.uGrow.value = 1;
+      intro.state = 'done';
+      canvas.style.opacity = '';
+      setCasting(true);
+    }
+    resize(false);
+    wake();
+  }
+  function stopFilm() {
+    film = moonSpot = null;
+    renderer.setScissorTest(false);
+    for (const m of markers) m.appear = 1;
+    if (qualityScale !== filmScale) { qualityScale = filmScale; resizeBuffer(); }
+    firstFrame = layoutDirty = true;
+    lastActivity = performance.now();
+    resize(false);
+    wake();
+  }
+  // Vị trí đầu cột mốc trên màn hình, để phim đặt tên Chạm cạnh đó
+  function locate(id) {
+    const m = markers.find(mark => mark.id === id);
+    tmp.set(m.x, m.group.position.y + HEAD_Y + 0.24, m.z).project(camera);
+    return { x: (tmp.x + 1) / 2 * view.w, y: (1 - tmp.y) / 2 * view.h, visible: tmp.z < 1 };
+  }
+  // Trong lúc tên phim còn che màn hình: vẽ thử vài khung, chọn độ nét mà máy này chạy được chừng 40 khung/giây.
+  function tuneFilm(now) {
+    if (++trial.frames === 5) trial.start = now;           // bỏ qua vài khung đầu còn khựng vì chuẩn bị
+    if (trial.frames < 15) return;
+    const gap = (now - trial.start) / (trial.frames - 5);
+    trial.frames = 0;
+    if (gap < 26 || ++trial.rounds > 2 || qualityScale < filmScale * 0.55) { film.tuned = true; return; }
+    qualityScale = Math.max(filmScale * 0.52, qualityScale * clamp(Math.sqrt(21 / gap), 0.68, 0.94));
+    resizeBuffer();
+  }
+  function filmFrame(now) {
+    const shot = film.shot(now);
+    if (shot && !film.tuned) tuneFilm(now);
+    if (shot) {
+      const gap = lastRender ? now - lastRender : 0;
+      filmSlow = clamp(filmSlow + (gap > 40 && gap < 400 ? 1 : -0.5), 0, 60);
+      cur.tx = shot.x; cur.ty = shot.y; cur.tz = shot.z;
+      cur.az = shot.az; cur.el = shot.el;
+      cur.dist = shot.span / (2 * horizontalTan());
+      cur.ax = view.w / 2; cur.ay = innerHeight * shot.ay;
+      cur.tod = shot.tod; cur.veil = 0; cur.show = 1;
+      cur.markers = shot.marks ? 1 : 0;
+      markers.forEach((m, i) => { m.appear = shot.marks ? shot.marks[i] : 1; });
+      moonSpot = shot.moon || null;
+      const [bandTop, bandBottom] = shot.band;
+      renderer.setScissorTest(true);
+      renderer.setScissor(0, view.h - bandBottom - 1, view.w, bandBottom - bandTop + 2);
+      mapWeight = 0;
+      time += Math.min(0.1, gap / 1000);
+      render(now, true);
+      film?.drawn?.(locate);
+    } else if (filmSlow > 24 && qualityScale > filmScale * 0.6) {
+      // Máy không theo kịp: hạ độ nét một nấc trong lúc ảnh đang che, người xem không thấy khựng
+      filmSlow = 0;
+      qualityScale *= 0.8;
+      resizeBuffer();
+    }
+    rafId = requestAnimationFrame(frame);
+  }
   let ready = false;
   // ban-do-thuc.js báo khi khung bản đồ thật đang nằm trên màn hình
   let bgPaused = false;
@@ -2686,10 +2905,25 @@ export async function createWorld(opts = {}) {
     if (!state.enabled || modalOpen || document.hidden || compiling) return;
     // Mốc thời gian của khung hình (rAF) đều hơn performance.now() đo giữa chừng → máy quay trôi đều, không rung
     const now = ts;
+    if (film) { filmFrame(now); return; }
+    if (layoutDirty) layoutShots();
+    // Ảnh đầu trang còn che kín: chưa cần vẽ sa bàn. Đang khép lại: vẽ nửa nhịp, nhường máy cho ảnh chạy mượt.
+    const cover = openingEnd ? (openingEnd - scrollY) / innerHeight : 0;
+    const hidden = cover > 0.8 || coverBands.some(b => b.top <= scrollY && b.bottom >= scrollY + innerHeight);
+    if (ready && hidden) {
+      firstFrame = true; // lộ ra là đứng đúng góc nhìn, không trôi từ vị trí cũ
+      last = 0;
+      setGlassBusy(false);
+      return;
+    }
+    if (cover > 0 && lastRender && now - lastRender < 28) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     if (autoOrbit && !tour.active && !modalOpen && mapWeight > 0.45 && !drag?.moved && !fly.goal) view.userAz += dt * 0.16;
-    if (tour.active && !reduceMotion.matches && !drag?.moved) tour.orbit += dt * 0.22;
+    if (tour.active && !tour.held && !reduceMotion.matches && !drag?.moved) tour.orbit += dt * 0.11;
     const flying = advanceFlight(dt);
     computeGoal();
     if (!activeShots.length) return;
@@ -2705,7 +2939,7 @@ export async function createWorld(opts = {}) {
     if (moving || ambientFrame || renderDirty || (sunMoved && intro.state !== 'playing')) {
       if (!reduceMotion.matches && (ambient || moving)) time += Math.min(0.1, (now - (lastRender || now)) / 1000);
       render(now, moving);
-      if (moving) watchSpeed(now); else prevRenderAt = 0;
+      if (moving && cover <= 0) watchSpeed(now); else prevRenderAt = 0;
     }
     if (moving || ambient) rafId = requestAnimationFrame(frame);
   }
@@ -2733,6 +2967,18 @@ export async function createWorld(opts = {}) {
     lastRender = now;
   }
   let pendingDegrade = false, compiling = false;
+  // Lần đầu dùng mỗi shader, trình duyệt phải hỏi card đồ hoạ về các biến của nó. Hỏi sẵn từng ít một ngay sau khi
+  // biên dịch, để không dồn vào đúng lúc người xem bắt đầu cuộn.
+  async function warmPrograms() {
+    let start = performance.now();
+    for (const program of [...renderer.info.programs]) {
+      program.getUniforms();
+      program.getAttributes();
+      if (performance.now() - start < 6) continue;
+      await new Promise(resolve => setTimeout(resolve));
+      start = performance.now();
+    }
+  }
   function watchSpeed(now) {
     // Đo nhịp khung hình lúc máy quay đang lướt. Máy không theo kịp (~dưới 40 khung hình/giây) thì hạ chất lượng
     // từng bậc — nhưng chỉ đổi lúc máy quay đứng yên, để không khựng giữa lúc đang cuộn.
@@ -2764,7 +3010,7 @@ export async function createWorld(opts = {}) {
       Q.shadows = false; renderer.shadowMap.enabled = false; sun.castShadow = false;
       scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
       compiling = true;
-      renderer.compileAsync(scene, camera).catch(() => {}).finally(() => { compiling = false; wake(); });
+      renderer.compileAsync(scene, camera).then(warmPrograms).catch(() => {}).finally(() => { compiling = false; wake(); });
       return;
     }
     qualityScale *= 0.82;
@@ -2846,7 +3092,7 @@ export async function createWorld(opts = {}) {
   placeSun(performance.now(), false);
   if (Q.shadows) renderer.shadowMap.needsUpdate = true;
   await opts.whenAvailable?.();
-  try { await renderer.compileAsync(scene, camera); } catch { /* trình duyệt cũ: biên dịch khi vẽ */ }
+  try { await renderer.compileAsync(scene, camera).then(warmPrograms); } catch { /* trình duyệt cũ: biên dịch khi vẽ */ }
   await opts.whenAvailable?.();
   renderer.render(scene, camera);
 
@@ -2886,6 +3132,8 @@ export async function createWorld(opts = {}) {
       }
       setGlassBusy(false);
     },
+    marks: markers.map(m => ({ id: m.id, title: m.title, short: m.short, color: `#${m.baseColor.getHexString()}` })),
+    film(script) { if (script) startFilm(script); else if (film) stopFilm(); },
     get enabled() { return state.enabled; },
   };
 }

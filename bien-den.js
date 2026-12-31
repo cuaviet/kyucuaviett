@@ -1,0 +1,385 @@
+/* CHẠM CỬA VIỆT · Biển đèn ký ức
+ * Mỗi lời nhắn trên Bảng ký ức chung là một ngọn đèn thuyền câu mực trên biển đêm. Màu đèn theo Chạm được nhắc tới.
+ * Chỉ đọc lại những bài community.js đã lọc thông tin riêng và đang hiện trên bảng; tệp này không tự tải hay gửi gì.
+ * Trong lớp: mở từ trang cuối bài chiếu, học sinh quét mã viết ở Bước 7, bài vừa đăng sáng lên ngay trên màn hình.
+ */
+import { escapeHTML as esc, icon, openStage } from './man-lon.js?v=1';
+
+const TINT = ['#ffdc9c', '#8fe0e6', '#ffb892', '#d2bdff', '#a5e8b6', '#a3cbff']; // 0: viết ở trang chủ, 1–5: màu mực của Chạm, pha sáng
+const feed = document.getElementById('community-feed');
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function readBoard() {
+  return [...feed?.querySelectorAll(':scope > .community-entry') || []].map(entry => {
+    const pick = selector => entry.querySelector(selector)?.textContent.trim() || '';
+    const text = pick(':scope > p'), stamp = pick('time'), author = pick('.community-entry-top strong');
+    let seed = 2166136261;
+    for (const letter of author + text) seed = Math.imul(seed ^ letter.codePointAt(0), 16777619) >>> 0;
+    return {
+      text, author, seed, key: `${seed}`,
+      when: stamp.match(/\d{1,2}\/\d{1,2}\/\d{4}/)?.[0] || stamp,
+      cham: Number(pick('.community-touch-tag').match(/[1-5]/)?.[0] || 0),
+      depth: .06 + .94 * (seed % 997) / 997, shift: (seed >>> 10) % 100 / 100 - .5, phase: seed % 628 / 100,
+    };
+  }).filter(light => light.text);
+}
+
+/* ---------- Vẽ biển đêm ---------- */
+const glows = new Map();
+function glow(color) {
+  if (!glows.has(color)) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 128;
+    const pen = sprite.getContext('2d'), light = pen.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, '#ffffff'], [.045, '#ffffff'], [.11, color + 'd8'], [.3, color + '45'], [.62, color + '12'], [1, color + '00']].forEach(stop => light.addColorStop(...stop));
+    pen.fillStyle = light;
+    pen.fillRect(0, 0, 128, 128);
+    glows.set(color, sprite);
+  }
+  return glows.get(color);
+}
+// Một vệt sáng ngang trên mặt nước, hai đầu tan dần
+const glints = new Map();
+function glint(color) {
+  if (!glints.has(color)) {
+    const sprite = document.createElement('canvas');
+    sprite.width = 96;
+    sprite.height = 8;
+    const pen = sprite.getContext('2d'), light = pen.createRadialGradient(48, 4, 0, 48, 4, 48);
+    [[0, color], [.35, color + 'b0'], [1, color + '00']].forEach(stop => light.addColorStop(...stop));
+    pen.setTransform(1, 0, 0, .083, 0, 3.67);
+    pen.fillStyle = light;
+    pen.fillRect(0, -44, 96, 96);
+    glints.set(color, sprite);
+  }
+  return glints.get(color);
+}
+// Thuyền câu mực nhìn ngang: thân, ca bin, cột treo đèn
+const BOAT = new Path2D('M-21-3q3 1 7 1h23l12-3-4 9q-1 3-5 3h-25q-4 0-6-3zM-8-10h13v9h-13zM-15-2v-11h1.4v11zM10-3v-16h1.5v16z');
+
+class Sea {
+  constructor(canvas, { horizon, spread }) {
+    Object.assign(this, { canvas, horizon, spread, pen: canvas.getContext('2d', { alpha: false }), lights: [], current: -1, camera: 0, target: 0, rings: [], floor: Infinity });
+  }
+  size() {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !h) return false;
+    const scale = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(2.1e6 / (w * h)));
+    if (w === this.w && h === this.h && scale === this.scale) return true;
+    Object.assign(this, { w, h, scale });
+    this.canvas.width = Math.round(w * scale);
+    this.canvas.height = Math.round(h * scale);
+    this.back = this.paintBack();
+    return true;
+  }
+  paintBack() {
+    const back = document.createElement('canvas'), { w, h, scale } = this, line = Math.round(h * this.horizon);
+    back.width = this.canvas.width;
+    back.height = this.canvas.height;
+    const pen = back.getContext('2d');
+    pen.scale(scale, scale);
+    const sky = pen.createLinearGradient(0, 0, 0, line);
+    [[0, '#020b16'], [.6, '#062030'], [1, '#124055']].forEach(stop => sky.addColorStop(...stop));
+    pen.fillStyle = sky;
+    pen.fillRect(0, 0, w, line);
+    const water = pen.createLinearGradient(0, line, 0, h);
+    [[0, '#0c3546'], [.16, '#072433'], [1, '#020d15']].forEach(stop => water.addColorStop(...stop));
+    pen.fillStyle = water;
+    pen.fillRect(0, line, w, h - line);
+    let seed = 7;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < w * line / 5200; i++) {
+      pen.fillStyle = `rgb(226 238 255 / ${(.12 + random() ** 3 * .75).toFixed(2)})`;
+      const r = .5 + random() * .7;
+      pen.fillRect(random() * w, random() ** 1.3 * line * .93, r, r);
+    }
+    for (let i = 0; i < 220; i++) { // gợn nước mảnh, càng gần càng dài
+      const near = random() ** 1.6, y = line + 2 + near * (h - line);
+      pen.fillStyle = `rgb(150 205 220 / ${(.028 + random() * .035).toFixed(3)})`;
+      pen.fillRect(random() * w - 40, y, 20 + near * 150 * random(), .7 + near);
+    }
+    return back;
+  }
+  spot(light, i) {
+    const { w, h } = this, unit = this.spread ? Math.max(.36, Math.min(.8, Math.sqrt(w * h / (this.lights.length * 9500)))) : Math.min(1.25, h / 900 + .12);
+    const x = this.spread ? (i + .5 + light.shift * .7) / this.lights.length * w
+      : w / 2 + (i + light.shift * .5 - this.camera) * Math.max(84, Math.min(190, w * .115)) * (.62 + .38 * light.depth);
+    return { x, y: h * this.horizon + 3 + h * (this.spread ? .27 : .13) * light.depth ** 1.6, size: (.5 + light.depth) * unit };
+  }
+  draw(time) {
+    if (!this.size()) return;
+    const { pen, w, h, scale } = this;
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.globalCompositeOperation = 'source-over';
+    pen.globalAlpha = 1;
+    pen.drawImage(this.back, 0, 0);
+    const order = this.lights.map((light, i) => ({ light, i, ...this.spot(light, i) })).filter(p => p.x > -90 && p.x < w + 90).sort((a, b) => a.y - b.y);
+    this.seen = order;
+    for (const { light, i, x, y, size } of order) {
+      const here = i === this.current, fade = this.dim && light.cham !== this.dim ? .16 : 1;
+      const born = light.born ? Math.min(1, (time - light.born) / 1.4) : 1;
+      const flicker = (.86 + .14 * Math.sin(time * (1.3 + light.shift) + light.phase * 7)) * fade * born;
+      pen.setTransform(scale, 0, 0, scale, x * scale, y * scale);
+      pen.globalCompositeOperation = 'lighter';
+      // Vệt đèn trên mặt nước: đèn đang đọc rọi dài gần tới dòng chữ rồi tan
+      const deep = here ? Math.min(210, (this.floor - y) / size - 6) : 62, step = here ? 3.4 : 3.8;
+      for (let k = 0, down = 8; down < deep; k++, down += step + down * .035) {
+        const far = down / deep, wave = Math.sin(time * 1.9 + k * 1.7 + light.phase), drift = Math.sin(time * .8 + k * 2.6 + light.phase * 3);
+        const width = (13 + down * (here ? .5 : .42)) * size * (.66 + .34 * wave), thick = (2.6 + down * .028) * size;
+        pen.globalAlpha = (here ? .74 : .5) * (1 - far) ** 1.3 * (.72 + .28 * drift) * flicker;
+        pen.drawImage(glint(TINT[light.cham]), -width / 2 + drift * size * (1.5 + down * .03), down * size - thick / 2, width, thick);
+      }
+      const reach = (here ? 150 : 74) * size;
+      pen.globalAlpha = (here ? 1 : .82) * flicker;
+      pen.drawImage(glow(TINT[light.cham]), -reach / 2, -13 * size - reach / 2, reach, reach);
+      pen.globalCompositeOperation = 'source-over';
+      pen.globalAlpha = Math.min(1, .55 + fade) * born;
+      pen.fillStyle = '#01070c';
+      pen.scale(size, size);
+      pen.fill(BOAT);
+      pen.fillStyle = '#fff';
+      pen.globalAlpha = flicker;
+      pen.fillRect(-15.3, -14.5, 2, 2);
+      pen.fillRect(9.7, -20, 2.2, 2.2);
+      pen.fillRect(-5, -8, 7, 2.6);
+    }
+    pen.globalCompositeOperation = 'lighter';
+    this.rings = this.rings.filter(ring => time - ring.at < 1.6);
+    for (const ring of this.rings) {
+      const spot = order.find(p => p.light.key === ring.key), age = (time - ring.at) / 1.6;
+      if (!spot || age < 0) continue;
+      pen.setTransform(scale, 0, 0, scale, spot.x * scale, (spot.y + 6 * spot.size) * scale);
+      pen.globalAlpha = (1 - age) ** 1.5 * .8;
+      pen.strokeStyle = TINT[spot.light.cham];
+      pen.lineWidth = 1.5;
+      pen.beginPath();
+      pen.ellipse(0, 0, 14 + 150 * age ** .7 * spot.size, 3 + 24 * age ** .7 * spot.size, 0, 0, Math.PI * 2);
+      pen.stroke();
+    }
+    pen.globalAlpha = 1;
+  }
+}
+
+/* ---------- Dải đèn trên trang chủ ---------- */
+export function band(section) {
+  const layout = section.querySelector('.community-layout');
+  if (!layout || !feed || section.querySelector('.bien-den-dai')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'bien-den-dai';
+  button.dataset.mo = 'bien-den';
+  button.hidden = true;
+  button.innerHTML = '<canvas aria-hidden="true"></canvas><span class="bien-den-chu"><b>Biển đèn ký ức</b> <span></span></span>';
+  layout.before(button);
+  const sea = new Sea(button.firstElementChild, { horizon: .27, spread: true });
+  let visible = false, timer = 0;
+  const paint = () => sea.draw(performance.now() / 1000);
+  const run = () => {
+    clearInterval(timer);
+    if (visible && !button.hidden && !document.hidden && !document.querySelector('dialog[open]')) {
+      paint();
+      if (!calm()) timer = setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) paint(); }, 90);
+    }
+  };
+  const refresh = () => {
+    sea.lights = readBoard();
+    button.hidden = !sea.lights.length;
+    button.querySelector('.bien-den-chu > span').textContent = `${sea.lights.length} ký ức đang sáng. Mở toàn màn hình để đọc.`;
+    run();
+  };
+  new MutationObserver(refresh).observe(feed, { childList: true });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(button);
+  new ResizeObserver(() => { if (visible) paint(); }).observe(button);
+  document.addEventListener('visibilitychange', run);
+  refresh();
+}
+
+/* ---------- Toàn màn hình ---------- */
+export async function open({ opener, cham } = {}) {
+  const lesson = Number(cham) || 0;
+  const qr = lesson ? (await import('./trinh-chieu.js?v=1')).qrMarkup(lesson, 'bd-ma') : '';
+  let all = readBoard(), lights = [], filter = 0, index = 0, playing = false, turn = 0, frameId = 0, last = 0, asked = 0;
+  const stage = openStage({ className: 'bien-den', label: 'Biển đèn ký ức', opener, onKey, onClose });
+  const { frame } = stage;
+  frame.classList.add('bd-khung');
+  frame.innerHTML = `<canvas aria-hidden="true"></canvas>
+    <header class="bd-dau"><h2>Biển đèn ký ức</h2>
+      <div class="bd-loc" role="group" aria-label="Lọc theo Chạm">${[0, 1, 2, 3, 4, 5].map(id => `<button type="button" data-loc="${id}" style="--den:${TINT[id]}">${id ? `Chạm ${id}` : 'Tất cả'}</button>`).join('')}</div>
+      <div class="bd-goc">${stage.canFull ? `<button type="button" class="man-lon-nut" data-bd="full" title="Toàn màn hình (F)" aria-label="Toàn màn hình">${icon('full')}</button>` : ''}
+        <button type="button" class="man-lon-nut" data-bd="close" title="Đóng (Esc)" aria-label="Đóng biển đèn">${icon('close')}</button></div></header>
+    <figure class="bd-loi" aria-live="polite"></figure>
+    ${qr ? `<div class="bd-quet">${qr}<p>Quét mã, viết ở Bước 7. Ký ức của bạn sẽ sáng lên ở đây.</p></div>` : ''}
+    <p class="bd-tin" role="status"></p>
+    <footer class="bd-thanh">
+      <button type="button" class="man-lon-nut" data-bd="prev" title="Ký ức trước (←)" aria-label="Ký ức trước">${icon('back')}</button>
+      <button type="button" class="nut-phu bd-doc" data-bd="play" aria-pressed="false">${icon('play')}<span>Đọc lần lượt</span></button>
+      <button type="button" class="man-lon-nut" data-bd="next" title="Ký ức sau (→)" aria-label="Ký ức sau">${icon('next')}</button>
+      <p class="bd-dem"></p>
+      <button type="button" class="nut-chinh" data-bd="write">Viết ký ức của bạn</button>
+    </footer>`;
+  const canvas = frame.firstElementChild, words = frame.querySelector('.bd-loi'), news = frame.querySelector('.bd-tin');
+  const sea = new Sea(canvas, { horizon: .3, spread: false });
+  const seconds = () => performance.now() / 1000;
+
+  function loop(now) {
+    frameId = requestAnimationFrame(loop);
+    if (now - last < 31) return; // 30 hình mỗi giây là đủ êm và nhẹ máy
+    const step = Math.min(.1, (now - last) / 1000);
+    last = now;
+    sea.camera += (sea.target - sea.camera) * (1 - Math.exp(-step * 4.2));
+    sea.draw(now / 1000);
+  }
+  const still = () => { sea.camera = sea.target; sea.draw(seconds()); };
+  if (calm()) new ResizeObserver(still).observe(canvas); else frameId = requestAnimationFrame(loop);
+
+  function show(next, { ring = true } = {}) {
+    clearTimeout(turn);
+    const total = lights.length;
+    frame.classList.toggle('bd-trong', !total);
+    frame.querySelector('.bd-dem').textContent = total ? `${(next + total) % total + 1} trên ${total}` : '';
+    for (const name of ['prev', 'next', 'play']) frame.querySelector(`[data-bd="${name}"]`).disabled = total < 2;
+    if (!total) {
+      sea.current = -1;
+      const waiting = document.getElementById('community-feed-status')?.textContent.trim();
+      words.innerHTML = `<p class="bd-cho">${all.length ? `Chưa có ký ức nào ở Chạm ${filter}.` : document.querySelector('#community-feed .community-empty') || !waiting ? 'Chưa có ngọn đèn nào. Ký ức đầu tiên đang chờ bạn viết.' : esc(waiting)}</p>`;
+      if (calm()) still();
+      return;
+    }
+    index = (next + total) % total;
+    const light = lights[index];
+    sea.current = index;
+    sea.target = index + light.shift * .5;
+    if (ring && !calm()) sea.rings.push({ key: light.key, at: seconds() + .35 });
+    words.classList.remove('bd-hien');
+    words.innerHTML = `<blockquote translate="no"><p>${esc(light.text)}</p></blockquote>
+      <figcaption style="--den:${TINT[light.cham]}"><strong${light.author === 'Người tham gia ẩn danh' ? '' : ' translate="no"'}>${esc(light.author)}</strong>${light.cham ? ` <span>Chạm ${light.cham}</span>` : ''} <time>${esc(light.when)}</time></figcaption>`;
+    fit();
+    void words.offsetWidth;
+    words.classList.add('bd-hien');
+    if (calm()) still();
+    if (index >= total - 3) older();
+    if (playing) {
+      const time = 4200 + light.text.length * 58;
+      frame.style.setProperty('--giay', `${time}ms`);
+      turn = setTimeout(() => show(index + 1), time);
+      const button = frame.querySelector('.bd-doc');
+      button.classList.remove('bd-chay');
+      void button.offsetWidth;
+      button.classList.add('bd-chay');
+    }
+  }
+  // Lời ngắn thì chữ thật lớn, lời dài thì nhỏ dần cho vừa một màn hình
+  function fit() {
+    const quote = words.querySelector('blockquote');
+    if (!quote) return;
+    const length = quote.textContent.trim().length;
+    words.classList.toggle('bd-dai', length > 230);
+    let size = length < 70 ? 2.5 : length < 140 ? 2.05 : length < 230 ? 1.7 : length < 400 ? 1.4 : 1.2;
+    do quote.style.fontSize = `${size}em`; while (words.scrollHeight > words.clientHeight + 1 && (size *= .94) > .88);
+    sea.floor = words.offsetTop + quote.offsetTop - 12;
+  }
+  const resized = new ResizeObserver(fit);
+  resized.observe(frame);
+
+  function older() {
+    const more = document.getElementById('community-more');
+    if (!more || more.hidden || more.disabled || asked === all.length) return;
+    asked = all.length;
+    more.click();
+  }
+  function choose(id) {
+    filter = id;
+    lights = sea.lights = all.filter(light => !id || light.cham === id);
+    sea.camera = sea.target = 0;
+    for (const button of frame.querySelectorAll('[data-loc]')) {
+      const own = Number(button.dataset.loc);
+      button.setAttribute('aria-pressed', String(own === id));
+      button.disabled = own !== id && own !== 0 && !all.some(light => light.cham === own);
+    }
+    show(0);
+  }
+  function play(on) {
+    playing = on;
+    const button = frame.querySelector('.bd-doc');
+    button.setAttribute('aria-pressed', String(on));
+    button.innerHTML = `${icon(on ? 'pause' : 'play')}<span>${on ? 'Dừng đọc' : 'Đọc lần lượt'}</span>`;
+    button.classList.remove('bd-chay');
+    words.setAttribute('aria-live', on ? 'off' : 'polite');
+    clearTimeout(turn);
+    if (on) show(index);
+  }
+  // Bảng có bài mới (hoặc vừa tải thêm bài cũ): giữ nguyên bài đang đọc, đèn mới sáng dần lên
+  const board = new MutationObserver(() => {
+    const known = new Set(all.map(light => light.key)), first = !all.length, reading = lights[index]?.key, top = all[0]?.key;
+    all = readBoard();
+    const cut = first ? 0 : all.findIndex(light => light.key === top);
+    const arrived = all.filter((light, i) => !known.has(light.key) && (first || i < cut));
+    for (const light of arrived) light.born = seconds() + (first ? Math.random() * 1.6 : 0);
+    if (first) { choose(filter); return; }
+    lights = sea.lights = all.filter(light => !filter || light.cham === filter);
+    for (const button of frame.querySelectorAll('[data-loc]')) button.disabled = Number(button.dataset.loc) !== 0 && !all.some(light => light.cham === Number(button.dataset.loc));
+    const seenNew = arrived.filter(light => lights.includes(light));
+    const kept = lights.findIndex(light => light.key === reading);
+    if (seenNew.length) {
+      news.textContent = seenNew.length === 1 ? 'Một ký ức mới vừa sáng lên.' : `${seenNew.length} ký ức mới vừa sáng lên.`;
+      setTimeout(() => { news.textContent = ''; }, 6000);
+      sea.camera += lights.indexOf(seenNew[0]) + 1;
+      show(lights.indexOf(seenNew[0])); // đang ở lớp thì ai cũng muốn thấy bài vừa gửi
+    } else if (kept >= 0) {
+      sea.camera += kept - index;
+      index = sea.current = kept;
+      sea.target = kept + lights[kept].shift * .5;
+      frame.querySelector('.bd-dem').textContent = `${kept + 1} trên ${lights.length}`;
+      if (calm()) still();
+    } else show(Math.min(index, Math.max(0, lights.length - 1)));
+  });
+  if (feed) board.observe(feed, { childList: true });
+
+  frame.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button?.dataset.loc) choose(Number(button.dataset.loc));
+    else if (button) act(button.dataset.bd);
+  });
+  canvas.addEventListener('click', event => {
+    const near = (sea.seen || []).map(p => ({ i: p.i, d: Math.hypot(p.x - event.offsetX, (p.y - 8 - event.offsetY) * .8) })).sort((a, b) => a.d - b.d)[0];
+    if (near && near.d < 46) show(near.i);
+  });
+  let from = null;
+  frame.addEventListener('pointerdown', event => { from = event.pointerType === 'touch' ? [event.clientX, event.clientY] : null; });
+  frame.addEventListener('pointerup', event => {
+    if (!from) return;
+    const dx = event.clientX - from[0], dy = event.clientY - from[1];
+    from = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6 && lights.length > 1) show(index + (dx < 0 ? 1 : -1));
+  });
+  function act(name) {
+    if (name === 'prev') show(index - 1);
+    else if (name === 'next') show(index + 1);
+    else if (name === 'play') play(!playing);
+    else if (name === 'full') stage.toggleFull();
+    else if (name === 'close') stage.close();
+    else if (name === 'write') {
+      stage.dialog.addEventListener('close', () => {
+        const field = document.getElementById('community-message');
+        field?.scrollIntoView({ block: 'center' });
+        field?.focus({ preventScroll: true });
+      }, { once: true });
+      document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()); // kể cả bài chiếu đang mở phía dưới
+    }
+  }
+  function onKey(event) {
+    const name = { ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ArrowLeft: 'prev', ArrowUp: 'prev', PageUp: 'prev' }[event.key];
+    if (name && lights.length > 1) { event.preventDefault(); act(name); }
+    else if (event.key === 'Home' && lights.length) { event.preventDefault(); show(0); }
+    else if (event.key === 'End' && lights.length) { event.preventDefault(); show(lights.length - 1); }
+    else if (event.key === ' ' && !event.target.closest?.('button') && lights.length > 1) { event.preventDefault(); play(!playing); }
+    else if (/^f$/i.test(event.key)) stage.toggleFull();
+  }
+  function onClose() {
+    cancelAnimationFrame(frameId);
+    clearTimeout(turn);
+    board.disconnect();
+    resized.disconnect();
+  }
+  choose(all.some(light => light.cham === lesson) ? lesson : 0);
+}

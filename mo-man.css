@@ -1,0 +1,268 @@
+/* CHẠM CỬA VIỆT · Màn mở đầu
+ *
+ * Dấu nặng của chữ "Chạm" là điểm chạm:
+ *   1. Mở trang: một giọt nắng rơi đúng vào dấu nặng, gợn nước lan ra và làm hiện tên trang.
+ *   2. Cuộn xuống: ảnh được ghim lại, người xem đi qua rặng phi lao,
+ *      rồi khung hình khép dần quanh dấu nặng để lộ sa bàn nằm phía sau.
+ * Phần 2 chỉ chạy khi mo-man.js gắn lớp "co-mo-man" (trình duyệt có hoạt ảnh theo cuộn trang và
+ * người xem không chọn giảm chuyển động). Không có lớp này thì đầu trang cuộn đi như bình thường.
+ */
+
+/* ---------- Bố cục chữ ---------- */
+.hero.hero-v2 .hero-place {
+  margin: 0;
+  color: #ffe9c2;
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 500;
+  line-height: 1.5;
+  text-shadow: 0 1px 2px rgb(0 22 40 / .55), 0 0 20px rgb(0 28 50 / .42);
+}
+/* Tên trang đứng trước rặng cây: ở cửa sổ thấp, cành phi lao từng che mất dấu và chân chữ "Việt" */
+.hero.hero-v2 .hero-content h1 { z-index: 3; margin-top: 6px; }
+.hero.hero-v2 .hero-desc { max-width: min(38ch, 88%); }
+.hero.hero-v2 .hero-actions .hero-play { font-size: 15px; }
+
+/* Rặng cây ở lớp trước: gói <picture> thành một lớp riêng để dịch chuyển được mà không
+   đụng tới hiệu ứng rê chuột đang dùng transform của chính tấm ảnh. */
+.hero.hero-v2 .cover-trees {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+/* Quầng tối đi liền với đoạn giới thiệu: chữ và nút luôn rõ khi cành cây lấn sang trái */
+.hero.hero-v2 .hero-desc { position: relative; }
+.hero.hero-v2 .hero-desc::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px -110px -130px -120px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(4 36 58 / .6), rgb(4 36 58 / .34) 55%, transparent);
+}
+
+.mo-goi, .mo-vanh { display: none; }
+
+/* ---------- Giọt nắng và gợn nước ----------
+   Vị trí đo từ phông Playfair Display nghiêng 500: tâm dấu nặng nằm ở (1,165em ; 0,896em)
+   tính từ góc trên bên trái tiêu đề, theo cỡ chữ của tiêu đề. */
+.hero.hero-v2 .hero-content h1 .giot {
+  position: absolute;
+  left: 1.165em;
+  top: .896em;
+  z-index: -1;
+  width: 0;
+  height: 0;
+}
+.giot::before,
+.giot::after,
+.gon {
+  content: '';
+  position: absolute;
+  width: 104vmin;
+  height: 104vmin;
+  margin: -52vmin;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side,
+    transparent 80%, rgb(255 255 255 / .05) 88%, rgb(255 244 214 / .5) 95.4%, rgb(255 255 255 / .16) 96.4%,
+    rgb(3 34 58 / .3) 98%, transparent 100%);
+}
+@keyframes gon-lan {
+  0% { opacity: 0; transform: scale(.02); }
+  9% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.5); }
+}
+@keyframes giot-roi {
+  0% { opacity: 0; transform: translateY(-34vh) scale(.7, 1.5); }
+  30% { opacity: 1; }
+  86% { transform: translateY(0) scale(.86, 1.2); }
+  93% { transform: translateY(0) scale(1.5, .6); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes chu-hien {
+  from { clip-path: circle(0 at var(--gon-x) var(--gon-y)); }
+  to { clip-path: circle(5.2em at var(--gon-x) var(--gon-y)); }
+}
+@keyframes mo-hien { from { opacity: 0; } }
+@keyframes dat-anh { from { opacity: 0; scale: 1.07; rotate: 2.5deg; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-v2 .hero-content h1 .giot::before { animation: gon-lan 3s cubic-bezier(.16, .56, .42, 1) .74s; }
+  .hero-v2 .hero-content h1 .giot::after { animation: gon-lan 3s cubic-bezier(.16, .56, .42, 1) 1.12s; }
+  .hero-v2 .hero-content h1 > span {
+    --gon-x: 1.371em;
+    --gon-y: 1.054em;
+    animation: chu-hien .74s cubic-bezier(.3, .3, .3, 1) .76s backwards;
+  }
+  .hero-v2 .hero-content h1 > strong {
+    --gon-x: 1.165em;
+    --gon-y: .02em;
+    animation: chu-hien 1.05s cubic-bezier(.3, .3, .3, 1) .86s backwards;
+  }
+  .hero-v2 :is(.hero-desc, .hero-actions) { animation: mo-hien .7s cubic-bezier(.3, .3, .2, 1) backwards; }
+  .hero-v2 .hero-desc { animation-delay: 1.5s; }
+  .hero-v2 .hero-actions { animation-delay: 1.66s; }
+  .hero-v2 .hero-actions:focus-within { animation: none; }
+  .hero-v2 :is(.hero-card, .hero-compass) { animation: dat-anh .62s cubic-bezier(.2, .8, .3, 1) backwards; }
+  .hero-v2 .hero-card { animation-delay: 1.34s; }
+  .hero-v2 .hero-card[data-id="4"] { animation-delay: 1.5s; }
+  .hero-v2 .hero-compass { animation-delay: 1.72s; }
+
+  /* Gợn nước nơi người xem chạm vào ảnh (mo-man.js tạo) */
+  .gon {
+    z-index: 1;
+    animation: gon-lan 2s cubic-bezier(.16, .56, .42, 1) forwards;
+  }
+}
+/* Giọt nắng: một chấm vàng riêng, chỉ có lúc mở trang rồi nằm đúng trên dấu nặng */
+.giot > b {
+  position: absolute;
+  width: .128em;
+  height: .118em;
+  margin: -.059em 0 0 -.064em;
+  border-radius: 50%;
+  background: var(--sand, #ffdc9c);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .giot > b { animation: giot-roi .62s cubic-bezier(.5, 0, .85, .6) .14s backwards; }
+}
+
+/* ---------- Ghim ảnh và khép khung hình theo cuộn trang ---------- */
+html.co-mo-man .mo-man {
+  height: calc(var(--mo-cao, 100svh) + 100svh);
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+html.co-mo-man .mo-man > .hero {
+  position: sticky;
+  top: min(0px, calc(100svh - var(--mo-cao, 100svh)));
+  z-index: 5;
+  pointer-events: auto;
+}
+html.co-mo-man body.on-hero .world3d-ui { opacity: 0; visibility: hidden; }
+html.co-mo-man .world3d-ui { transition: opacity .3s ease, visibility .3s; }
+
+.dang-khep *, .dang-khep *::before, .dang-khep *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@supports (animation-timeline: scroll()) {
+  html.co-mo-man .mo-man :is(.hero, .cover-image, .cover-trees, .hero-side, .mo-goi, .mo-vanh, .hero-place, .hero-desc, .hero-actions, .hero-credit-toggle) {
+    --a: calc(var(--mo-cao, 100svh) - 100svh);
+  }
+  html.co-mo-man .mo-man > .hero {
+    animation: mo-khep linear forwards;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--a) + 20svh) calc(var(--a) + 97svh);
+  }
+  /* Mép nước: vòng sáng nằm sát mép khung hình, thu nhỏ cùng nhịp với nó */
+  html.co-mo-man .mo-vanh {
+    position: absolute;
+    left: var(--mo-x, 16%);
+    top: var(--mo-y, 37%);
+    z-index: 5;
+    display: block;
+    width: var(--mo-r, 1200px);
+    height: var(--mo-r, 1200px);
+    margin: calc(var(--mo-r, 1200px) / -2) 0 0 calc(var(--mo-r, 1200px) / -2);
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(closest-side, transparent 88%, rgb(3 34 58 / .2) 93%, rgb(255 255 255 / .12) 96%, rgb(255 246 222 / .62) 99.2%, #fff6de 100%);
+    opacity: 0;
+    transform: scale(2);
+    animation: mo-vanh linear forwards;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--a) + 20svh) calc(var(--a) + 97svh);
+  }
+  html.co-mo-man .cover-image {
+    transform-origin: 38% 82%;
+    animation: mo-tien linear forwards;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--a) + 4px) calc(var(--a) + 90svh);
+  }
+  html.co-mo-man .hero.hero-v2 .cover-trees {
+    transform-origin: 30% 96%;
+    animation: mo-qua-cay linear forwards;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--a) + 4px) calc(var(--a) + 82svh);
+  }
+  html.co-mo-man .hero.hero-v2 .hero-side {
+    animation: mo-cat-anh linear forwards;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--a) + 4px) calc(var(--a) + 56svh);
+  }
+  html.co-mo-man .hero.hero-v2 :is(.hero-place, .hero-credit-toggle, .mo-goi) {
+    animation: mo-tan linear forwards;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--a) + 4px) calc(var(--a) + 24svh);
+  }
+  html.co-mo-man .hero.hero-v2 :is(.hero-desc, .hero-actions) {
+    animation: mo-hien .7s cubic-bezier(.3, .3, .2, 1) 1.5s backwards, mo-tan linear forwards;
+    animation-timeline: auto, scroll(root block);
+    animation-range: normal, calc(var(--a) + 4px) calc(var(--a) + 24svh);
+  }
+}
+@keyframes mo-khep {
+  from { clip-path: circle(var(--mo-r, 150%) at var(--mo-x, 16%) var(--mo-y, 37%)); }
+  to { clip-path: circle(0px at var(--mo-x, 16%) var(--mo-y, 37%)); }
+}
+@keyframes mo-vanh {
+  from { opacity: 0; transform: scale(2); }
+  12% { opacity: 1; }
+  to { opacity: 1; transform: scale(0); }
+}
+@keyframes mo-tien { to { transform: scale(1.24); } }
+@keyframes mo-qua-cay {
+  60% { opacity: 1; }
+  99% { visibility: visible; }
+  to { opacity: 0; visibility: hidden; transform: translate3d(16%, 4%, 0) scale(2.3); }
+}
+@keyframes mo-cat-anh {
+  99% { visibility: visible; }
+  to { visibility: hidden; translate: 44vw 6vh; rotate: 9deg; }
+}
+@keyframes mo-tan { to { opacity: 0; } }
+
+@media (min-width: 901px) {
+  html.co-mo-man .hero.hero-v2 .mo-goi {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 4;
+    display: block;
+    margin: 0;
+    padding-bottom: 34px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgb(0 22 40 / .7), 0 0 16px rgb(0 28 50 / .6);
+    translate: -50% 0;
+  }
+  .mo-goi::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 1.5px;
+    height: 26px;
+    margin-left: -.75px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, transparent, #ffdc9c 40%);
+  }
+}
+@media (max-width: 900px) {
+  .hero.hero-v2 .hero-place { font-size: 14px; }
+  .hero.hero-v2 .hero-desc { max-width: 38ch; }
+}
+@media (max-width: 500px) {
+  .hero.hero-v2 .hero-actions .hero-play { font-size: 13.5px; }
+}
+@media print {
+  html.co-mo-man .mo-man { height: auto; margin: 0; }
+  html.co-mo-man .mo-man > .hero { position: relative; top: 0; clip-path: none; animation: none; }
+}
