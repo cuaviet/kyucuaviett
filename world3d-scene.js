@@ -2908,15 +2908,17 @@ export async function createWorld(opts = {}) {
     if (film) { filmFrame(now); return; }
     if (layoutDirty) layoutShots();
     // Ảnh đầu trang còn che kín: chưa cần vẽ sa bàn. Đang khép lại: vẽ nửa nhịp, nhường máy cho ảnh chạy mượt.
-    const cover = openingEnd ? (openingEnd - scrollY) / innerHeight : 0;
-    const hidden = cover > 0.8 || coverBands.some(b => b.top <= scrollY && b.bottom >= scrollY + innerHeight);
+    const coverLeft = openingEnd - scrollY;
+    const closing = coverLeft > 100; // còn 100px là ảnh khép hẳn (--khep-xong trong mo-man.css)
+    const hidden = coverLeft > innerHeight * 0.8 || coverBands.some(b => b.top <= scrollY && b.bottom >= scrollY + innerHeight);
     if (ready && hidden) {
       firstFrame = true; // lộ ra là đứng đúng góc nhìn, không trôi từ vị trí cũ
+      for (const m of markers) setChipShown(m, false); // nhảy thẳng tới đây thì nhãn chưa kịp ẩn, đừng để nổi trên phần đang đọc
       last = 0;
       setGlassBusy(false);
       return;
     }
-    if (cover > 0 && lastRender && now - lastRender < 28) {
+    if (closing && lastRender && now - lastRender < 28) {
       rafId = requestAnimationFrame(frame);
       return;
     }
@@ -2939,7 +2941,7 @@ export async function createWorld(opts = {}) {
     if (moving || ambientFrame || renderDirty || (sunMoved && intro.state !== 'playing')) {
       if (!reduceMotion.matches && (ambient || moving)) time += Math.min(0.1, (now - (lastRender || now)) / 1000);
       render(now, moving);
-      if (moving && cover <= 0) watchSpeed(now); else prevRenderAt = 0;
+      if (moving && !closing) watchSpeed(now); else prevRenderAt = 0;
     }
     if (moving || ambient) rafId = requestAnimationFrame(frame);
   }

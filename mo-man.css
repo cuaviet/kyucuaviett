@@ -153,11 +153,14 @@ html.co-mo-man .world3d-ui { transition: opacity .3s ease, visibility .3s; }
 @supports (animation-timeline: scroll()) {
   html.co-mo-man .mo-man :is(.hero, .cover-image, .cover-trees, .hero-side, .mo-goi, .mo-vanh, .hero-place, .hero-desc, .hero-actions, .hero-credit-toggle) {
     --a: calc(var(--mo-cao, 100svh) - 100svh);
+    /* Khép xong trước khi phần bản đồ tới chỗ dừng (dưới thanh trên cùng): bấm "Khám phá 5 điểm chạm" là thấy bản đồ trọn vẹn.
+       Số 100px này cũng dùng trong mo-man.js và world3d-scene.js. */
+    --khep-xong: calc(var(--a) + 100svh - 100px);
   }
   html.co-mo-man .mo-man > .hero {
     animation: mo-khep linear forwards;
     animation-timeline: scroll(root block);
-    animation-range: calc(var(--a) + 20svh) calc(var(--a) + 97svh);
+    animation-range: calc(var(--a) + 20svh) var(--khep-xong);
   }
   /* Mép nước: vòng sáng nằm sát mép khung hình, thu nhỏ cùng nhịp với nó */
   html.co-mo-man .mo-vanh {
@@ -176,7 +179,7 @@ html.co-mo-man .world3d-ui { transition: opacity .3s ease, visibility .3s; }
     transform: scale(2);
     animation: mo-vanh linear forwards;
     animation-timeline: scroll(root block);
-    animation-range: calc(var(--a) + 20svh) calc(var(--a) + 97svh);
+    animation-range: calc(var(--a) + 20svh) var(--khep-xong);
   }
   html.co-mo-man .cover-image {
     transform-origin: 38% 82%;

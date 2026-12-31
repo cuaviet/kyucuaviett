@@ -37,7 +37,7 @@
 
   // Kính mờ nằm sau khung hình đang khép chưa ai thấy, nhưng máy phải tính lại ở mỗi khung hình (xem .dang-khep).
   function watch() {
-    const now = root.classList.contains('co-mo-man') && scrollY > 4 && scrollY < height - innerHeight * .03;
+    const now = root.classList.contains('co-mo-man') && scrollY > 4 && scrollY < height - 100; // 100px: xem --khep-xong trong mo-man.css
     if (now === closing) return;
     closing = now;
     stage.classList.toggle('dang-khep', now);
