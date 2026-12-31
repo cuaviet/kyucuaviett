@@ -23,7 +23,7 @@ Website giáo dục lịch sử, văn hóa và con người Cửa Việt (Quản
   5 cột mốc Chạm bấm được (mở đúng nội dung Chạm), có thể kéo để xoay sa bàn.
 - Khi còn cách khung bản đồ khoảng một màn hình, trang tải song song Three.js và mã dựng cảnh.
   Trong lúc chờ, ảnh xem trước của sa bàn có đủ 5 điểm Chạm và dùng chung bộ lọc với bản đồ.
-  Lần cuộn đầu tiên làm địa hình, làng và cột mốc hiện dần. Cuộn ngược không dựng lại từ đầu.
+  Ảnh biển đầu trang ngả xuống thành mặt sa bàn (xem `mo-man.*`), rồi làng và cột mốc mọc lên. Cuộn ngược thì cảnh lùi về.
   Nếu thiết bị bật chế độ giảm chuyển động, sa bàn hiện đầy đủ ngay khi sẵn sàng.
   Máy không hỗ trợ WebGL2 hoặc gặp lỗi tải cảnh sẽ dùng bản đồ 2D.
 - Khi trình chiếu: thêm `?3d=1` (luôn bật, kể cả máy không có card đồ họa) hoặc `?3d=0` (luôn tắt) vào địa chỉ.
@@ -37,6 +37,12 @@ Website giáo dục lịch sử, văn hóa và con người Cửa Việt (Quản
 - Câu hỏi, lời dẫn và chú thích ảnh trong bài chiếu lấy từ `questionBanks`, `points` và `photo-catalog.js`, nên chỉ cần sửa ở đó. Thứ tự các trang của từng bài nằm ở đầu `trinh-chieu.js`.
 - Mã QR trong bài chiếu, phiếu học tập và hộ chiếu tạo sẵn cho `https://chamcuaviet.site`. Đổi tên miền thì phải tạo lại.
 - Hộ chiếu lưu tên và ngày đóng dấu trong trình duyệt của người xem (khóa `cham_cua_viet_ho_chieu_v1`), không gửi đi đâu. Biển đèn chỉ đọc những ký ức đã hiện công khai trên Bảng ký ức chung.
+
+### Cảnh ảnh biển ngả xuống thành sa bàn (`mo-man.*`)
+
+- `mo-man.js` tính sẵn vị trí 3D của từng lớp (tấm ảnh, bệ, hàng cây, tên trang) ở 31 mốc cuộn và ghi thành `@keyframes`; `mo-man.css` cho chúng chạy theo thanh cuộn. Trình duyệt chưa hỗ trợ hoạt ảnh theo cuộn, hoặc máy bật giảm chuyển động, thì đầu trang cuộn đi như bình thường.
+- Điểm hạ cánh tính theo góc máy của sa bàn. Đổi `FOV`, `SHOTS['#memory-map']`, `ISLAND_BOX`, `HALF_W`, `HALF_D` hay `BASE_Y` trong `world3d-scene.js` thì sửa số tương ứng ở đầu phần "Góc máy của sa bàn" trong `mo-man.js`.
+- Ba ảnh `assets/hero/phi-lao-dung-*.webp` (hàng cây đứng riêng), `bien-troi-sau-cay.webp` (biển trời ở chỗ hàng cây) và `phi-lao-bong.webp` (bóng cây) tách từ chính `hero-phi-lao-nen.webp`, vị trí tính theo ảnh gốc 4000×1800: góc trái trên (2100; 360), rộng 1820, cao 1440. Đổi ảnh đầu trang thì phải tách lại.
 
 ## Chạy thử trên máy
 

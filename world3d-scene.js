@@ -2041,7 +2041,10 @@ export async function createWorld(opts = {}) {
     wake();
   });
   const opening = document.querySelector('.mo-man');
-  let openingEnd = 0, coverBands = [];
+  document.addEventListener('cv:moman', () => { layoutDirty = true; wake(); });
+  let openingEnd = 0, openingSpan = 0, coverBands = [];
+  // 0 khi tấm ảnh còn đang bay, 1 khi đã nằm hẳn trên mặt sa bàn (cùng mốc với các @keyframes mo-tan… trong mo-man.css)
+  const landing = () => (openingEnd ? clamp((scrollY - openingEnd + openingSpan * 0.17) / (openingSpan * 0.17), 0, 1) : 1);
   function layoutShots() {
     layoutDirty = false;
     const vh = innerHeight, sy = scrollY;
@@ -2051,8 +2054,9 @@ export async function createWorld(opts = {}) {
       return { left: r.left, right: r.right, top: r.top + sy, bottom: r.bottom + sy, width: r.width, height: r.height };
     };
     mapBounds = documentRect(mapCard);
-    // Màn mở đầu (mo-man.js) ghim ảnh biển phía trên cảnh 3D: ghi lại điểm cuộn mà ảnh khép hẳn.
-    openingEnd = root.classList.contains('co-mo-man') && opening ? opening.offsetTop + opening.firstElementChild.offsetHeight : 0;
+    // Màn mở đầu (mo-man.js): tấm ảnh biển ngả xuống đúng mặt sa bàn. Ghi lại quãng cuộn mà ảnh đang bay và chạm xuống.
+    openingEnd = root.classList.contains('co-mo-man') ? +opening?.dataset.toi || 0 : 0;
+    openingSpan = openingEnd ? openingEnd - (+opening.dataset.tu || 0) : 0;
     // Phần có ảnh phủ kín màn hình (data-che-nen): đang đọc phần đó thì sa bàn phía sau không cần vẽ.
     coverBands = [...document.querySelectorAll('[data-che-nen]')].map(documentRect);
     activeShots = [];
@@ -2068,6 +2072,9 @@ export async function createWorld(opts = {}) {
       activeShots.push({ ...s, stageBounds: s.stage ? documentRect(document.querySelector(s.stage)) : null, a: center - hold, b: center + hold });
     }
     activeShots.sort((p, q) => p.a - q.a);
+    // Trước lúc ảnh chạm xuống, sa bàn đã phải đứng sẵn ở góc nhìn chuẩn
+    const mapShot = openingEnd && activeShots.find(shot => shot.map);
+    if (mapShot) mapShot.a = Math.min(mapShot.a, openingEnd - openingSpan * 0.3);
   }
   function horizontalTan() { return HALF_FOV_TAN * view.w / view.h; }
   function fitDistance(az, el, t, boxW, boxH) {
@@ -2565,7 +2572,7 @@ export async function createWorld(opts = {}) {
     const narrow = view.w < 700;
     const visTop = mapRect ? Math.max(mapRect.top, narrow ? 72 : 82) : 0;
     const visBot = mapRect ? Math.min(mapRect.bottom, innerHeight - 10) : 0;
-    const show = state.enabled && mapWeight > 0.72 && fly.weight < 0.28 && uniforms.uGrow.value > 0.78 && mapRect &&
+    const show = state.enabled && landing() > 0.96 && mapWeight > 0.72 && fly.weight < 0.28 && uniforms.uGrow.value > 0.78 && mapRect &&
       (visBot - visTop) >= Math.min(mapRect.height * 0.58, 240);
     if (!show) {
       if (lastClip) { lastClip = ''; ui.style.clipPath = ''; }
@@ -2780,7 +2787,32 @@ export async function createWorld(opts = {}) {
       rafId = requestAnimationFrame(frame);
     }
   }
+  // Có màn mở đầu: tấm ảnh hạ xuống thì đất đã nằm sẵn dưới nó; ảnh tan dần, nhà cửa và cây mọc lên. Cuộn ngược lại thì cảnh lùi về.
+  const SEED = 0.42;
+  let landed = false;
+  function growUnderPhoto(now) {
+    const down = landing(), grown = uniforms.uGrow.value;
+    const target = down > 0.55 ? 1 : SEED;
+    const step = Math.min(80, now - (intro.last || now)) / (target > grown ? 1500 : 420);
+    intro.last = now;
+    const next = target > grown ? Math.min(target, Math.max(SEED, grown) + step) : Math.max(target, grown - step);
+    if (landed !== (down > 0.96)) { landed = down > 0.96; renderDirty = true; } // nhãn chờ ảnh tan hẳn mới hiện
+    const see = String(smooth(0, 0.4, down));
+    if (canvas.style.opacity !== see) { canvas.style.opacity = see; renderDirty = true; }
+    if (next !== grown) {
+      uniforms.uGrow.value = next;
+      renderDirty = true;
+      if ((next === 1) !== (grown === 1)) setCasting(next === 1);
+    }
+    intro.state = next === 1 && down === 1 ? 'done' : 'playing';
+    if (down <= 0) { view.userAz = view.userEl = 0; view.userZoom = 1; } // ảnh luôn hạ xuống ở góc nhìn chuẩn
+    return next !== target;
+  }
   function runIntro(now) {
+    if (openingEnd && !reduceMotion.matches && !realMap) {
+      if (intro.state === 'done' && landing() === 1) return false;
+      return growUnderPhoto(now);
+    }
     if (intro.state === 'done') return false;
     if (reduceMotion.matches || !mapRect || realMap || mapRect.bottom <= 0) {
       uniforms.uGrow.value = 1;
@@ -2908,9 +2940,8 @@ export async function createWorld(opts = {}) {
     if (film) { filmFrame(now); return; }
     if (layoutDirty) layoutShots();
     // Ảnh đầu trang còn che kín: chưa cần vẽ sa bàn. Đang khép lại: vẽ nửa nhịp, nhường máy cho ảnh chạy mượt.
-    const coverLeft = openingEnd - scrollY;
-    const closing = coverLeft > 100; // còn 100px là ảnh khép hẳn (--khep-xong trong mo-man.css)
-    const hidden = coverLeft > innerHeight * 0.8 || coverBands.some(b => b.top <= scrollY && b.bottom >= scrollY + innerHeight);
+    const closing = scrollY < openingEnd;
+    const hidden = landing() <= 0 && uniforms.uGrow.value <= SEED || coverBands.some(b => b.top <= scrollY && b.bottom >= scrollY + innerHeight);
     if (ready && hidden) {
       firstFrame = true; // lộ ra là đứng đúng góc nhìn, không trôi từ vị trí cũ
       for (const m of markers) setChipShown(m, false); // nhảy thẳng tới đây thì nhãn chưa kịp ẩn, đừng để nổi trên phần đang đọc

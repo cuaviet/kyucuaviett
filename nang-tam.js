@@ -120,7 +120,8 @@ const aim = hash => {
 // Còn phải cuộn bao nhiêu nữa mới tới đích (đã trừ thanh trên cùng, không vượt quá đầu và cuối trang)
 const toGoal = () => {
   const page = document.documentElement;
-  const y = scrollY + goal.getBoundingClientRect().top - (parseFloat(getComputedStyle(page).scrollPaddingTop) || 0);
+  const gap = (parseFloat(getComputedStyle(page).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(goal).scrollMarginTop) || 0);
+  const y = scrollY + goal.getBoundingClientRect().top - gap;
   return Math.max(0, Math.min(y, page.scrollHeight - innerHeight)) - scrollY;
 };
 const keepAim = () => {

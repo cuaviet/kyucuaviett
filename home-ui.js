@@ -59,9 +59,9 @@
       // reads and writes here used to force several layouts per scroll frame.
       const y = window.scrollY, vh = window.innerHeight;
       const heroHeight = hero.offsetHeight;
-      // Màn mở đầu (mo-man.js) ghim ảnh lại: thanh trên đổi sang nền sáng khi ảnh đã khép gần hết.
+      // Màn mở đầu (mo-man.js) ghim ảnh lại: thanh trên đổi sang nền sáng khi mép ảnh đã ngả xuống dưới thanh.
       const pinned = stage && document.documentElement.classList.contains('co-mo-man');
-      const limit = pinned ? stage.offsetTop + heroHeight - vh * .36
+      const limit = pinned ? +stage.dataset.sang || heroHeight - vh * .6
         : hero.offsetTop + heroHeight - topBar.offsetHeight - 24;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const footerRect = toTopBtn && footerEl ? footerEl.getBoundingClientRect() : null;
