@@ -426,8 +426,11 @@
 
   /* Danh sách 5 chạm: mở ra thì các thẻ xòe như bộ bài */
   const points = $('#points');
+  let folded = points?.classList.contains('is-collapsed');
   if (points) new MutationObserver(() => {
-    if (points.classList.contains('is-collapsed') || !on()) return;
+    const was = folded;
+    folded = points.classList.contains('is-collapsed');
+    if (folded || !was || !on()) return;   // lớp khác đổi thì thôi, chỉ xòe lúc danh sách vừa mở
     $$('.point-card', points).forEach((card, i) => card.animate([
       { opacity: 0, transform: `perspective(1200px) translate3d(${(2 - i) * 46}%, -60px, -200px) rotateZ(${(i - 2) * 9}deg) rotateY(${(2 - i) * 22}deg)` },
       { opacity: 1, offset: .3 }, { transform: 'none' },
@@ -488,28 +491,39 @@
   if (cover) {
     const book = document.createElement('div');
     book.className = 'so-3d';
-    book.style.cssText = `--rong:${cover.offsetWidth}px;--cao:${cover.offsetHeight}px`;
-    book.innerHTML = `<div class="so-sau"></div><div class="so-ruot"><i></i><i></i><i></i></div><div class="so-trang">${[1, 2, 3, 4, 5].map((n, i) => `<b style="--i:${i}">${n}</b>`).join('')}</div><div class="so-bia"><div class="so-bia-trong"></div></div>`;
+    const width = cover.offsetWidth || 214, height = cover.offsetHeight || 305;
+    book.style.cssText = `--rong:${width}px;--cao:${height}px`;
+    book.innerHTML = `<div class="so-sau"></div><div class="so-ruot"><i></i><i></i><i></i></div><div class="so-trang">${$$('#mini-stamps svg').map(svg => `<b>${svg.outerHTML}</b>`).join('')}</div><div class="so-bia"><div class="so-bia-trong"><svg><use href="#i-compass"/></svg></div></div>`;
     cover.before(book);
     $('.so-bia', book).prepend(cover);
     art.classList.add('co-so-3d');
+    // Cỡ sổ theo khung: lúc khép cao khoảng bốn phần năm khung, lúc mở thì hai trang vừa bề ngang
+    let wide = 1;
+    new ResizeObserver(([{ contentRect: box }]) => {
+      if (!box.width) return;
+      book.style.setProperty('--so-to', Math.min(1.75, box.height * .8 / height, box.width * .6 / width).toFixed(3));
+      wide = Math.min(1.7, box.height * .84 / height, box.width * .44 / width);
+    }).observe(art);
     enter(art, 'giu-nen', 0, () => {
       art.classList.add('dang-dien');
+      const size = `scale3d(${wide}, ${wide}, ${Math.min(1, wide)})`;      // khung nhỏ thì bề dày cũng nhỏ theo, trang không nghiêng quá đà
+      const open = `translate3d(0, 0, 0) rotateX(20deg) rotateY(-5deg) rotateZ(-3deg) ${size} translateX(42%)`;
       const end = () => art.classList.remove('dang-dien');
       const spin = book.animate([
-        { opacity: 0, transform: 'translate3d(-40%, 60%, -700px) rotateX(50deg) rotateY(-420deg)' }, { opacity: 1, offset: .2 },
-        { transform: 'rotateX(14deg) rotateY(-24deg) rotateZ(-4deg)', offset: .36 }, { transform: 'rotateX(20deg) rotateY(-6deg) rotateZ(-3deg) translateX(22%)', offset: .52 },
-        { transform: 'rotateX(20deg) rotateY(-6deg) rotateZ(-3deg) translateX(22%)', offset: .84 }, { transform: 'var(--so-dung)' },
-      ], { duration: 4200, easing: 'ease-in-out', fill: 'backwards' });
+        // Bay vào từ dưới khung (khung cắt phần ngoài). Không dùng độ mờ: độ mờ ép khối 3D thành tấm phẳng, chữ trên bìa sẽ hiện ngược
+        { transform: `translate3d(-70%, 210%, -500px) rotateX(50deg) rotateY(-420deg) rotateZ(0deg) ${size} translateX(0%)`, easing: 'cubic-bezier(.2, .7, .3, 1)' },
+        { transform: `translate3d(0, 0, 0) rotateX(14deg) rotateY(-24deg) rotateZ(-4deg) ${size} translateX(0%)`, offset: .31 }, { transform: open, offset: .45 },
+        { transform: open, offset: .87 }, { transform: 'var(--so-dung)' },
+      ], { duration: 5200, easing: 'ease-in-out', fill: 'backwards' });
       $('.so-bia', book).animate([
-        { transform: 'translateZ(11px) rotateY(0deg)', offset: 0 }, { transform: 'translateZ(11px) rotateY(0deg)', offset: .36 }, { transform: 'translateZ(11px) rotateY(-158deg)', offset: .54 },
-        { transform: 'translateZ(11px) rotateY(-158deg)', offset: .82 }, { transform: 'translateZ(11px) rotateY(0deg)' },
-      ], { duration: 4200, easing: 'ease-in-out', fill: 'backwards' });
+        { transform: 'translateZ(11px) rotateY(0deg)', offset: 0 }, { transform: 'translateZ(11px) rotateY(0deg)', offset: .31 }, { transform: 'translateZ(11px) rotateY(-158deg)', offset: .47 },
+        { transform: 'translateZ(11px) rotateY(-158deg)', offset: .85 }, { transform: 'translateZ(11px) rotateY(0deg)' },
+      ], { duration: 5200, easing: 'ease-in-out', fill: 'backwards' });
       $$('.so-trang b', book).forEach((stamp, i) => stamp.animate([
         { opacity: 0, transform: 'translateZ(260px) scale(2.6) rotate(-30deg)' }, { opacity: 1, transform: 'translateZ(0) scale(.9) rotate(var(--nghieng, -9deg))', offset: .7 }, { opacity: 1, transform: 'rotate(var(--nghieng, -9deg))' },
-      ], { duration: 340, delay: 2250 + i * 190, easing: 'ease-in', fill: 'backwards' }));
+      ], { duration: 340, delay: 2420 + i * 200, easing: 'ease-in', fill: 'backwards' }));
       const seal = $('.paper-stamp', art);
-      seal?.animate([{ opacity: 0, scale: 2.4, rotate: '-50deg' }, { opacity: 1, scale: .9, rotate: '4deg', offset: .75 }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 3600, easing: 'ease-in', fill: 'backwards' });
+      seal?.animate([{ opacity: 0, scale: 2.4, rotate: '-50deg' }, { opacity: 1, scale: .9, rotate: '4deg', offset: .75 }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 4700, easing: 'ease-in', fill: 'backwards' });
       spin.finished.then(end, end);
     });
     $$('#mini-stamps > *').forEach((stamp, i) => enter(stamp, 'dong-dau', i));

@@ -11,7 +11,7 @@
 import { escapeHTML as esc, glue, icon, openStage, printPage } from './man-lon.js?v=3';
 
 const A = 'assets/';
-const SONG = `${A}hero/dong-song-mo.webp`, SONG_GOC = `${A}cham-1-toan-canh-cua-viet.webp`;      // cùng một tấm ảnh; bản đầu được làm tươi màu để chiếu lên màn lớn
+const SONG = `${A}hero/dong-song-mo.webp?v=2`, SONG_GOC = `${A}cham-1-toan-canh-cua-viet.webp`;      // cùng một tấm ảnh; bản đầu được làm tươi màu để chiếu lên màn lớn
 const LESSONS = {
   1: [
     { kind: 'bia', photo: SONG },

@@ -13,7 +13,7 @@
  *   three.js được lưu sẵn trong vendor/three (không dùng CDN).
  */
 import * as THREE from './vendor/three/three.module.min.js';
-import { applyHour, bakeLight, cloudMaterial, createLook, createNoise, groundMaterial, resinMaterial, seaMaterial, skyMaterial, solid, waterMaterial } from './world3d-mau.js?v=3';
+import { applyHour, bakeLight, cloudMaterial, createLook, createNoise, groundMaterial, resinMaterial, seaMaterial, skyMaterial, solid, waterMaterial } from './world3d-mau.js?v=4';
 import { paintGround } from './world3d-dat.js?v=1';
 import { createGlass } from './world3d-kinh.js?v=2';
 

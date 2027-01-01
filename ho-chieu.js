@@ -254,7 +254,7 @@ function print(book) {
   const name = esc(book.name.trim()), complete = earned().length === 5;
   const last = points.map(point => book.dates[point.id]).filter(Boolean).sort().at(-1);
   printPage({
-    title: 'Hộ chiếu ký ức Cửa Việt', wide: true, sheets: ['ho-chieu.css?v=3'], css: `:root{--giay-chim:${paper()}}`,
+    title: 'Hộ chiếu ký ức Cửa Việt', wide: true, sheets: ['ho-chieu.css?v=4'], css: `:root{--giay-chim:${paper()}}`,
     body: `<section class="trang hc-in-ngoai">
         <div class="hc-in-lung">${homeQR()}<p>chamcuaviet.site</p><p>Quét mã để đi tiếp năm Chạm. Đi hết 8 bước của một Chạm thì được đóng một dấu.</p></div>
         <div class="hc-in-bia"><svg viewBox="0 0 48 48"><g ${drawn} stroke-width="1.4"><circle cx="24" cy="24" r="20"/><path d="M31 15l-4.5 11.5L17 33l4.5-11.5z"/></g></svg><h1>Hộ chiếu ký ức</h1><p>Cửa Việt, Quảng Trị</p><p class="hc-in-ten">${name}</p></div>
@@ -273,7 +273,7 @@ function print(book) {
 export async function award(id, justNow) {
   const host = document.getElementById('stamp-award');
   if (!host || !state.stamps[id]) return;
-  await style('ho-chieu.css?v=3');
+  await style('ho-chieu.css?v=4');
   if (!host.isConnected) return;
   const count = earned().length;
   host.innerHTML = `<div class="hc-nhan ${justNow && !calm() ? 'hc-nhan-moi' : ''}"><div class="hc-nhan-giay">${seal(id, passportBook().dates[id])}</div>

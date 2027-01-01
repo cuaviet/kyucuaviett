@@ -108,6 +108,7 @@
   }
   .hc-ban .hc-so.hc-dang-mo::before { opacity: 0; }
 }
+.hc-viec, .hc-duoi { position: relative; z-index: 1; }   /* bóng của cuốn sổ đổ xuống nền, không đè lên nút */
 .hc-ban .hc-tin { flex-basis: 100%; text-align: center; color: #b6f4ff; }
 .hc-tin:empty { display: none; }
 .hc-duoi { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: 4px 56px; width: min(100%, var(--rong)); margin-top: -8px; text-align: center; color: #e2f3ff; font-size: 14px; }

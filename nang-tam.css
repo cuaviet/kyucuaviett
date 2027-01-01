@@ -150,8 +150,10 @@
   .lop-hoc-chu { display: block; }
   .lop-hoc-chu > div > p:first-child { margin-top: 18px; }
   .lop-hoc-man { aspect-ratio: auto; padding: var(--vanh); background-color: #0a47ac; }
-  .lop-hoc-anh { position: relative; inset: 0; aspect-ratio: 4 / 3; }
-  .lop-hoc-cau { position: relative; inset: 0; margin-top: -58px; padding: 0 10px 12px; }
+  /* Chân ảnh tan dần vào tấm kính, câu hỏi nằm trên chỗ tan ấy nên không còn mép cắt ngang dưới chữ */
+  .lop-hoc-anh { position: relative; inset: 0; aspect-ratio: 4 / 3; background: none; -webkit-mask: linear-gradient(#000 56%, transparent 97%); mask: linear-gradient(#000 56%, transparent 97%); }
+  .lop-hoc-anh::after { background: linear-gradient(to top, rgb(6 52 146 / .92) 14%, rgb(8 66 172 / .5) 34%, rgb(10 84 196 / 0) 54%); }
+  .lop-hoc-cau { position: relative; inset: 0; margin-top: -62px; padding: 0 10px 12px; }
   .lop-hoc-dap-an { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .lop-hoc-dap-an button { min-height: 48px; }
 }

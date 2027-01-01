@@ -246,37 +246,45 @@ html.co-hieu-ung .hai-au { position: absolute; inset: 0; z-index: -1; display: b
 .so-sau { inset: 0; border-radius: 4px 13px 13px 4px; background: linear-gradient(145deg, #14408f, #081f58); transform: translateZ(-11px); box-shadow: 26px 40px 46px -8px rgb(2 18 64 / .6); }
 .so-ruot { inset: 4px 5px 4px 0; transform-style: preserve-3d; }
 .so-ruot i { position: absolute; background: repeating-linear-gradient(90deg, #f4fcff 0 2px, #acd4ea 2px 3px); }
-.so-ruot i:nth-child(1) { top: 0; bottom: 0; right: 0; width: 20px; transform-origin: 100% 50%; transform: translateZ(-10px) rotateY(-90deg) translateX(20px); transform: translateX(10px) rotateY(90deg); }
+.so-ruot i:nth-child(1) { top: 0; bottom: 0; right: 0; width: 20px; transform-origin: 100% 50%; transform: translateZ(-10px) rotateY(90deg); }
 .so-ruot i:nth-child(2) { left: 0; right: 0; top: 0; height: 20px; background: repeating-linear-gradient(0deg, #f4fcff 0 2px, #acd4ea 2px 3px); transform: translateY(-10px) rotateX(90deg); }
 .so-ruot i:nth-child(3) { left: 0; right: 0; bottom: 0; height: 20px; background: repeating-linear-gradient(0deg, #cbe8f6 0 2px, #93bfd8 2px 3px); transform: translateY(10px) rotateX(-90deg); }
 .so-trang {
   inset: 4px 5px 4px 0;
   border-radius: 2px 9px 9px 2px;
-  background:
-    linear-gradient(90deg, rgb(20 60 110 / .3), transparent 12%),
-    radial-gradient(circle at 50% 42%, transparent 0 38px, #2f8ff024 38px 39px, transparent 39px 54px, #2f8ff024 54px 55px, transparent 55px 70px, #2f8ff01f 70px 71px, transparent 71px),
-    #f5fcff;
+  background: linear-gradient(90deg, rgb(20 60 110 / .34), transparent 13%), var(--giay);
   transform: translateZ(10px);
 }
+/* Giấy hộ chiếu: vân sóng mảnh, giữa trang sáng, chân trang là ba lớp nước */
+.so-3d {
+  --giay:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 209 84' preserveAspectRatio='none'%3E%3Cpath d='M0 34c26-22 54 14 104 0s80-20 105 0v50H0z' fill='%23c9efff'/%3E%3Cpath d='M0 50c30-16 62 12 104 1s76-15 105 1v32H0z' fill='%238ad8fa'/%3E%3Cpath d='M0 66c34-12 70 9 104 1s76-10 105 1v16H0z' fill='%2348aeef'/%3E%3C/svg%3E") 0 100% / 100% 27% no-repeat,
+    radial-gradient(56% 40% at 50% 40%, #f8fdff 34%, rgb(248 253 255 / 0)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='13' fill='none' stroke='%232f8ff0' stroke-opacity='.26'%3E%3Cpath d='M0 6.5c7.7-7 15.3 7 23 0s15.3 7 23 0'/%3E%3C/svg%3E") 0 0 / 46px 13px,
+    linear-gradient(#f8fdff, #e6f6ff);
+}
 .so-trang b {
-  --nghieng: calc((var(--i) - 2) * 7deg);
   position: absolute;
-  left: calc(13% + (var(--i) - 3 * round(down, var(--i) / 3, 1)) * 26%);
-  top: calc(24% + round(down, var(--i) / 3, 1) * 32%);
+  left: var(--x);
+  top: var(--y);
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 2.500px solid #0b63d1;
-  outline: 1px dashed #0b63d1;
+  width: 58px;
+  height: 58px;
+  border: 2.5px solid;
+  outline: 1px dashed;
   outline-offset: 3px;
   border-radius: 50%;
   color: #0b63d1;
-  font: 700 21px/1 'Playfair Display', Georgia, serif;
+  font-size: 31px;
   transform: rotate(var(--nghieng));
 }
-.so-trang b:nth-child(2n) { border-color: #0b8fc4; outline-color: #0b8fc4; color: #0b8fc4; border-radius: 12px; }
-.so-trang b:nth-child(n + 4) { margin-left: 13%; }
+.so-trang b:nth-child(1) { --x: 14%; --y: 8%; --nghieng: -13deg; }
+.so-trang b:nth-child(2) { --x: 56%; --y: 12%; --nghieng: 9deg; }
+.so-trang b:nth-child(3) { --x: 17%; --y: 35%; --nghieng: 7deg; color: #0a8f9c; }
+.so-trang b:nth-child(4) { --x: 57%; --y: 39%; --nghieng: -10deg; }
+.so-trang b:nth-child(5) { --x: 36%; --y: 60%; --nghieng: -5deg; }
+.so-trang b:nth-child(2n) { border-radius: 15px; color: #0b84c4; }
 .so-bia { inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; transform: translateZ(11px); transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
 #passport .co-so-3d .so-bia > .passport-book {
   position: absolute;
@@ -289,9 +297,9 @@ html.co-hieu-ung .hai-au { position: absolute; inset: 0; z-index: -1; display: b
   backface-visibility: hidden;
   box-shadow: inset 1px 1px 1px #fff9, inset -2px -2px 3px #020f3a;
 }
-.so-bia-trong { position: absolute; inset: 0; border-radius: 13px 4px 4px 13px; background: linear-gradient(90deg, #dcf1fb, #f5fcff 30%, #c6e5f5); transform: rotateY(180deg); backface-visibility: hidden; }
+.so-bia-trong { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 20%; border: 5px solid #123f92; border-right: 0; border-radius: 13px 4px 4px 13px; background: linear-gradient(270deg, rgb(20 60 110 / .34), transparent 13%), var(--giay); transform: rotateY(180deg); backface-visibility: hidden; }
+.so-bia-trong svg { width: 50%; height: auto; aspect-ratio: 1; color: #2f8ff0; opacity: .5; }
 @media (hover: hover) { html.co-hieu-ung #passport .passport-banner:hover .co-so-3d:not(.dang-dien) .so-bia { transform: translateZ(11px) rotateY(-38deg); } }
-@media (max-width: 900px) { .so-3d { --so-to: .86; } }
 
 /* ---------- Lớp học: luồng sáng máy chiếu ---------- */
 .den-chieu {

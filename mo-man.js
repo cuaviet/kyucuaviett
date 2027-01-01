@@ -143,8 +143,12 @@
     // Màn hình đủ cao: dừng ở tiêu đề. Màn hình thấp: dừng xa hơn cho sa bàn lọt trọn vào khung, nhưng ảnh phải tan hẳn
     // từ lúc hàng nút lọc còn nằm dưới thanh đầu trang, để cuộn ngược lên một chút vẫn thấy phần bản đồ sạch sẽ.
     const head = topOf(map);
-    stop = Math.round(Math.max(head, Math.min(box.top + box.height + bar + 14 - vh, box.top - pad + 6)));
-    to = Math.round(Math.max(head, Math.min(stop, topOf(map.querySelector('.map-toolbar') || card) - 14))) - 18;
+    const tools = map.querySelector('.map-toolbar') || card, nav = document.querySelector('.nav-wrap')?.getBoundingClientRect().bottom || pad - 12;
+    const hidden = Math.max(box.top - pad + 6, tools.getBoundingClientRect().bottom + scrollY - nav + 1);
+    stop = Math.round(Math.max(head, Math.min(box.top + box.height + bar + 14 - vh, hidden)));
+    // Hàng nút lọc thì hiện trọn hoặc khuất hẳn sau thanh đầu trang, không dừng ở chỗ ló ra một nửa
+    if (stop > topOf(tools) + 6 && stop < hidden) stop = Math.round(hidden);
+    to = Math.round(Math.max(head, Math.min(stop, topOf(tools) - 14))) - 18;
     const put = (name, value) => { if (stage.style.getPropertyValue(name) !== value) stage.style.setProperty(name, value); };
     put('--mo-cao', `${H}px`);
     put('--mo-toi', `${to}px`);
