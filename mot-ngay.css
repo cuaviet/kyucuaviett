@@ -650,7 +650,22 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
 .community-section .community-entry:nth-child(3n) { --giay: rgb(58 82 220 / .36); }
 .community-section .community-entry p { color: #fff; font-size: var(--chu); }
 .community-section .community-entry :is(strong, b) { color: #fff; }
-.community-section .community-entry time { color: #ebf8ff; font-size: 13px; }
+:is(.community-section, #experience-dialog) .community-entry time { color: #ebf8ff; font-size: 13px; }
+:is(.community-section, #experience-dialog) .community-touch-tag { margin-right: 4px; padding: .34em .9em; border-radius: 99px; background: linear-gradient(180deg, rgb(226 250 255 / .36), rgb(140 230 255 / .16)), rgb(4 60 190 / .5); color: #fff; font-size: 12.5px; letter-spacing: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 0 0 1px rgb(190 240 255 / .3); translate: 0 -1px; }
+:is(.community-section, #experience-dialog) .community-readmore { padding: 6px 0; border: 0; background: none; color: #bff3ff; font-size: 14.5px; text-decoration-color: rgb(125 232 255 / .6); }
+:is(.community-section, #experience-dialog) .community-readmore:hover { color: #fff; text-decoration-color: currentColor; }
+:is(.community-section, #experience-dialog) .community-readmore:focus-visible { outline: 3px solid var(--sang); outline-offset: 3px; border-radius: 6px; }
+.community-section :is(.community-toggle, .community-more):not([hidden]) { min-height: 52px; border: 0; border-radius: 99px; background: linear-gradient(180deg, rgb(232 250 255 / .32), rgb(150 220 255 / .06) 48%, rgb(150 230 255 / .22)), rgb(6 78 208 / .6); color: #fff; font-size: clamp(15px, .86vw, 18px); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .75), inset 0 -1.5px 0 rgb(190 240 255 / .36), inset 0 0 0 1px rgb(214 244 255 / .26), 0 14px 24px -14px rgb(2 18 64 / .85); transition: filter .25s ease; }
+.community-section :is(.community-toggle, .community-more):hover:not(:disabled) { background: linear-gradient(180deg, rgb(236 251 255 / .42), rgb(150 220 255 / .12) 48%, rgb(150 230 255 / .32)), rgb(10 98 236 / .66); color: #fff; }
+.community-section .bien-den-dai { border-radius: clamp(24px, 1.9vw, 42px); box-shadow: 0 24px 36px -24px rgb(2 18 64 / .85); }
+.community-section .bien-den-dai::before { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .7), inset 0 -1.5px 0 rgb(160 230 255 / .5), inset 0 0 0 1px rgb(190 238 255 / .36), inset 0 0 22px rgb(60 160 255 / .26); }
+:is(.community-section, #experience-dialog) .community-entry-actions { gap: 10px; margin-top: 14px; }
+:is(.community-section, #experience-dialog) :is(.community-edit-btn, .community-delete-btn) { min-height: 40px; padding: 0 1.2em; border: 0; border-radius: 99px; background: linear-gradient(180deg, rgb(232 250 255 / .34), rgb(150 220 255 / .08) 50%, rgb(150 230 255 / .22)), rgb(6 78 208 / .56); color: #fff; font-size: 14px; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .7), inset 0 0 0 1px rgb(214 244 255 / .28); }
+:is(.community-section, #experience-dialog) .community-edit-btn:hover { background: linear-gradient(180deg, rgb(236 251 255 / .44), rgb(150 220 255 / .14) 50%, rgb(150 230 255 / .32)), rgb(10 98 236 / .62); }
+:is(.community-section, #experience-dialog) .community-delete-btn { background: linear-gradient(180deg, rgb(255 236 242 / .3), rgb(255 150 180 / .06) 50%, rgb(255 190 210 / .2)), rgb(150 20 74 / .66); box-shadow: inset 0 1.5px 0 rgb(255 240 245 / .66), inset 0 0 0 1px rgb(255 206 220 / .3); }
+:is(.community-section, #experience-dialog) .community-delete-btn:hover { background: linear-gradient(180deg, rgb(255 240 245 / .4), rgb(255 150 180 / .12) 50%, rgb(255 190 210 / .28)), rgb(178 26 88 / .72); }
+:is(.community-section, #experience-dialog) :is(.community-edit-btn, .community-delete-btn):focus-visible { outline: 3px solid var(--sang); outline-offset: 3px; }
+:is(.community-section, #experience-dialog) .community-edited-label { color: #d8f1ff; font-size: 13px; }
 .community-section .community-empty { border: 2px dashed rgb(190 235 255 / .6); background: none; color: #e9f7ff; font-size: var(--chu); }
 
 /* ---------- Hộ chiếu ký ức ---------- */

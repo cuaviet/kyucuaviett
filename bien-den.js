@@ -58,6 +58,45 @@ function glint(color) {
 const MOON = '#d6f2ff';
 const BOAT = new Path2D('M-21-3q3 1 7 1h23l12-3-4 9q-1 3-5 3h-25q-4 0-6-3zM-8-10h13v9h-13zM-15-2v-11h1.4v11zM10-3v-16h1.5v16z');
 
+// Trăng tròn có khối: sáng ở giữa, dịu dần ra rìa; các vùng tối đặt theo đúng chỗ của trăng thật nhưng mép thật mềm
+const MARIA = [[-.3, -.4, .3, .27, .5], [.14, -.38, .17, .16, .5], [.33, -.13, .22, .18, .55], [.67, -.3, .1, .13, .5], [.56, .07, .13, .18, .4], [.37, .2, .09, .1, .4],
+  [-.62, -.08, .24, .38, .5], [-.36, .16, .17, .14, .4], [-.16, .34, .2, .15, .42], [-.52, .4, .12, .12, .45], [-.02, -.74, .36, .06, .3], [-.02, -.1, .14, .1, .26]];
+const paintMoon = (pen, x, y, r) => {
+  const spot = (cx, cy, rx, ry, colour, strength) => {
+    pen.save();
+    pen.translate(cx * r, cy * r);
+    pen.scale(rx * r * 1.25, ry * r * 1.25);
+    const soft = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
+    [[0, strength], [.55, strength * .82], [.8, strength * .34], [1, 0]].forEach(([at, alpha]) => soft.addColorStop(at, `rgb(${colour} / ${alpha.toFixed(3)})`));
+    pen.fillStyle = soft;
+    pen.fillRect(-1, -1, 2, 2);
+    pen.restore();
+  };
+  pen.save();
+  pen.translate(x, y);
+  pen.beginPath();
+  pen.arc(0, 0, r, 0, 7);
+  pen.clip();
+  const body = pen.createRadialGradient(-r * .18, -r * .2, r * .1, 0, 0, r);
+  [[0, '#ffffff'], [.5, '#f3faff'], [.8, '#d8ecfd'], [.94, '#b9d9f7'], [1, '#9cc6f0']].forEach(stop => body.addColorStop(...stop));
+  pen.fillStyle = body;
+  pen.fillRect(-r, -r, r * 2, r * 2);
+  for (const [cx, cy, rx, ry, strength] of MARIA) spot(cx, cy, rx, ry, '98 146 200', strength);
+  // Hố Tycho và các tia sáng toả ra từ đó, thêm vài hố nhỏ
+  for (let k = 0; k < 11; k++) {
+    const turn = k * .571 + .3, far = .5 + (k * .37 % 1) * .62;
+    pen.strokeStyle = `rgb(255 255 255 / ${(.16 + (k % 3) * .05).toFixed(2)})`;
+    pen.lineWidth = r * .022;
+    pen.beginPath();
+    pen.moveTo(-.1 * r, .68 * r);
+    pen.lineTo((-.1 + Math.cos(turn) * far) * r, (.68 + Math.sin(turn) * far) * r);
+    pen.stroke();
+  }
+  spot(-.1, .68, .09, .08, '255 255 255', .95);
+  for (const [cx, cy, size] of [[-.36, -.02, .05], [-.62, -.3, .04], [.1, .52, .04], [.3, .5, .05], [.48, .44, .04], [-.3, .62, .04], [.14, .08, .03], [.7, .3, .04]]) spot(cx, cy, size, size, '255 255 255', .6);
+  pen.restore();
+};
+
 class Sea {
   constructor(canvas, { horizon, spread }) {
     Object.assign(this, { canvas, horizon, spread, pen: canvas.getContext('2d', { alpha: false }), lights: [], current: -1, camera: 0, target: 0, rings: [], floor: Infinity });
@@ -99,19 +138,10 @@ class Sea {
     }
     // Trăng, và phía trái là bờ Cửa Việt với những đốm đèn nhà
     const moon = this.moon = { x: w * .8, y: line * (w < 700 ? .66 : .46), r: Math.min(line * .15, h * .045 + 8) }, halo = pen.createRadialGradient(moon.x, moon.y, moon.r, moon.x, moon.y, moon.r * 8);
-    [[0, 'rgb(214 242 255 / .62)'], [.25, 'rgb(150 214 255 / .24)'], [1, 'rgb(110 180 255 / 0)']].forEach(stop => halo.addColorStop(...stop));
+    [[0, 'rgb(224 246 255 / .74)'], [.06, 'rgb(190 230 255 / .46)'], [.25, 'rgb(150 214 255 / .22)'], [.55, 'rgb(120 194 255 / .08)'], [1, 'rgb(110 180 255 / 0)']].forEach(stop => halo.addColorStop(...stop));
     pen.fillStyle = halo;
     pen.fillRect(0, 0, w, line);
-    pen.fillStyle = '#f6fcff';
-    pen.beginPath();
-    pen.arc(moon.x, moon.y, moon.r, 0, 7);
-    pen.fill();
-    pen.fillStyle = 'rgb(112 166 218 / .34)';
-    for (const [dx, dy, r] of [[-.3, -.25, .26], [.28, .1, .19], [-.1, .42, .15], [.38, -.38, .1]]) {
-      pen.beginPath();
-      pen.arc(moon.x + dx * moon.r, moon.y + dy * moon.r, r * moon.r, 0, 7);
-      pen.fill();
-    }
+    paintMoon(pen, moon.x, moon.y, moon.r);
     pen.fillStyle = '#082a78';
     pen.beginPath();
     pen.moveTo(0, line);

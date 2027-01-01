@@ -110,7 +110,9 @@ html.co-cua-so #experience-dialog[open]:has(~ #utility-dialog[open]) { opacity: 
 /* ---------- Ảnh đầu cửa sổ: gắn lọt trong tấm kính ---------- */
 #experience-dialog #experience-content { padding: var(--le); }
 #experience-dialog .experience-head { background: var(--dem); border-radius: calc(var(--bo-to) - var(--le)); }
-#experience-dialog .experience-head::after { border-radius: inherit; background: radial-gradient(126% 128% at 0 108%, rgb(4 34 100 / .92), rgb(4 38 108 / .7) 32%, rgb(4 40 112 / .34) 52%, rgb(4 40 112 / 0) 74%); box-shadow: inset 0 0 0 1px rgb(220 246 255 / .34), inset 0 1.5px 0 rgb(255 255 255 / .5); }
+/* Nhân màu xanh vào nửa trái của ảnh (trời trắng, áo trắng cũng ngả xanh) rồi mới phủ bóng dưới chữ */
+#experience-dialog .experience-head::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(64deg, #1556d6 8%, #4f93f2 34%, #c2deff 56%, #ffffff 72%); mix-blend-mode: multiply; pointer-events: none; }
+#experience-dialog .experience-head::after { border-radius: inherit; background: radial-gradient(112% 118% at 0 108%, rgb(4 34 112 / .84), rgb(4 42 132 / .56) 32%, rgb(5 50 150 / .2) 52%, rgb(5 50 150 / 0) 70%); box-shadow: inset 0 0 0 1px rgb(220 246 255 / .34), inset 0 1.5px 0 rgb(255 255 255 / .5); }
 #experience-dialog .experience-head .eyebrow { align-self: flex-start; padding: .38em 1em; border: 0; border-radius: 999px; background: var(--kinh-mat); -webkit-backdrop-filter: var(--kinh-mo); backdrop-filter: var(--kinh-mo); color: #fff; box-shadow: var(--kinh-vien); font-size: clamp(13px, .8vw, 17px); font-weight: 700; letter-spacing: 0; }
 #experience-dialog .experience-head h2 { color: #fff; font-weight: 600; text-shadow: 0 .02em 0 rgb(8 66 150 / .8), 0 2px 16px rgb(4 24 74 / .7); }
 #experience-dialog #experience-content > .image-source-under :is(a, small, span, .image-source-credit) { color: #e9f8ff !important; }
@@ -172,7 +174,7 @@ html.co-cua-so #experience-dialog[open]:has(~ #utility-dialog[open]) { opacity: 
 #experience-dialog .step-body .note-form input:not([type="checkbox"]) { min-height: 56px; padding: 12px 20px; }
 #experience-dialog .step-body :is(.note-form .community-accept, .creative-photo-consent) { align-items: center; gap: 10px; margin: 18px 0 6px; font-size: clamp(14.5px, .84vw, 17.5px); font-weight: 500; line-height: 1.5; }
 #experience-dialog .step-body :is(.note-form, .creative-photo-form) .btn { min-height: 52px; margin-top: 16px; padding-inline: 1.8em; font-size: clamp(15px, .88vw, 18px); }
-#experience-dialog .step-body .community-touch-tag { border: 0; background: rgb(125 232 255 / .2); color: #fff; }
+#experience-dialog .community-touch .community-feed { max-height: none; overflow: visible; }   /* cửa sổ đã cuộn được, khỏi thêm một khung cuộn bên trong */
 #experience-dialog .step-body .station-source { border-color: rgb(190 235 255 / .3); }
 #experience-dialog .step-body .read-prompt { padding: 14px 22px; border: 0; border-radius: 22px; background: linear-gradient(100deg, rgb(125 232 255 / .3), rgb(125 232 255 / .08)); color: #fff; box-shadow: inset 5px 0 0 var(--sang), inset 0 1px 0 rgb(255 255 255 / .34); font-size: var(--chu-doc); }
 
@@ -264,17 +266,23 @@ html.co-cua-so #experience-dialog[open]:has(~ #utility-dialog[open]) { opacity: 
   #experience-dialog .step-nav { --step-nav-inline: clamp(10px, .8vw, 18px); top: 0; gap: 6px; margin: 0; padding: clamp(14px, 1.2vw, 24px) var(--step-nav-inline); }
   #experience-dialog .step-nav .step-tab { min-height: clamp(46px, 2.7vw, 58px); gap: 12px; }
   #experience-dialog .step-content { display: flex; flex-direction: column; padding: clamp(16px, 1.5vw, 32px) clamp(56px, 4vw, 92px) 0 clamp(26px, 3vw, 68px); }
-  #experience-dialog .step-body { flex: 1; max-width: 1160px; padding-bottom: clamp(24px, 2.4vw, 46px); }
+  #experience-dialog .step-body { flex: 1; max-width: 1160px; padding-bottom: clamp(68px, 5vw, 96px); }
   #experience-dialog .desktop-step-count { display: none; }
   #experience-dialog .step-body :is(p, li) { max-width: 76ch; }
   #experience-dialog .step-footer { position: sticky; bottom: clamp(8px, .8vw, 16px); z-index: 3; max-width: 1160px; margin: 0; padding: 9px 9px 9px 26px; border-radius: 999px; }
   #experience-dialog .step-footer .btn { min-height: 50px; padding-inline: 1.7em; }
+  /* Chữ cuộn qua mờ dần vào nền xanh trước khi tới thanh này, không ló ra ở mép dưới */
+  #experience-dialog .step-content::after { --cao: clamp(128px, 9.5vw, 172px); content: ''; position: sticky; bottom: -3px; z-index: 2; flex: none; height: var(--cao); margin: calc(-1 * var(--cao)) -28px 0; background: linear-gradient(0deg, rgb(160 214 240 / .9) 3px, rgb(150 208 240 / .46) 5px, rgb(120 190 244 / .16) 9px, rgb(120 190 244 / 0) 14px), linear-gradient(180deg, rgb(10 66 176 / 0), rgb(10 64 172 / .86) 38%, rgb(9 60 166) 58%, rgb(9 58 162)); -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); pointer-events: none; }
+  #experience-dialog .step-content:has(video)::after { --cao: 106px; }
+  html:not(.kinh-that) #experience-dialog .step-content::after { margin-inline: -44px; background: linear-gradient(0deg, rgb(190 240 255 / .42) 4.5px, rgb(190 240 255 / 0) 5px), linear-gradient(90deg, rgb(7 54 138), rgb(8 60 142) 66%, rgb(10 82 150)); -webkit-mask-image: linear-gradient(180deg, transparent, #000 54%), linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(180deg, transparent, #000 54%), linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 }
 
 /* Điện thoại: tên bước và hai nút chuyển bước chạy sát hai mép cửa sổ */
 @media (max-width: 800px) {
   #experience-dialog #experience-content { padding: 0; }
   #experience-dialog .experience-head { border-radius: 0; }
+  #experience-dialog .experience-head::before { background: linear-gradient(14deg, #1556d6 16%, #4f93f2 42%, #c2deff 66%, #ffffff 86%); }
+  #experience-dialog .experience-head::after { background: linear-gradient(to top, rgb(4 34 112 / .8), rgb(4 42 132 / .42) 32%, rgb(5 50 150 / 0) 62%); }
   #experience-dialog #experience-content > .image-source-under { padding: 10px 20px; }
   #experience-dialog .mobile-step-bar { margin: -10px -20px 20px; padding: 12px 64px 12px 20px; background: linear-gradient(180deg, #1a67d2, #1254b8); color: #fff; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .5), 0 10px 20px -14px rgb(2 18 64 / .9); }
   #experience-dialog .mobile-step-bar::after { height: 4px; background: linear-gradient(90deg, #38b6ff, var(--sang)); }

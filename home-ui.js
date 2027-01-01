@@ -84,8 +84,8 @@
 
       if (Math.abs(y - lastY) > 3) { wentUp = y < lastY; lastY = y; }
       if (toTopBtn) {
-        // Điện thoại: đang đọc xuống thì cất nút đi cho khỏi che chữ, cuộn ngược lên mới hiện
-        let avoid = window.innerWidth <= 700 && !wentUp;
+        // Màn hình không có lề trống hai bên: đang đọc xuống thì cất nút đi cho khỏi che chữ, cuộn ngược lên mới hiện
+        let avoid = window.innerWidth <= 1500 && !wentUp;
         if (footerRect && footerRect.top < vh - 12) avoid = true;
         if (!avoid && mapRect && mapRect.bottom > vh - 130 && mapRect.bottom < vh + 20) avoid = true;
         toTopBtn.classList.toggle('is-avoiding', avoid);

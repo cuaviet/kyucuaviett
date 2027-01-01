@@ -11,13 +11,13 @@ import { icon, passportBook, style } from './man-lon.js?v=3';
 
 const doors = {
   async 'trinh-chieu'(button) {
-    const [show] = await Promise.all([import('./trinh-chieu.js?v=5'), style('man-lon.css?v=3'), style('trinh-chieu.css?v=4')]);
+    const [show] = await Promise.all([import('./trinh-chieu.js?v=5'), style('man-lon.css?v=3'), style('trinh-chieu.css?v=5')]);
     if (typeof stopNarration === 'function') stopNarration();
     if (typeof pauseStationVideos === 'function') pauseStationVideos();
     show.open({ opener: button, cham: button?.dataset.cham });
   },
   async 'bien-den'(button) {
-    const [sea] = await Promise.all([import('./bien-den.js?v=4'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]);
+    const [sea] = await Promise.all([import('./bien-den.js?v=5'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]);
     sea.open({ opener: button, cham: button?.dataset.cham });
   },
   async phim(button) {
@@ -115,7 +115,7 @@ if (board) {
 if (board) new IntersectionObserver((entries, watcher) => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   watcher.disconnect();
-  Promise.all([import('./bien-den.js?v=4'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]).then(([sea]) => sea.band(board)).catch(() => {});
+  Promise.all([import('./bien-den.js?v=5'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]).then(([sea]) => sea.band(board)).catch(() => {});
 }, { rootMargin: '700px 0px' }).observe(board);
 
 // Bấm tới một phần, hoặc mở thẳng địa chỉ có #: bảng ký ức tải xong giữa chừng sẽ dài ra và đẩy phần đó đi.
