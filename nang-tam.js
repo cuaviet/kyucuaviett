@@ -11,7 +11,7 @@ import { icon, passportBook, style } from './man-lon.js?v=1';
 
 const doors = {
   async 'trinh-chieu'(button) {
-    const [show] = await Promise.all([import('./trinh-chieu.js?v=1'), style('man-lon.css?v=1'), style('trinh-chieu.css?v=1')]);
+    const [show] = await Promise.all([import('./trinh-chieu.js?v=2'), style('man-lon.css?v=1'), style('trinh-chieu.css?v=1')]);
     if (typeof stopNarration === 'function') stopNarration();
     if (typeof pauseStationVideos === 'function') pauseStationVideos();
     show.open({ opener: button, cham: button?.dataset.cham });
@@ -170,6 +170,7 @@ window.awardStamp = id => {
 };
 window.showStampAward = (id, justNow) => {
   plainAward(id, justNow);
+  if (justNow) document.dispatchEvent(new Event('cv:huy-hieu')); // hieu-ung.js tung giấy màu
   if (state.stamps[id]) loadPassport().then(book => book.award(id, justNow)).catch(() => {});
 };
 

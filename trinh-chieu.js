@@ -259,6 +259,7 @@ class Projector {
 
   show(index, end = false) {
     this.stopClock();
+    const way = index < this.index ? -1 : 1;
     this.index = index;
     const slide = this.slides[index];
     this.page.querySelector('video')?.pause();
@@ -276,6 +277,19 @@ class Projector {
       i === index ? tick.setAttribute('aria-current', 'true') : tick.removeAttribute('aria-current');
     });
     this.frame.querySelector('[data-chieu="prev"]').disabled = index === 0 && !this.step;
+    this.turn(way);
+  }
+
+  /* Trang mới xoay vào như mặt kế của khối hộp, đáp án bật lên lần lượt (chỉ khi hieu-ung.js đang bật) */
+  turn(way) {
+    if (!document.documentElement.classList.contains('co-hieu-ung')) return;
+    this.page.style.transformOrigin = way > 0 ? '0 50%' : '100% 50%';
+    this.page.animate([
+      { opacity: 0, transform: `perspective(1900px) translateX(${way * 38}%) rotateY(${way * 58}deg)` }, { opacity: 1, offset: .4 }, { transform: 'none' },
+    ], { duration: 820, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    this.page.querySelectorAll('.chieu-dap-an button').forEach((answer, i) => answer.animate([
+      { opacity: 0, transform: 'perspective(700px) rotateX(88deg)' }, { opacity: 1, transform: 'perspective(700px) rotateX(-12deg)', offset: .7 }, { transform: 'none' },
+    ], { duration: 560, delay: 360 + i * 110, easing: 'ease-out', fill: 'backwards' }));
   }
 
   /* Ảnh nền nằm ở lớp riêng dưới trang: hai trang liền nhau dùng chung ảnh thì ảnh đứng yên, chỉ chữ đổi.
