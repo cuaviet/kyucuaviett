@@ -156,9 +156,25 @@ html.co-mo-man .world3d-ui { transition: opacity .3s ease, visibility .3s; }
 html.co-mo-man #memory-map { scroll-margin-top: var(--mo-neo, 0px); }
 
 /* Các lớp của khối: mặt đất, bệ, bóng đổ, hàng cây */
-.mo-khoi, .mo-cay, .mo-tam-sach { display: none; }
+.mo-khoi, .mo-cay, .mo-tam-sach, .mo-bien { display: none; }
 
 @supports (animation-timeline: scroll()) {
+  /* Mặt biển dưới tấm ảnh: cùng góc nhìn với biển của sa bàn, lùi dần ra xa trong lúc tấm ảnh nhỏ lại */
+  @keyframes mo-bien-xa { from { transform: translateY(4%) scale(1.24); } to { transform: none; } }
+  html.co-mo-man .mo-bien {
+    position: fixed;
+    z-index: -2;
+    inset: 0;
+    display: block;
+    height: 100lvh;
+    background: center / cover no-repeat;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    animation: mo-bien-xa linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--mo-tu) calc(var(--mo-tu) + var(--mo-doan) * .9);
+  }
+  html.co-mo-man.w3d-is-night .mo-bien { filter: brightness(.4) saturate(1.2); }
   html.co-mo-man .mo-man {
     --mo-tu: calc(var(--mo-cao, 100svh) - 100svh + 2px);
     /* Ảnh tan hẳn trước chỗ trang dừng khi bấm "Khám phá 5 điểm chạm": tới nơi là thấy sa bàn trọn vẹn.
@@ -191,8 +207,8 @@ html.co-mo-man #memory-map { scroll-margin-top: var(--mo-neo, 0px); }
   .mo-bong { --di: mo-bong; --mo: mo-hien-bong; z-index: -9; border-radius: 4px; box-shadow: 0 0 9px 6px rgb(20 59 73 / .5); background: rgb(20 59 73 / .5); }
   .mo-chan { --di: mo-chan; --mo: mo-tan-khoi; z-index: -8; background: #06307f; }
   .mo-be { --di: mo-be; --mo: mo-tan-khoi; z-index: -7; background: #1566c8; }
-  .mo-be-ben { --di: mo-beben; --mo: mo-tan-khoi; z-index: -6; background: linear-gradient(90deg, #1463c4 0 50%, #a8ecff 53% 60%, #06307f 63%); }
-  .mo-be-truoc { --di: mo-betruoc; --mo: mo-tan-khoi; z-index: -6; background: linear-gradient(180deg, #1b74d8 0 50%, #c6f5ff 53% 60%, #083a92 63%); }
+  .mo-be-ben { --di: mo-beben; --mo: mo-tan-khoi; z-index: -6; background: linear-gradient(90deg, #1868cc, #1257b4 50%, #06307f); }
+  .mo-be-truoc { --di: mo-betruoc; --mo: mo-tan-be; z-index: -6; background: linear-gradient(180deg, #1b74d8 0 46%, #b4f0ff 54% 62%, #083a92 70%); }
   .mo-dat-ben { --di: mo-ben; --mo: mo-tan-khoi; z-index: -5; background: linear-gradient(90deg, #c2f2ff 0 7%, #5cc0e8 12% 40%, #2383c8 64%, #1362b4); }
   .mo-dat-truoc { --di: mo-truoc; --mo: mo-tan-khoi; z-index: -4; background: linear-gradient(180deg, #e2fbff 0 7%, #78d4f2 12% 40%, #3098dc 64%, #1b72c6); }
 
@@ -215,19 +231,35 @@ html.co-mo-man #memory-map { scroll-margin-top: var(--mo-neo, 0px); }
   }
 }
 /* Đã đi xa khỏi màn mở đầu (mo-man.js): cất các lớp ảnh, chữ thì vẫn còn đó cho trình đọc màn hình */
-html.co-mo-man .mo-man.da-xa :is(.cover-image, .cover-trees, .mo-khoi, .mo-cay, .mo-tam-sach) { display: none; }
+html.co-mo-man .mo-man.da-xa :is(.cover-image, .cover-trees, .mo-khoi, .mo-cay, .mo-tam-sach, .mat-bien, .mo-bien) { display: none; }
 html.co-mo-man .mo-man.da-xa .hero.hero-v2 :is(h1, .hero-side, .hero-place, .hero-credit-toggle, figcaption, .mo-goi, .hero-desc, .hero-actions) { animation: none; will-change: auto; }
 
-/* Lớp chờ sẵn ở độ mờ .01 (mắt không thấy) để trình duyệt vẽ trước, lúc cuộn khỏi khựng */
+/* ---------- Mặt biển động ở chân ảnh (bien-dong.js) ---------- */
+.mat-bien { position: absolute; left: 0; bottom: 0; z-index: -1; width: 100%; pointer-events: none; }
+.mat-bien > canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+.mat-bien.co-song > canvas { opacity: 1; }
+@supports (animation-timeline: scroll()) {
+  html.co-mo-man .mat-bien {
+    transform-origin: 0 calc(-1 * var(--bien-tren, 0px));
+    will-change: transform;
+    animation: mo-tam linear both, mo-tan-anh linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--mo-tu) var(--mo-toi);
+  }
+}
+
+/* Lớp chờ sẵn ở độ mờ .01 (mắt không thấy) để trình duyệt vẽ trước, lúc cuộn khỏi khựng.
+   Vẽ xong thì mo-man.js hạ --mo-cho về 0: card đồ hoạ khỏi phải trộn bảy tấm vô hình ấy vào từng hình trong lúc trang đứng yên. */
 @keyframes mo-tan { to { opacity: 0; } }
 @keyframes mo-tan-anh { 0%, 90% { opacity: 1; } to { opacity: 0; } }
-@keyframes mo-tan-khoi { 0%, 1% { opacity: .01; } 4%, 92% { opacity: 1; } to { opacity: 0; } }
-@keyframes mo-hien-bong { 0%, 12% { opacity: .01; } 70%, 90% { opacity: .8; } to { opacity: 0; } }
+@keyframes mo-tan-be { 0%, 28% { opacity: var(--mo-cho, .01); } 46%, 92% { opacity: 1; } to { opacity: 0; } }
+@keyframes mo-tan-khoi { 0%, 1% { opacity: var(--mo-cho, .01); } 4%, 92% { opacity: 1; } to { opacity: 0; } }
+@keyframes mo-hien-bong { 0%, 12% { opacity: var(--mo-cho, .01); } 70%, 90% { opacity: .8; } to { opacity: 0; } }
 @keyframes mo-tan-ten { 0%, 78% { opacity: 1; } 95%, to { opacity: 0; } }
-@keyframes mo-tan-cay { 0% { opacity: .01; } 2%, 90% { opacity: 1; } 99%, to { opacity: 0; } }
-@keyframes mo-tan-bongcay { 0%, 14% { opacity: .01; } 60%, 82% { opacity: .3; } 94%, to { opacity: 0; } }
+@keyframes mo-tan-cay { 0% { opacity: var(--mo-cho, .01); } 2%, 90% { opacity: 1; } 99%, to { opacity: 0; } }
+@keyframes mo-tan-bongcay { 0%, 14% { opacity: var(--mo-cho, .01); } 60%, 82% { opacity: .2; } 94%, to { opacity: 0; } }
 @keyframes mo-doi-cay { 0%, 2% { opacity: 1; } 4%, to { opacity: 0; } }
-@keyframes mo-tan-tam { 0%, .4% { opacity: .01; } 1.5%, 90% { opacity: 1; } to { opacity: 0; } }
+@keyframes mo-tan-tam { 0%, .4% { opacity: var(--mo-cho, .01); } 1.5%, 90% { opacity: 1; } to { opacity: 0; } }
 @keyframes mo-lia-nang { 0%, 12% { opacity: 0; } 34%, 58% { opacity: 1; } 80%, to { opacity: 0; } }
 @keyframes mo-bay-the {
   0% { transform: perspective(1300px); }

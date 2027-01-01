@@ -11,10 +11,11 @@
 import { escapeHTML as esc, glue, icon, openStage, printPage } from './man-lon.js?v=3';
 
 const A = 'assets/';
+const SONG = `${A}hero/dong-song-mo.webp`, SONG_GOC = `${A}cham-1-toan-canh-cua-viet.webp`;      // cùng một tấm ảnh; bản đầu được làm tươi màu để chiếu lên màn lớn
 const LESSONS = {
   1: [
-    { kind: 'bia', photo: `${A}cham-1-toan-canh-cua-viet.webp` },
-    { kind: 'hoi', from: ['guess', 1], nen: `${A}cham-1-toan-canh-cua-viet.webp`, song: true },
+    { kind: 'bia', photo: SONG },
+    { kind: 'hoi', from: ['guess', 1], nen: SONG, song: true },
     { kind: 'anh', photo: `${A}toan-canh-cua-viet.webp`, ask: 'Trong ảnh, đâu là sông và đâu là biển?' },
     { kind: 'doi', ask: 'Điều gì đã đổi, điều gì vẫn còn?', pair: [
       [`${A}tu-lieu-62.webp`, 'Năm 1967'], [`${A}cham-1-toan-canh-cua-viet.webp`, 'Ngày nay']] },
@@ -90,7 +91,7 @@ const LESSONS = {
 };
 // Áp phích ở trang chọn bài: khổ đứng nên có bài dùng ảnh khác trang bìa
 const POSTERS = {
-  1: [`${A}cham-1-toan-canh-cua-viet.webp`, '64% 50%'],
+  1: [SONG, '64% 50%'],
   3: [`${A}bao-chi/thanhnien-vo-van-dung.webp`, '66% 50%'],
   5: [`${A}hero-phi-lao-nen.webp`, '74% 50%'],
 };
@@ -122,7 +123,7 @@ export function qrMarkup(cham, className = 'ma-qr') {
 const LETTERS = 'ABCDE';
 const pointOf = id => points.find(point => point.id === id);
 const questionOf = (id, [kind, index]) => questionBanks[id][kind][index];
-const credit = path => (typeof photoCatalog === 'object' && photoCatalog[path]) || {};
+const credit = path => (typeof photoCatalog === 'object' && photoCatalog[path === SONG ? SONG_GOC : path]) || {};
 const picture = (path, alt = '') => `<img src="${path}" alt="${esc(alt || credit(path).caption)}" decoding="async">`;
 function source(path) {
   const { caption, label } = credit(path);

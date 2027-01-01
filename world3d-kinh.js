@@ -176,9 +176,10 @@ void main() {
   vec3 c = mo(at + lech);
   float net = max(smoothstep(.12, .85, x) * .92, min(song, 1.) * .45);
   if (net > .01) {
-    vec2 tach = n * cong * vThem.x * .11;
-    vec3 that = vec3(canh(at + lech - tach).r, canh(at + lech).g, canh(at + lech + tach).b);
-    c = mix(c, that, net);
+    // Sát mép, nhiều điểm của cảnh dồn vào một điểm của kính: đọc rải bốn chỗ rồi gộp, kẻo đèn và nắng trên nước vỡ thành lốm đốm
+    vec2 tach = n * (cong * vThem.x * .09 + .33 * min(x / sqrt(1.03 - x * x) * vThem.x / vDang.w, 9.) * uPx);
+    vec3 a1 = canh(at + lech - tach * 1.5), a2 = canh(at + lech - tach * .5), a3 = canh(at + lech + tach * .5), a4 = canh(at + lech + tach * 1.5);
+    c = mix(c, vec3((a1.r + a2.r) * .5, (a2.g + a3.g) * .5, (a3.b + a4.b) * .5), net * (1. - .4 * smoothstep(.8, 1., x)));
   }
   c = longKinh(nhuom(c, .17 + .43 * cong), anhNuoc(at), smoothstep(-b.y, b.y, p.y), vThem.z * (1. - cong), mix(.28, .54, cong));
 
@@ -200,7 +201,8 @@ void main() {
   float mat = smoothstep(.7 * uPx, -.7 * uPx, d);
   if (mat < 1.) {
     float sau = clamp(-canhDuoi / max(day, 1.), 0., 1.);                       // 1: sát mặt trước, 0: sát đáy
-    vec3 day3 = canh(at + vec2(0., 46. * uPx) * (1.2 - sau)) * vec3(.42, .78, 1.) * .8 + vec3(.02, .1, .2);
+    vec2 sat = at + vec2(0., 46. * uPx) * (1.2 - sau);
+    vec3 day3 = (canh(sat) + canh(sat + vec2(1.6, 2.6) * uPx) + canh(sat + vec2(-1.6, -2.6) * uPx)) * vec3(.42, .78, 1.) * .27 + vec3(.02, .1, .2);
     day3 = mix(day3, vec3(.55, .93, 1.), smoothstep(.62, 1., sau) * .5 + smoothstep(.34, 0., sau) * .42);
     c = mix(day3, c, mat);
   }

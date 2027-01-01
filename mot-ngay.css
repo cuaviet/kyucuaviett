@@ -24,9 +24,9 @@
   --sai: #c62b45;
 
   /* Tấm kính lớn: dùng khi cảnh 3D không tự vẽ kính */
-  --tam-mat: linear-gradient(158deg, rgb(196 242 255 / .36), rgb(120 205 255 / .1) 24%, rgb(40 120 220 / .03) 54%, rgb(120 225 255 / .2)), rgb(7 56 138 / .54);
+  --tam-mat: linear-gradient(174deg, rgb(206 246 255 / .34), rgb(140 212 255 / .1) 58px, rgb(60 140 235 / .04) 190px, rgb(40 120 220 / .03) calc(100% - 170px), rgb(120 225 255 / .22)), rgb(5 64 180 / .62);
   --tam-mo: blur(16px) saturate(1.7) brightness(.72);
-  --tam-bong: inset 0 1.5px 0 rgb(255 255 255 / .8), inset 1.5px 0 0 rgb(255 255 255 / .3), inset -1px 0 0 rgb(255 255 255 / .16), inset 0 -1.5px 0 rgb(190 240 255 / .36), inset 0 0 28px rgb(150 225 255 / .16), 0 34px 56px -28px rgb(2 20 70 / .8);
+  --tam-bong: inset 0 0 0 1.5px rgb(150 232 255 / .56), inset 0 2px 0 rgb(255 255 255 / .92), inset 0 -2px 0 rgb(150 236 255 / .78), inset 0 0 26px 1px rgb(64 184 255 / .5), 0 34px 56px -28px rgb(2 20 70 / .8);
 
   /* Kính nhỏ nằm trên ảnh, trên phần nền đặc: lúc nào cũng do trình duyệt vẽ */
   --kinh-mat: linear-gradient(168deg, rgb(214 247 255 / .34), rgb(130 210 255 / .1) 38%, rgb(110 215 255 / .18)), rgb(6 52 132 / .46);
@@ -76,7 +76,14 @@
 }
 html.kinh-that { --tam-mat: none; --tam-mo: none; --tam-bong: none; }
 html.w3d-off { --tam-mo: none; }               /* nền chỉ là dải màu: không có gì để làm mờ */
-@media (max-width: 900px), (pointer: coarse) { :root { --tam-mo: blur(12px) saturate(1.6) brightness(.7); } }
+@media (max-width: 900px), (pointer: coarse) {
+  :root {
+    --tam-mo: blur(12px) saturate(1.8) brightness(.68);
+    --kinh-mat: linear-gradient(180deg, rgb(232 251 255 / .36), rgb(130 214 255 / .08) 34%, rgb(20 130 250 / .06) 66%, rgb(110 226 255 / .28)), rgb(6 76 206 / .6);
+    --kinh-mo: blur(12px) saturate(1.8) brightness(.7);
+    --kinh-vien: inset 0 0 0 1.5px rgb(160 236 255 / .6), inset 0 2px 0 rgb(255 255 255 / .9), inset 0 -2px 0 rgb(150 238 255 / .8), inset 0 0 16px 1px rgb(70 196 255 / .5);
+  }
+}
 
 /* Máy không chạy được 3D vẫn thấy một ngày trôi qua bằng màu nền, trong các tông xanh */
 body {
@@ -151,9 +158,9 @@ html.world-3d :is(.journey-editorial, .world-map-tod, .world-map-tools, .world-t
   border: 0;
   border-radius: 999px;
   outline: 0;
-  background: linear-gradient(168deg, rgb(214 247 255 / .28), rgb(130 210 255 / .08) 38%, rgb(110 215 255 / .15)), rgb(5 48 126 / .5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.7) brightness(.68);
-  backdrop-filter: blur(14px) saturate(1.7) brightness(.68);
+  background: linear-gradient(180deg, rgb(232 251 255 / .34), rgb(130 214 255 / .08) 34%, rgb(20 130 250 / .05) 66%, rgb(110 226 255 / .26)), rgb(6 72 198 / .6);
+  -webkit-backdrop-filter: blur(13px) saturate(1.8) brightness(.7);
+  backdrop-filter: blur(13px) saturate(1.8) brightness(.7);
   color: #fff;
   box-shadow: var(--kinh-vien), 0 18px 30px -18px rgb(2 18 64 / .8);
   transition: background .3s ease, box-shadow .3s ease;
@@ -212,13 +219,13 @@ body .site-header .nav-actions .btn-passport:hover { background: linear-gradient
 .site-header .menu-toggle.menu-toggle.icon-btn, body.on-hero .site-header .menu-toggle.menu-toggle.icon-btn { border: 0; background: var(--o-mat); color: #fff; box-shadow: var(--o-vien); }
 
 /* Trên ảnh đầu trang: kính trong hơn, để thấy trời */
-body.on-hero:not(.hero-scrolled) .site-header { background: linear-gradient(168deg, rgb(255 255 255 / .34), rgb(200 238 255 / .08) 42%, rgb(160 226 255 / .2)), rgb(10 74 160 / .22); }
+body.on-hero:not(.hero-scrolled) .site-header { background: linear-gradient(180deg, rgb(232 251 255 / .34), rgb(130 214 255 / .08) 34%, rgb(20 130 250 / .05) 66%, rgb(110 226 255 / .26)), rgb(8 88 224 / .46); box-shadow: var(--kinh-vien), 0 18px 30px -18px rgb(2 18 64 / .8); }
 body.on-hero:not(.hero-scrolled) .site-header .scroll-progress { opacity: 0; }
 body.on-hero:not(.hero-scrolled) .site-header :is(.brand, .desktop-nav a:not(:hover)) { text-shadow: 0 1px 8px rgb(0 32 84 / .7); }
 
 /* Đêm, và khi đi qua các phần nền tối */
 html.w3d-is-night body:not(.on-hero) .site-header,
-body.tren-anh-toi:not(.on-hero) .site-header { background: linear-gradient(168deg, rgb(190 226 255 / .3), rgb(110 170 255 / .1) 40%, rgb(110 190 255 / .18)), rgb(10 52 132 / .5); }
+body.tren-anh-toi:not(.on-hero) .site-header { background: linear-gradient(180deg, rgb(226 246 255 / .3), rgb(120 196 255 / .06) 34%, rgb(20 110 240 / .04) 66%, rgb(110 210 255 / .24)), rgb(10 54 164 / .58); }
 
 .site-header .mobile-menu:not([hidden]) {
   margin: 4px 8px 8px;
@@ -239,7 +246,7 @@ body.tren-anh-toi:not(.on-hero) .site-header { background: linear-gradient(168de
 }
 /* Chỉ tối ở sau lưng chữ: góc trời, cây và bãi cát giữ nguyên màu thật của ảnh */
 .hero.hero-v2 .cover-image::after {
-  background: linear-gradient(rgb(0 40 104 / .38), rgb(0 40 104 / 0) 15%), linear-gradient(97deg, rgb(0 42 110 / .8), rgb(0 46 118 / .6) 28%, rgb(0 58 134 / 0) 58%);
+  background: linear-gradient(rgb(0 66 190 / .5), rgb(0 78 200 / 0) 20%), linear-gradient(97deg, rgb(0 66 188 / .84), rgb(0 88 212 / .64) 30%, rgb(10 120 236 / 0) 60%);
   -webkit-mask: linear-gradient(#000 76%, transparent 86%);
   mask: linear-gradient(#000 76%, transparent 86%);
 }
@@ -311,6 +318,29 @@ body.tren-anh-toi:not(.on-hero) .site-header { background: linear-gradient(168de
   html.co-mo-man .hero.hero-v2 .mo-goi { padding: .6em 1.2em; border-radius: 999px; background: linear-gradient(168deg, rgb(214 247 255 / .26), rgb(130 210 255 / .07) 38%, rgb(110 215 255 / .14)), rgb(5 46 122 / .66); box-shadow: var(--kinh-vien); font-size: clamp(14px, .78vw, 17px); font-weight: 600; text-shadow: none; }
   html.co-mo-man .hero.hero-v2 .mo-goi::after { content: none; }
 }
+/* Kính lỏng (kinh-long.js): mép bẻ cong ảnh thật ở sau, viền bắt sáng chạy quanh, mặt kính trong và xanh hơn */
+html.kinh-long :is(.site-header, .hero.hero-v2 .hero-card, .hero.hero-v2 .hero-play, #stories .story-label) {
+  --kinh-mat: linear-gradient(180deg, rgb(232 251 255 / .3), rgb(120 212 255 / .05) 30%, rgb(20 130 250 / .08) 68%, rgb(110 226 255 / .3)), rgb(8 92 224 / .4);
+  --kinh-vien: inset 0 0 0 1.5px rgb(170 238 255 / .72), inset 0 2px 0 #fff, inset 0 -2px 0 rgb(150 238 255 / .95), inset 0 0 20px 2px rgb(70 196 255 / .72), 0 0 26px rgb(70 180 255 / .34);
+}
+html.kinh-long body .site-header.site-header.site-header {
+  --kinh-mat: linear-gradient(180deg, rgb(238 252 255 / .36), rgb(140 218 255 / .05) 28%, rgb(20 130 250 / .03) 70%, rgb(120 228 255 / .3)), rgb(7 78 212 / .6);
+  background: var(--kinh-mat);
+  -webkit-backdrop-filter: var(--kinh-mo);
+  backdrop-filter: var(--kinh-mo);
+  box-shadow: var(--kinh-vien), 0 18px 30px -18px rgb(2 18 64 / .8);
+}
+html.kinh-long.w3d-is-night body:not(.on-hero) .site-header.site-header.site-header { --kinh-mat: linear-gradient(180deg, rgb(226 246 255 / .3), rgb(120 196 255 / .06) 30%, rgb(20 110 240 / .04) 68%, rgb(110 210 255 / .26)), rgb(10 52 158 / .56); }
+html.kinh-long .hero.hero-v2 .hero-play { --kinh-mat: linear-gradient(180deg, rgb(238 252 255 / .34), rgb(140 218 255 / .06) 32%, rgb(20 130 250 / .04) 66%, rgb(120 228 255 / .3)), rgb(8 84 216 / .52); }
+html.kinh-long .hero.hero-v2 .hero-card {
+  padding: 15px 15px 17px;
+  border-radius: 30px;
+  background: linear-gradient(0deg, rgb(4 66 196 / .56), rgb(4 66 196 / .44) 25%, rgb(4 66 196 / 0) 42%), var(--kinh-mat);
+}
+@media (min-width: 901px) {
+  html.kinh-long.co-mo-man .hero.hero-v2 .mo-goi { background: linear-gradient(180deg, rgb(238 252 255 / .36), rgb(140 218 255 / .08) 32%, rgb(20 130 250 / .05) 66%, rgb(120 228 255 / .32)), rgb(8 84 216 / .74); }
+}
+html.kinh-long #stories .story-label { --kinh-mat: linear-gradient(180deg, rgb(238 252 255 / .3), rgb(140 218 255 / .05) 30%, rgb(20 130 250 / .04) 68%, rgb(120 228 255 / .28)), rgb(6 76 208 / .62); }
 /* Tấm ảnh đang lật xuống: bỏ làm mờ cho nhẹ, khung vẫn trong */
 .mo-man:is(.dang-khep, .da-roi) :is(.hero-card, .hero-play) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 
@@ -378,7 +408,14 @@ html.w3d-off .map-scene .map-pin.active { outline: 4px solid var(--sang); outlin
 .journey-editorial .editorial-image img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .journey-editorial .editorial-image > span:not(.image-source-overlay) { display: none; }
 .journey-editorial > .image-source-under { padding: 10px clamp(8px, .8vw, 16px) 0; border: 0; background: none; color: #dff3ff; font-size: clamp(12.5px, .66vw, 14.5px); line-height: 1.5; }
-.journey-editorial > .image-source-under a { color: #fff; font-weight: 600; text-decoration-color: rgb(255 255 255 / .6); }
+.journey-editorial > .image-source-under a { color: #fff; }
+/* Dòng nguồn ảnh: đủ rõ để đọc, đủ nhẹ để không lấn chữ chính */
+:is(.journey-editorial, .point-card, #stories, #gallery, #about, .creation, #passport, .lop-hoc) .image-source-credit a {
+  font-weight: 500;
+  text-decoration: underline 1px rgb(168 232 255 / .5);
+  text-underline-offset: .24em;
+}
+:is(.journey-editorial, .point-card, #stories, #gallery, #about, .creation, #passport, .lop-hoc) .image-source-credit a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .journey-editorial .editorial-copy { padding: clamp(16px, 1.3vw, 26px) clamp(8px, .8vw, 16px) clamp(10px, .8vw, 16px); background: none; }
 .journey-editorial .editorial-copy .eyebrow { display: none; }
 .journey-editorial h3 { margin: 0; color: #fff; font-size: clamp(24px, 1.6vw, 36px); line-height: 1.2; }
@@ -465,7 +502,7 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
 .point-card p { color: #e9f7ff; }
 .point-card .micro { color: #cdeeff; font-size: 13px; letter-spacing: 0; text-transform: none; }
 .point-card-footer { border-color: rgb(214 244 255 / .3); color: #e0f4ff; font-size: 14px; }
-.point-card > .image-source-under { border: 0; background: none; color: #d7efff; font-size: 13px; }
+.point-card > .image-source-under { border: 0; background: none; color: #ebf8ff; font-size: 13px; }
 .point-card > .image-source-under a { color: #fff; }
 @media (hover: hover) {
   :is(.point-card, .gallery-card, .creation-options button):hover { box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(214 244 255 / .36), 0 30px 44px -22px rgb(2 18 64 / .95); }
@@ -507,16 +544,16 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
 #stories .audio-card .audio-play { width: 68px; height: 68px; border: 0; background: var(--vien-mat); color: var(--bien-dam); box-shadow: var(--vien-bong); }
 #stories .audio-card .audio-play .icon { width: 26px; height: 26px; }
 #stories .audio-copy strong { color: #fff; font-size: clamp(16px, 1vw, 21px); font-weight: 700; }
-#stories .audio-copy small, #stories .audio-indicator { color: #d7efff; font-size: var(--chu-nho); }
+#stories .audio-copy small, #stories .audio-indicator { color: #e8f6ff; font-size: var(--chu-nho); }
 #stories .waveform i { background: var(--sang); }
 #stories .audio-card.playing { background: linear-gradient(rgb(2 30 96 / .5), rgb(10 92 190 / .42)); }
 #stories .audio-card.playing .waveform i { background: #fff; }
 #stories .story-copy .text-btn { color: #c9f6ff; font-size: var(--chu-nho); font-weight: 700; }
 #stories .story-shortcuts { margin-top: 26px; }
 #stories .story-shortcuts p { color: #eef9ff; font-size: var(--chu-nho); }
-#stories .story-shortcuts a { min-height: 48px; border: 0; border-radius: 16px; background: var(--o-mat); color: #fff; box-shadow: var(--o-vien); font-size: clamp(13px, .78vw, 16.5px); font-weight: 700; }
+#stories .story-shortcuts a { min-height: 48px; border: 0; border-radius: 16px; background: linear-gradient(180deg, rgb(190 236 255 / .22), rgb(120 205 255 / .04) 34%, rgb(120 215 255 / .12)), rgb(4 52 168 / .5); color: #fff; box-shadow: var(--o-vien); font-size: clamp(13px, .78vw, 16.5px); font-weight: 700; }
 #stories .story-shortcuts a:hover { background: var(--vien-mat); color: var(--muc); }
-#stories .story-copy .source-note { color: #d7efff; font-size: var(--chu-nho); }
+#stories .story-copy .source-note { color: #e8f6ff; font-size: var(--chu-nho); }
 
 /* ---------- Những góc nhìn: bốn tấm ảnh đặt trên một khay kính ---------- */
 #gallery {
@@ -545,7 +582,7 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
 #gallery .new-gallery .gallery-title { margin-top: 14px; padding-inline: 10px; color: #fff; font-size: clamp(18px, 1.35vw, 29px); }
 #gallery .gallery-title .icon { width: 40px; height: 40px; padding: 11px; border-radius: 50%; background: var(--vien-mat); color: var(--bien-dam); box-shadow: var(--vien-bong); }
 #gallery .gallery-card button:is(:hover, :focus-visible) .icon { background: #fff; color: var(--bien-dam); }
-#gallery .gallery-card .image-source-gallery { padding: 4px 10px 8px; border: 0; background: none; color: #d7efff; font-size: clamp(12.5px, 10px + .2vw, 15px); line-height: 1.5; }
+#gallery .gallery-card .image-source-gallery { padding: 4px 10px 8px; border: 0; background: none; color: #ebf8ff; font-size: clamp(12.5px, 10px + .2vw, 15px); line-height: 1.5; }
 #gallery .gallery-card .image-source-gallery a { color: #fff; }
 
 /* ---------- Góc sáng tạo: ba phiến kính màu nằm trong một tấm kính ---------- */
@@ -576,7 +613,7 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
   text-align: left;
 }
 .creative-launch .creation-options button:nth-of-type(1) { --mat: rgb(12 96 222 / .66); }
-.creative-launch .creation-options button:nth-of-type(2) { --mat: rgb(2 116 150 / .7); }
+.creative-launch .creation-options button:nth-of-type(2) { --mat: rgb(0 104 142 / .76); }
 .creative-launch .creation-options button:nth-of-type(3) { --mat: rgb(54 72 216 / .64); }
 .creative-launch .creation-options b { color: #fff; font: 600 clamp(22px, 1.65vw, 36px)/1.2 'Playfair Display', Georgia, serif; text-wrap: balance; }
 .creative-launch .creation-options span { color: #f0faff; font-size: var(--chu); font-weight: 500; line-height: 1.5; }
@@ -606,14 +643,14 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
 .community-section .community-form :is(input:not([type="checkbox"]), textarea):focus { outline: 3px solid var(--sang); outline-offset: 0; }
 .community-section .community-form input[type="checkbox"] { accent-color: #2fa8ff; }
 .community-section .community-form ::placeholder { color: #cfeaff; opacity: 1; }
-.community-section :is(.community-note, .community-status, .community-list-header p) { color: #dff3ff; font-size: var(--chu-nho); }
+.community-section :is(.community-note, .community-status, .community-list-header p) { color: #ebf8ff; font-size: var(--chu-nho); }
 .community-section .community-status[data-error=true] { padding: .7em 1em; border-radius: 14px; background: rgb(112 14 52 / .46); color: #ffe6ea; box-shadow: inset 0 0 0 1px rgb(255 190 202 / .34); }
 .community-section .community-entry { border: 0; border-radius: 22px; background: linear-gradient(160deg, rgb(226 250 255 / .24), rgb(190 235 255 / .06) 46%, rgb(150 230 255 / .16)), var(--giay, rgb(12 96 214 / .34)); color: #fff; box-shadow: var(--o-vien); }
 .community-section .community-entry:nth-child(3n + 2) { --giay: rgb(6 138 168 / .36); }
 .community-section .community-entry:nth-child(3n) { --giay: rgb(58 82 220 / .36); }
 .community-section .community-entry p { color: #fff; font-size: var(--chu); }
 .community-section .community-entry :is(strong, b) { color: #fff; }
-.community-section .community-entry time { color: #d7efff; font-size: 13px; }
+.community-section .community-entry time { color: #ebf8ff; font-size: 13px; }
 .community-section .community-empty { border: 2px dashed rgb(190 235 255 / .6); background: none; color: #e9f7ff; font-size: var(--chu); }
 
 /* ---------- Hộ chiếu ký ức ---------- */
@@ -697,7 +734,7 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
 @media (max-width: 900px) { html.world-3d .closing { background: linear-gradient(180deg, rgb(4 20 66 / 0) 34%, rgb(4 20 66 / .62) 54%, rgb(4 20 66 / .62) 84%, rgb(4 20 66 / .2)); } }
 .closing .btn { min-height: 62px; margin-top: 34px; padding-inline: 2em; font-size: clamp(15px, .95vw, 20px); }
 .closing .hoa-dang { inset: -80px 0 0; -webkit-mask: linear-gradient(transparent 10px, #000 190px); mask: linear-gradient(transparent 10px, #000 190px); }   /* đèn bay lên thì mờ dần, không bị cắt ngang */
-html.world-3d .hoa-dang { display: none !important; }   /* cảnh 3D đã có hoa đăng thật */
+html.world-3d .closing .hoa-dang { display: none !important; }   /* cảnh 3D đã có hoa đăng thật */
 
 /* ---------- Chân trang: tấm kính cuối cùng, nằm trên biển đêm ---------- */
 footer.footer {
@@ -719,8 +756,9 @@ footer.footer {
 .footer .footer-bottom .site-credit { color: var(--sang); font-size: 13.5px; }
 
 /* ---------- Nút nổi, thanh dưới điện thoại ---------- */
-body .to-top.to-top { width: 54px; height: 54px; border: 0; background: var(--kinh-mat); -webkit-backdrop-filter: var(--kinh-mo); backdrop-filter: var(--kinh-mo); color: #fff; box-shadow: var(--kinh-vien), 0 16px 26px -14px rgb(2 18 64 / .85); }
-body .to-top.to-top:hover { background: var(--vien-mat); color: var(--muc); }
+body .to-top.to-top { width: 58px; height: 58px; border: 0; background: var(--vien-mat); -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--bien-dam); box-shadow: var(--vien-bong), 0 0 0 5px rgb(190 240 255 / .26), 0 18px 28px -14px rgb(2 18 64 / .85); }
+body .to-top.to-top .icon { width: 25px; height: 25px; stroke-width: 2.4; }
+body .to-top.to-top:hover { background: linear-gradient(180deg, #fff, #c9f7ff 26%, #7fe2ff 62%, #b2f3ff); color: var(--muc); }
 body .to-top.to-top.is-avoiding:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
 @media (max-width: 900px) {
   body nav.mobile-bottom.mobile-bottom { border: 0; background: var(--kinh-mat); -webkit-backdrop-filter: var(--kinh-mo); backdrop-filter: var(--kinh-mo); box-shadow: var(--kinh-vien), 0 16px 30px -14px rgb(2 18 64 / .9); }
@@ -738,7 +776,7 @@ body .to-top.to-top.is-avoiding:focus-visible { opacity: 1; transform: none; poi
 @media (max-width: 900px) {
   .site-header { top: 8px; width: calc(100% - 16px); margin-top: 8px; border-radius: 30px; }
   .site-header .nav-wrap { width: calc(100% - 14px); height: 58px; }
-  .hero.hero-v2 .cover-image::after { background: linear-gradient(180deg, rgb(0 40 104 / .78), rgb(0 44 110 / .58) 40%, rgb(0 44 110 / .62) 70%, rgb(0 54 126 / 0) 90%); -webkit-mask: none; mask: none; }
+  .hero.hero-v2 .cover-image::after { background: linear-gradient(180deg, rgb(0 64 194 / .84), rgb(0 84 224 / .5) 28%, rgb(0 78 214 / .54) 46%, rgb(0 70 198 / .68) 62%, rgb(0 78 208 / .6) 75%, rgb(0 104 226 / .1) 89%, rgb(0 104 226 / 0) 96%); -webkit-mask: none; mask: none; }
   .hero.hero-v2 .hero-content h1 { font-size: clamp(60px, 17.5vw, 124px); }
   .map-section { padding-top: 92px; }
   .map-section .section-heading { grid-template-columns: minmax(0, 1fr); gap: 6px; }

@@ -177,13 +177,15 @@
 .ds-anh.dang-hien img { translate: none; }
 .ds-anh.da-qua img { translate: 0 -10%; }
 .ds-anh:is(.dang-hien, .cho-san) img { will-change: translate; }
-/* Chỉ góc dưới bên trái tối đi để đọc được lời mở và lời kết; phần còn lại của ảnh để nguyên */
+/* Góc dưới bên trái tối đi để đọc được lời mở và lời kết; cả tấm ảnh phủ một lớp xanh trời, xanh nước rất mỏng */
 .ds-san-khau::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: radial-gradient(ellipse 66% 122% at 0% 104%, rgb(4 36 108 / .95), rgb(5 42 120 / .84) 44%, rgb(8 58 146 / .42) 72%, rgb(8 58 146 / 0) 100%);
+  background:
+    radial-gradient(ellipse 66% 122% at 0% 104%, rgb(3 46 150 / .95), rgb(4 56 172 / .84) 44%, rgb(6 80 206 / .42) 72%, rgb(8 96 226 / 0) 100%),
+    linear-gradient(180deg, rgb(20 134 244 / .62), rgb(20 134 244 / .28) 20%, rgb(0 140 214 / .1) 44%, rgb(0 140 214 / .2) 70%, rgb(0 120 214 / .26));
   transition: opacity .6s ease;
 }
 .dang-doc .ds-san-khau::after { opacity: 0; }
@@ -261,7 +263,7 @@
   /* Màn dọc: ảnh nằm trọn ở nửa trên, nền chữ trồi lên từ dưới, mép trên là bờ sóng */
   .ds-san-khau .ds-anh { inset: 0 0 38% 0; }
   .ds-san-khau .ds-anh:is(:first-child, .ds-cuoi-anh) { inset: 0; }
-  .ds-san-khau::after { background: linear-gradient(0deg, rgb(4 36 108 / .95) 8%, rgb(5 42 120 / .74) 42%, rgb(8 58 146 / 0) 72%); }
+  .ds-san-khau::after { background: linear-gradient(0deg, rgb(3 46 150 / .95) 8%, rgb(4 56 172 / .76) 42%, rgb(6 80 206 / 0) 74%), linear-gradient(180deg, rgb(20 134 244 / .5), rgb(20 134 244 / .16) 26%, rgb(0 140 214 / .1)); }
   .ds-nen { inset: 62% 0 0 0; width: auto; translate: 0 calc(100% + 44px); }
   .ds-nen > i { left: -360px; right: 0; top: -38px; bottom: auto; width: auto; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3CclipPath id='c0'%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12L360 40L0 40Z'/%3E%3C/clipPath%3E%3CclipPath id='c1'%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2L360 40L0 40Z'/%3E%3C/clipPath%3E%3CclipPath id='c2'%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29L360 40L0 40Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12L360 40L0 40Z' fill='%23dff7ff' fill-opacity='0.5'/%3E%3Cg clip-path='url(%23c0)' stroke-linecap='square' fill='none' stroke='%23ffffff'%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12' stroke-width='14' stroke-opacity='0.35'/%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12' stroke-width='4' stroke-opacity='1'/%3E%3C/g%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2L360 40L0 40Z' fill='%234cc0f8' fill-opacity='0.9'/%3E%3Cg clip-path='url(%23c1)' stroke-linecap='square' fill='none' stroke='%23e6fcff'%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2' stroke-width='16' stroke-opacity='0.3'/%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2' stroke-width='4' stroke-opacity='0.95'/%3E%3C/g%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29L360 40L0 40Z' fill='%230c4ba8'/%3E%3Cg clip-path='url(%23c2)' stroke-linecap='square' fill='none' stroke='%238feaff'%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29' stroke-width='16' stroke-opacity='0.22'/%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29' stroke-width='3.5' stroke-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 360px 40px repeat-x; }
   .dang-doc .ds-san-khau .ds-anh:first-child img { height: 64%; }

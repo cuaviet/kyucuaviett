@@ -271,7 +271,7 @@
   waveBand($('#lop-hoc'), 'after', 'mep-noi nguoc');
 
   /* ================================================================ Hoa đăng: thả trên dòng sông từ mốc 1972, và bay lên ở phần kết */
-  const LANTERN = '<svg viewBox="0 0 64 46"><path d="M4 20c0 12 12 20 27 18C28 27 17 20 4 20z" fill="#5cc8f6"/><path d="M60 20c0 12-12 20-27 18 3-11 14-18 27-18z" fill="#4cbcf0"/><path d="M15 8c-4 13 2 26 16 30 2-13-4-24-16-30z" fill="#8fe2ff"/><path d="M49 8c4 13-2 26-16 30-2-13 4-24 16-30z" fill="#7fd8fb"/><path d="M32 2c-9 11-10 25 0 36 10-11 9-25 0-36z" fill="#e9fcff"/><path d="M32 15c4.5 5.5 5 10.5 0 15-5-4.5-4.5-9.5 0-15z" fill="#ffffff"/><path d="M9 35c6 7 40 7 46 0-3 8-12 10-23 10S12 43 9 35z" fill="#0f7fbf"/></svg>';
+  const LANTERN = '<svg viewBox="0 0 64 46"><path d="M32 3c-9 10-9 24 0 34 9-10 9-24 0-34z" fill="#f0478c"/><path d="M16 8c-3 13 3 25 15 30 1-13-5-24-15-30zm32 0c3 13-3 25-15 30-1-13 5-24 15-30z" fill="#ff5a9a"/><path d="M32 9c-3.4 5-3.4 9.6 0 13 3.4-3.4 3.4-8 0-13z" fill="#fff6d2"/><path d="M1 21c4 13 16 20 31 19C27 29 15 21 1 21zm62 0c-4 13-16 20-31 19 5-11 17-19 31-19z" fill="#ff6a9c"/><path d="M10 15c-1 13 8 23 22 25-1-12-9-22-22-25zm44 0c1 13-8 23-22 25 1-12 9-22 22-25z" fill="#ff8490"/><path d="M32 18c-9 7-9 17 0 23 9-6 9-16 0-23z" fill="#ff9f78"/><path d="M32 26c-5.5 5-5.5 10.5 0 15 5.5-4.5 5.5-10 0-15z" fill="#ffd684"/></svg>';
   const random = (from, to) => from + Math.random() * (to - from);
   function lanterns(host, count, kind) {
     if (!host) return null;
@@ -297,10 +297,20 @@
     const sky = document.createElement('div');
     sky.className = 'hai-au';
     sky.setAttribute('aria-hidden', 'true');
-    const gull = '<i><svg viewBox="0 0 44 18"><path d="M2 14C8 3 16 3 22 12 28 3 36 3 42 14" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
+    // Một nhịp vỗ cánh là một dải 12 hình cạnh nhau: cánh trong nâng trước, chóp cánh theo sau một nhịp
+    const BEATS = 12, rad = Math.PI / 180;
+    const wings = Array.from({ length: BEATS }, (_, n) => {
+      const phase = n / BEATS * 2 * Math.PI, inner = (16 + 30 * Math.sin(phase)) * rad, outer = (-16 + 36 * Math.sin(phase - 1)) * rad;
+      const rise = 2.4 * Math.sin(phase + 2.6), y = 20 - rise, half = side => {
+        const ex = 24 + side * 9.5 * Math.cos(inner), ey = y - 9.5 * Math.sin(inner), tx = ex + side * 12.5 * Math.cos(outer), ty = ey - 12.5 * Math.sin(outer);
+        return `M${24 + side * .6} ${(y - 1.1).toFixed(1)}Q${((24 + ex) / 2).toFixed(1)} ${(ey - .8).toFixed(1)} ${ex.toFixed(1)} ${(ey - .7).toFixed(1)}T${tx.toFixed(1)} ${ty.toFixed(1)}Q${ex.toFixed(1)} ${(ey + 2.7).toFixed(1)} ${(24 + side * 3).toFixed(1)} ${(y + 1.4).toFixed(1)}Z`;
+      };
+      return `<g transform="translate(${n * 48})"><path d="${half(-1)}${half(1)}"/><ellipse cx="24" cy="${y.toFixed(1)}" rx="2.3" ry="1.9"/></g>`;
+    }).join('');
+    const gull = `<i><b><svg viewBox="0 0 ${48 * BEATS} 40" fill="#fff">${wings}</svg></b></i>`;
     for (let i = 0; i < 7; i++) {
       const far = [1, .72, .58, .86, .5, .66, .44][i];
-      make('chim', sky, gull).style.cssText = `--y:${[17, 12, 20, 27, 9, 33, 15][i]}%;--to:${far};--lau:${(20 + (1 - far) * 26).toFixed(0)}s;--tre:${(-i * 5.3).toFixed(1)}s;--vo:${(.42 + (1 - far) * .25).toFixed(2)}s`;
+      make('chim', sky, gull).style.cssText = `--y:${[17, 12, 20, 27, 9, 33, 15][i]}%;--to:${far};--lau:${(20 + (1 - far) * 26).toFixed(0)}s;--tre:${(-i * 5.3).toFixed(1)}s;--vo:${(.78 + (1 - far) * .5).toFixed(2)}s`;
     }
     hero.append(sky);
     loops.observe(sky);

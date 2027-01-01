@@ -237,7 +237,7 @@ export function band(section) {
 /* ---------- Toàn màn hình ---------- */
 export async function open({ opener, cham } = {}) {
   const lesson = Number(cham) || 0;
-  const qr = lesson ? (await import('./trinh-chieu.js?v=4')).qrMarkup(lesson, 'bd-ma') : '';
+  const qr = lesson ? (await import('./trinh-chieu.js?v=5')).qrMarkup(lesson, 'bd-ma') : '';
   let all = readBoard(), lights = [], filter = 0, index = 0, playing = false, turn = 0, frameId = 0, last = 0, asked = 0;
   const stage = openStage({ className: 'bien-den', label: 'Biển đèn ký ức', opener, onKey, onClose });
   const { frame } = stage;

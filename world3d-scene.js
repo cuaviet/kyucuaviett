@@ -13,9 +13,9 @@
  *   three.js được lưu sẵn trong vendor/three (không dùng CDN).
  */
 import * as THREE from './vendor/three/three.module.min.js';
-import { applyHour, bakeLight, cloudMaterial, createLook, createNoise, groundMaterial, resinMaterial, seaMaterial, skyMaterial, solid, waterMaterial } from './world3d-mau.js?v=2';
+import { applyHour, bakeLight, cloudMaterial, createLook, createNoise, groundMaterial, resinMaterial, seaMaterial, skyMaterial, solid, waterMaterial } from './world3d-mau.js?v=3';
 import { paintGround } from './world3d-dat.js?v=1';
-import { createGlass } from './world3d-kinh.js?v=1';
+import { createGlass } from './world3d-kinh.js?v=2';
 
 /* ------------------------------------------------------------------ Tiện ích */
 const PI = Math.PI;
@@ -278,7 +278,8 @@ function pickQuality(gpu = '') {
     mobile, low, weak,
     dpr: Math.min(dpr, mobile ? 1.6 : 1.5) * (low ? 0.8 : 1),
     pixelBudget: weak ? (coarse ? 800000 : 1750000) : mobile ? 1250000 : 2600000,
-    antialias: dpr < 1.5,
+    // Card đồ hoạ điện thoại vẽ theo từng ô nên lọc mịn mép gần như không tốn gì; màn hình máy tính nét cao thì không cần.
+    antialias: dpr < 1.5 || (mobile && !/Intel|NVIDIA|GeForce|Radeon|AMD/i.test(gpu)),
     bakeSize: mobile || low ? 1024 : 2048,   // ảnh chụp từ phía mặt trời
     bakeDetail: low ? 30 : mobile ? 40 : 60, // ảnh bóng đổ: số điểm cho một đơn vị sa bàn
     skies: low ? 24 : mobile ? 40 : 64,      // số hướng trời để tính độ thoáng
@@ -534,8 +535,8 @@ export async function createWorld(opts = {}) {
       m.renderOrder = order;
       island.add(m);
     };
-    wall(earthPos, earthCol, mat({ grow: 'land', wet: true }, { double: true }));
-    wall(waterPos, waterCol, mat({ grow: 'water', wet: true }, { double: true, transparent: true, opacity: 0.84 }), 3);
+    wall(earthPos, earthCol, mat({ grow: 'land', wet: true, vach: true }, { double: true }));
+    wall(waterPos, waterCol, mat({ grow: 'water', wet: true, vach: true }, { double: true, transparent: true, opacity: 0.84 }), 3);
   }
 
   /* ------------------------------------------------ Mặt nước: sông và biển có sóng, bọt, phản chiếu, nắng lấp lánh */
@@ -1298,44 +1299,113 @@ export async function createWorld(opts = {}) {
   }
 
   /* ------------------------------------------------ Hoa đăng: thả trên biển quanh sa bàn trong đêm kết */
-  let lanternMesh = null, lanternGlow = null, lanternSheen = null;
+  let lanternMesh = null, lanternGlow = null, lanternSheen = null, lanternSpots = [], lanternFor = '';
   function buildLanterns() {
-    const pick = makeRandom(2707), n = Q.lanterns, pos = [], nor = [], color = [];
-    const c0 = col('#ffd257'), c1 = col('#f2276b'), c2 = col('#ff7d6e');
-    // Bông sen giấy: hai vòng cánh ôm ngọn nến
-    for (const [count, r, tip, y0, y1, turn] of [[8, 0.16, 0.3, 0.02, 0.13, 0], [6, 0.1, 0.17, 0.05, 0.2, 0.4]]) {
-      for (let i = 0; i < count; i++) {
-        const a = ((i + turn) / count) * PI * 2, w = PI / count * 0.95;
-        const p = [[Math.cos(a - w) * r * 0.7, y0, Math.sin(a - w) * r * 0.7, c0], [Math.cos(a + w) * r * 0.7, y0, Math.sin(a + w) * r * 0.7, c0], [Math.cos(a) * tip, y1, Math.sin(a) * tip, c1], [Math.cos(a) * r * 1.3, y1 * 0.55, Math.sin(a) * r * 1.3, c2]];
-        for (const k of [0, 3, 2, 3, 1, 2, 0, 1, 3]) { pos.push(p[k][0], p[k][1], p[k][2]); nor.push(Math.cos(a) * 0.5, 0.8, Math.sin(a) * 0.5); color.push(p[k][3].r, p[k][3].g, p[k][3].b); }
+    const pos = [], nor = [], color = [], n = Q.lanterns;
+    const put = (corners, tints) => {
+      const [A, B, C] = corners, u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+      const N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], len = Math.hypot(...N);
+      if (len < 1e-9) return;
+      corners.forEach((p, i) => { pos.push(...p); nor.push(N[0] / len, N[1] / len, N[2] / len); color.push(tints[i].r, tints[i].g, tints[i].b); });
+    };
+    // Bông sen giấy: ba vòng cánh cong ôm ngọn nến. Gốc cánh ửng vàng vì nến, ra đầu cánh thì hồng dần
+    const near = col('#ffe07a'), mid = col('#ff8a58'), tip = col('#ff4a97');
+    const petal = (a, root, reach, base, height, width, tone) => {
+      const at = (u, v) => {
+        const w = width * Math.sin(PI * (0.16 + 0.84 * u)) ** 0.8 * v, r = root + reach * u ** 0.85, y = base + height * u ** 1.6 + Math.abs(v) * width * 0.32 * Math.sin(PI * u);
+        return [Math.cos(a) * r - Math.sin(a) * w, y, Math.sin(a) * r + Math.cos(a) * w];
+      };
+      const tint = (u, v) => (u < 0.45 ? near.clone().lerp(mid, u / 0.45) : mid.clone().lerp(tip, (u - 0.45) / 0.55)).multiplyScalar(tone * (1 - 0.16 * Math.abs(v)));
+      for (let i = 0; i < 3; i++) for (const side of [-1, 1]) {
+        const u0 = i / 3, u1 = (i + 1) / 3;
+        put([at(u0, 0), at(u1, 0), at(u1, side)], [tint(u0, 0), tint(u1, 0), tint(u1, side)]);
+        put([at(u0, 0), at(u1, side), at(u0, side)], [tint(u0, 0), tint(u1, side), tint(u0, side)]);
       }
+    };
+    for (const [count, turn, ...form] of [[8, 0, 0.07, 0.33, 0.03, 0.06, 0.125, 0.82], [8, 0.5, 0.06, 0.24, 0.05, 0.17, 0.11, 0.98], [5, 0.2, 0.04, 0.12, 0.07, 0.25, 0.085, 1.12]]) {
+      for (let i = 0; i < count; i++) petal((i + turn) / count * PI * 2, ...form);
+    }
+    // Đài hoa: lấp khe hở giữa các gốc cánh
+    for (let i = 0; i < 10; i++) {
+      const a0 = i / 10 * PI * 2, a1 = (i + 1) / 10 * PI * 2;
+      put([[0, 0.11, 0], [Math.cos(a1) * 0.13, 0.035, Math.sin(a1) * 0.13], [Math.cos(a0) * 0.13, 0.035, Math.sin(a0) * 0.13]], [near, near, near]);
+    }
+    const wick = col('#fff3c4'), flame = col('#ffe08a');
+    for (let i = 0; i < 4; i++) {
+      const a0 = i * PI / 2, a1 = a0 + PI / 2, ring = a => [Math.cos(a) * 0.035, 0.17, Math.sin(a) * 0.035];
+      put([ring(a0), [0, 0.34, 0], ring(a1)], [wick, flame, wick]);
+      put([ring(a0), ring(a1), [0, 0.08, 0]], [wick, wick, flame]);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
     lanternMesh = new THREE.InstancedMesh(g, mat({ wet: true, lit: true }, { double: true }), n);
-    const spots = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
-    for (let i = 0, tries = 0; i < n && tries < n * 40; tries++) {
-      // Dày ở phía biển và phía trước mặt người xem, thưa dần ra xa
-      const a = lerp(-0.5, 2.0, pick()), r = 15 + 20 * pick() ** 1.5;
-      const x = Math.sin(a) * r * 1.1 + 1, z = Math.cos(a) * r * 0.95;
-      if (Math.abs(x) < HALF_W + 1.1 && Math.abs(z) < HALF_D + 1.1) continue;
-      const size = lerp(0.9, 1.7, pick());
-      q.setFromAxisAngle(up, pick() * PI);
-      lanternMesh.setMatrixAt(i, m4.compose(p.set(x, SEA_Y + 0.02, z), q, s.setScalar(size)));
-      spots.push([x, z, size, pick() * 6]);
-      i++;
-    }
-    lanternMesh.count = spots.length;
     const points = new THREE.BufferGeometry();
-    points.setAttribute('position', new THREE.Float32BufferAttribute(spots.flatMap(([x, z]) => [x, SEA_Y + 0.2, z]), 3));
-    lanternGlow = new THREE.Points(points, new THREE.PointsMaterial({ map: glowTex, color: '#ff8a3a', size: 2.6, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
-    // Ánh nến loang trên mặt nước
-    lanternSheen = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: '#ff7a3a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }), spots.length);
-    spots.forEach(([x, z, size], i) => lanternSheen.setMatrixAt(i, m4.compose(p.set(x, SEA_Y + 0.012, z), q.identity(), s.set(size * 2.6, 1, size * 2.6))));
+    points.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    lanternGlow = new THREE.Points(points, new THREE.PointsMaterial({ map: glowTex, color: '#ffa04a', size: 2.6, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
+    // Ánh nến loang trên mặt nước, kéo dài về phía người xem
+    lanternSheen = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: '#ff7a3a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }), n);
     for (const o of [lanternMesh, lanternGlow, lanternSheen]) { o.frustumCulled = false; o.visible = false; scene.add(o); }
     lanternMesh.renderOrder = 7; lanternSheen.renderOrder = 10; lanternGlow.renderOrder = 11;
+    lanternFor = '';
+  }
+  // Rải hoa. Trong phim: một vòng quanh sa bàn. Ở màn kết: rải theo đúng góc nhìn của người xem, gần thì to và thưa, xa thì nhỏ và dày,
+  // chừa trống sau lời kết và nút bấm; điện thoại nhìn từ xa hơn nên hoa to lên cho vừa mắt.
+  function placeLanterns(shot) {
+    const pick = makeRandom(2707), n = Q.lanterns, clear = (x, z) => Math.abs(x) > HALF_W + 1.3 || Math.abs(z) > HALF_D + 1.3;
+    const add = (x, z, size) => lanternSpots.push({ x, z, size, phase: pick() * 6.3, turn: pick() * PI });
+    lanternSpots = [];
+    if (!shot) {
+      for (let tries = 0; lanternSpots.length < n && tries < n * 40; tries++) {
+        const a = lerp(-0.5, 2.0, pick()), r = 15 + 20 * pick() ** 1.5, x = Math.sin(a) * r * 1.1 + 1, z = Math.cos(a) * r * 0.95;
+        if (clear(x, z)) add(x, z, lerp(0.9, 1.7, pick()));
+      }
+      return;
+    }
+    const pose = {};
+    evalShot(shot, pose);
+    const ce = Math.cos(pose.el), eye = camera.clone(), ray = new THREE.Vector3(), placed = [];
+    eye.position.set(pose.tx + pose.dist * Math.sin(pose.az) * ce, pose.ty + pose.dist * Math.sin(pose.el), pose.tz + pose.dist * Math.cos(pose.az) * ce);
+    eye.lookAt(pose.tx, pose.ty, pose.tz);
+    eye.setViewOffset(view.w, view.h, view.w / 2 - pose.ax, view.h / 2 - pose.ay, view.w, view.h);
+    eye.updateMatrixWorld();
+    const big = clamp(pose.dist / 62, 1, 2.4), words = closing.words.map(r => ({ ...r, top: r.top - scrollY, bottom: r.bottom - scrollY }));
+    const from = shot.stageBounds.top - scrollY, to = closing.bottom - scrollY;
+    for (let tries = 0; placed.length < n && tries < n * 160; tries++) {
+      const sx = lerp(-0.03, 1.03, pick()) * view.w, sy = lerp(from, to, pick() ** 1.25);
+      ray.set(sx / view.w * 2 - 1, 1 - sy / view.h * 2, 0.5).unproject(eye).sub(eye.position).normalize();
+      if (ray.y > -0.02) continue;
+      const far = (SEA_Y - eye.position.y) / ray.y, x = eye.position.x + ray.x * far, z = eye.position.z + ray.z * far;
+      if (far > pose.dist * 1.9 || !clear(x, z)) continue;
+      // Hoa trôi theo luồng nước thành từng cụm, giữa các cụm là khoảng nước trống
+      const drift = 0.5 + 0.5 * Math.sin(x * 0.19 / big + 1.9 * Math.sin(z * 0.11 / big + 0.6)) * Math.cos(z * 0.16 / big - x * 0.05 / big + 0.9);
+      if (pick() > 0.1 + 1.25 * drift * drift) continue;
+      const size = lerp(0.85, 1.6, pick()) * big, half = size * 0.4 * view.h / (2 * HALF_FOV_TAN * far);
+      if (words.some(r => Math.hypot(Math.max(r.left - sx, 0, sx - r.right), Math.max(r.top - sy, 0, sy - r.bottom)) < half + 26 + r.air)) continue;
+      if (placed.some(p => Math.hypot(p[0] - sx, (p[1] - sy) * 1.5) < (p[2] + half) * 1.12 + 5)) continue;
+      placed.push([sx, sy, half]);
+      add(x, z, size);
+    }
+  }
+  const lanternM = new THREE.Matrix4(), lanternQ = new THREE.Quaternion(), lanternE = new THREE.Euler(), lanternP = new THREE.Vector3(), lanternS = new THREE.Vector3();
+  // Mỗi bông nhấp nhô, xoay và trôi theo con sóng của riêng mình
+  function floatLanterns(t) {
+    const glow = lanternGlow.geometry.attributes.position, big = lanternSpots.reduce((m, s) => Math.max(m, s.size), 1) / 1.65;
+    lanternSpots.forEach((s, i) => {
+      const x = s.x + Math.sin(t * 0.11 + s.phase) * 0.5, z = s.z + Math.cos(t * 0.09 + s.phase * 1.7) * 0.5, y = SEA_Y + 0.02 + Math.sin(t * 1.1 + x * 0.34 + z * 0.5) * 0.045 * s.size;
+      lanternQ.setFromEuler(lanternE.set(Math.sin(t * 0.8 + s.phase) * 0.09, s.turn + Math.sin(t * 0.13 + s.phase) * 0.5, Math.cos(t * 0.7 + s.phase * 1.3) * 0.09));
+      lanternMesh.setMatrixAt(i, lanternM.compose(lanternP.set(x, y, z), lanternQ, lanternS.setScalar(s.size)));
+      glow.setXYZ(i, x, y + 0.36 * s.size, z);
+      // Vệt nến luôn đổ thẳng về phía người xem
+      const toward = Math.atan2(camera.position.x - x, camera.position.z - z);
+      lanternQ.setFromEuler(lanternE.set(0, toward, 0));
+      lanternSheen.setMatrixAt(i, lanternM.compose(lanternP.set(x + Math.sin(toward) * s.size * 0.8, SEA_Y + 0.012, z + Math.cos(toward) * s.size * 0.8), lanternQ, lanternS.set(s.size * 1.7, 1, s.size * 5.2)));
+    });
+    lanternMesh.count = lanternSheen.count = lanternSpots.length;
+    lanternGlow.geometry.setDrawRange(0, lanternSpots.length);
+    lanternGlow.material.size = 2.6 * big;
+    lanternMesh.instanceMatrix.needsUpdate = lanternSheen.instanceMatrix.needsUpdate = glow.needsUpdate = true;
   }
 
   /* ------------------------------------------------ Mây, hải âu, mặt trời lúc hoàng hôn */
@@ -2128,7 +2198,7 @@ export async function createWorld(opts = {}) {
   });
   const opening = document.querySelector('.mo-man');
   document.addEventListener('cv:moman', () => { layoutDirty = true; wake(); });
-  let openingEnd = 0, openingSpan = 0, coverBands = [];
+  let openingEnd = 0, openingSpan = 0, coverBands = [], closing = null;
   // 0 khi tấm ảnh còn đang bay, 1 khi đã nằm hẳn trên mặt sa bàn (cùng mốc với các @keyframes mo-tan… trong mo-man.css)
   const landing = () => (windowOn || performance.now() < windowUntil ? 1 : openingEnd ? clamp((scrollY - openingEnd + openingSpan * 0.17) / (openingSpan * 0.17), 0, 1) : 1);
   function layoutShots() {
@@ -2157,6 +2227,24 @@ export async function createWorld(opts = {}) {
       const center = r.top + sy + height / 2 - vh / 2, hold = Math.max(0, (height - vh) / 2) * 0.9;
       activeShots.push({ ...s, stageBounds: s.stage ? documentRect(document.querySelector(s.stage)) : null, a: center - hold, b: center + hold });
     }
+    // Chỗ của lời kết và nút bấm, để hoa đăng nhường ra
+    const end = activeShots.find(shot => shot.lanterns && shot.stageBounds);
+    closing = end ? {
+      shot: end, bottom: document.documentElement.scrollHeight,
+      // Đo theo khung dàn trang, không đo khung đang hiện: chữ và nút có thể đang bay vào dở
+      words: [...document.querySelectorAll('.closing h2, .closing .btn')].map(el => {
+        let x = 0, y = 0, width = el.offsetWidth;
+        for (let n = el; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+        if (el.tagName === 'H2') {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = Math.min(width, range.getBoundingClientRect().width);
+          x += (width - text) / 2; width = text;
+        }
+        return { left: x, right: x + width, top: y, bottom: y + el.offsetHeight, air: el.tagName === 'H2' ? 0 : 22 };
+      }),
+      key: [view.w, view.h, end.stageBounds.width, end.stageBounds.height].map(Math.round).join(),
+    } : null;
     activeShots.sort((p, q) => p.a - q.a);
     // Trước lúc ảnh chạm xuống, sa bàn đã phải đứng sẵn ở góc nhìn chuẩn
     const mapShot = openingEnd && activeShots.find(shot => shot.map);
@@ -2579,11 +2667,11 @@ export async function createWorld(opts = {}) {
       if (lanternMesh.visible) {
         // Nến lập loè và cả đoàn nhấp nhô theo cùng một con sóng
         const flicker = 0.93 + 0.05 * Math.sin(t * 7.3) + 0.03 * Math.sin(t * 11.7);
-        lanternGlow.material.opacity = 0.85 * lit * flicker;
-        lanternSheen.material.opacity = 0.5 * lit * flicker;
-        lanternMesh.position.y = lanternGlow.position.y = Math.sin(t * 0.9) * 0.03;
-        lanternMesh.material.uniforms.uOpacity.value = 1;
-        lanternMesh.scale.setScalar(1);
+        lanternGlow.material.opacity = lit * flicker;
+        lanternSheen.material.opacity = 0.62 * lit * flicker;
+        const sheet = film && filmBand ? 'phim' : closing?.key || 'vong';
+        if (sheet !== lanternFor) { lanternFor = sheet; placeLanterns(sheet === closing?.key ? closing.shot : null); }
+        floatLanterns(t);
       }
     }
     for (const b of birds) {
