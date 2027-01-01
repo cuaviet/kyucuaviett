@@ -137,7 +137,7 @@
     };
   };
 
-  const postcards = hero?.querySelector('.hero-side');
+  const postcards = hero?.querySelector('.hero-side'), trees = frame?.querySelector('.cover-trees');
   if (hero && frame && (navigator.hardwareConcurrency || 8) > 2) {
     let pointer = null;
     let targetX = 0;
@@ -172,13 +172,12 @@
         y = targetY;
       }
 
-      frame.style.setProperty('--hero-depth-x', x.toFixed(3));
-      frame.style.setProperty('--hero-depth-y', y.toFixed(3));
-      // Dùng cùng nhịp với hai lớp ảnh biển, bưu ảnh và la bàn ở gần người xem hơn.
+      // Biển trời ở xa nên đứng yên; rặng phi lao ở gần thì trôi, bưu ảnh và la bàn ở gần người xem hơn nữa.
+      // Chỉ báo cho đúng các lớp di chuyển: báo cho cả khung thì trình duyệt phải tô lại mọi tấm ảnh bên trong, kể cả tấm đang ẩn.
+      trees?.style.setProperty('--hero-depth-x', x.toFixed(3));
+      trees?.style.setProperty('--hero-depth-y', y.toFixed(3));
       postcards?.style.setProperty('--drift-x', x.toFixed(3));
       postcards?.style.setProperty('--drift-y', y.toFixed(3));
-      const zoom = 1 + Math.max(Math.abs(x), Math.abs(y)) * .04;
-      frame.style.setProperty('--hero-depth-scale', zoom.toFixed(4));
       hero.classList.toggle('has-pointer-depth', x !== 0 || y !== 0);
       if (settled) stopFrame();
       else depthFrame = requestAnimationFrame(paint);

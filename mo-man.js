@@ -76,7 +76,7 @@
     parent.append(el);
     return el;
   };
-  const SEA = 'assets/hero/bien-troi-sau-cay.webp';
+  const SEA = 'assets/hero/bien-troi-sau-cay.webp', BELOW = 'assets/hero/bien-nhin-xuong.webp';
   const sheet = document.createElement('style');
   let parts = null;
   function build() {
@@ -85,6 +85,7 @@
       shadow: layer('mo-khoi mo-bong'), foot: layer('mo-khoi mo-chan'), base: layer('mo-khoi mo-be'),
       baseSide: layer('mo-khoi mo-be-ben'), baseFront: layer('mo-khoi mo-be-truoc'),
       side: layer('mo-khoi mo-dat-ben'), front: layer('mo-khoi mo-dat-truoc'),
+      water: layer('mo-bien', stage),              // mặt biển chụp sẵn từ sa bàn: lộ ra ngay khi tấm ảnh nhấc lên, chờ biển sống hiện dần bên trên
       clean: layer('mo-tam-sach'), sheen: layer('mo-khoi mo-nang'), treeShade: layer('mo-cay mo-cay-bong'), tree: layer('mo-cay'),
     };
     document.head.append(sheet);
@@ -92,11 +93,13 @@
     const fetchLayers = () => {
       if (navigator.connection?.saveData) return;
       const wide = matchMedia('(min-width: 901px)').matches;
+      parts.water.style.backgroundImage = `url("${BELOW}")`;
       const trees = `assets/hero/phi-lao-dung-${wide ? 1100 : 640}.webp`, shade = 'assets/hero/phi-lao-bong.webp';
       Promise.all([trees, shade, SEA].map(src => { const img = new Image(); img.src = src; return img.decode(); })).then(() => {
         parts.tree.style.backgroundImage = `url("${trees}")`;
         parts.treeShade.style.backgroundImage = `url("${shade}")`;
         stage.classList.add('du-lop');
+        keepReady();
         measure();
       }).catch(() => {});
     };
@@ -196,7 +199,7 @@
       line('nang', mul(flat, move(mix(W * .02, W * .62, ease(.08, .84, p)), 0)));
       line('ten', mul(move(-titleX, -titleY), stand(titleX, titleBase, up), move(titleX, titleY)));
       line('cay', mul(stand(rootX, rootY, up, small, stem), move(treeX, treeY)));
-      line('bongcay', mul(pose, move(stem - W / 2, (rootY - H / 2) * Sy, 1), [1, 0, 0, 0, -.42 * rise, mix(1, .5, rise), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], size(small), move(-rootX, -rootY), move(treeX, treeY)));
+      line('bongcay', mul(pose, move(stem - W / 2, (rootY - H / 2) * Sy, 1), [1, 0, 0, 0, .16 * rise, mix(1, .46, rise), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], size(small), move(-rootX, -rootY), move(treeX, treeY)));
       line('truoc', mul(pose, move(-W / 2, half), wallFront));
       line('ben', mul(pose, move(W / 2, -half), wallSide, size(1, grow)));
       line('be', mul(pose, move(-PW / 2, -PH / 2 * grow, -soil), size(1, grow)));
@@ -209,7 +212,7 @@
       if (light === to && topY > 62) light = y;
     }
     const text = Object.entries(rows).map(([name, steps]) => `@keyframes mo-${name}{${steps}}`).join('\n');
-    if (sheet.textContent !== text) sheet.textContent = text;
+    if (sheet.textContent !== text) { sheet.textContent = text; keepReady(); }
     const marks = [Math.round(light), Math.round(from), to].join();
     if (stage.dataset.moc !== marks) {
       stage.dataset.moc = marks;                   // home-ui.js (đổi màu thanh trên) và world3d-scene.js (lúc nào sa bàn mọc lên) đọc ba mốc này
@@ -217,6 +220,18 @@
       document.dispatchEvent(new Event('cv:moman'));
     }
     watch();
+  }
+
+  // Các lớp của khối ảnh được vẽ trước ở độ mờ .01 (mo-man.css). Vẽ xong thì hạ hẳn về 0 cho nhẹ máy lúc người xem còn ở đầu trang.
+  let waiting = 0;
+  function keepReady() {
+    clearTimeout(waiting);
+    stage.style.removeProperty('--mo-cho');
+    const settle = () => {
+      if (scrollY < 2) { if (stage.classList.contains('du-lop')) stage.style.setProperty('--mo-cho', '0'); }
+      else waiting = setTimeout(settle, 1500);
+    };
+    waiting = setTimeout(settle, 2600);
   }
 
   // Trong lúc chuyển cảnh: tạm tắt kính mờ ở những phần đang bị che, và để chuột bấm xuyên qua lớp ảnh đã rời chỗ.

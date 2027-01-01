@@ -26,16 +26,16 @@ const HOUR = {
     fog: '#1a3c88', cloud: '#6fa8ec', cloudLow: '#153c84', dir: [0.42, 0.78, -0.46], bake: [0, 0, 0, 1], lamp: 1.45, stars: 1,
   },
   blue: {
-    sun: ['#a79bff', 0.5], sky: ['#5266ff', 0.66], ground: ['#a0479c', 0.34], rim: ['#ff8fb0', 0.5],
-    top: '#0a1150', mid: '#232c94', low: '#6347ae', edge: '#e77e9c', near: '#101c68', far: '#4a47ae',
-    w1: '#58aed2', w2: '#2b5cba', w3: '#182f90', reflect: '#7560c4', glint: ['#ffc2b4', 0.7],
+    sun: ['#a79bff', 0.55], sky: ['#4a6cff', 0.68], ground: ['#5b55b8', 0.34], rim: ['#ffa0b4', 0.5],
+    top: '#0a1150', mid: '#1f3298', low: '#5a52b8', edge: '#e98ea4', near: '#0a226e', far: '#2b50ac',
+    w1: '#58b4d4', w2: '#2360b6', w3: '#12328c', reflect: '#7a78d2', turn: '#3c5abc', glint: ['#ffc8b8', 0.8],
     fog: '#4a479f', cloud: '#c9a4ea', cloudLow: '#3c3a9c', dir: [-0.5, 0.62, -0.1], bake: [0, 0, 0.35, 0.65], lamp: 1.1, stars: 0.35,
   },
   dawn: {
-    sun: ['#ffb27a', 1.55], sky: ['#8f93ff', 0.66], ground: ['#ff8f9c', 0.3], rim: ['#ffd0a0', 0.5],
-    top: '#4f7bdb', mid: '#a99be6', low: '#ffab9c', edge: '#ffd9a0', near: '#2465c8', far: '#a597ea',
-    w1: '#9be9dc', w2: '#4ea6dc', w3: '#3366ce', reflect: '#e6b0e2', turn: '#8f8ef0', glint: ['#ffdcb4', 1.3],
-    fog: '#dca6d0', cloud: '#fff0e6', cloudLow: '#c79ad8', dir: [0.84, 0.42, 0.34], bake: [1, 0, 0, 0], lamp: 0.25, stars: 0,
+    sun: ['#ffc08a', 1.7], sky: ['#7f9dff', 0.7], ground: ['#ffa28c', 0.3], rim: ['#ffdcb0', 0.5],
+    top: '#2f7fe0', mid: '#86b0ee', low: '#ffbfa6', edge: '#ffe0aa', near: '#0f66cc', far: '#4fa6ea',
+    w1: '#a2f0dc', w2: '#3cacdc', w3: '#1c6acc', reflect: '#ffd2c6', turn: '#8cbcf2', glint: ['#ffe2ba', 1.4],
+    fog: '#a9bce8', cloud: '#fff4ea', cloudLow: '#d3a6cc', dir: [0.84, 0.42, 0.34], bake: [1, 0, 0, 0], lamp: 0.25, stars: 0,
   },
   morning: {
     sun: ['#ffeaba', 1.95], sky: ['#6f9dff', 0.66], ground: ['#ffc98a', 0.3], rim: ['#ffffff', 0.18],
@@ -51,31 +51,31 @@ const HOUR = {
   },
   golden: {
     sun: ['#ffc067', 2.1], sky: ['#8a80ff', 0.66], ground: ['#ff9a5c', 0.36], rim: ['#ffd890', 0.6],
-    top: '#2c7fd6', mid: '#74bde6', low: '#ffdc96', edge: '#fff0b8', near: '#087a9e', far: '#3fb6b4',
-    w1: '#bdf5c8', w2: '#35bdb6', w3: '#0f7fae', reflect: '#a9e6cf', turn: '#52c4c2', glint: ['#ffd98a', 1.7],
+    top: '#2c7fd6', mid: '#74bde6', low: '#ffdc96', edge: '#fff0b8', near: '#0672b4', far: '#34b0d4',
+    w1: '#b4f5d2', w2: '#2cbccc', w3: '#0b7cbe', reflect: '#ffe9bc', turn: '#6cccd8', glint: ['#ffd98a', 1.7],
     fog: '#e9c78f', cloud: '#fff3d4', cloudLow: '#f0a79a', dir: [-0.66, 0.5, 0.5], bake: [0, 0, 1, 0], lamp: 0.2, stars: 0,
   },
   amber: {
-    sun: ['#ffa555', 2.12], sky: ['#806eff', 0.7], ground: ['#ff765f', 0.38], rim: ['#ffc876', 0.78],
-    top: '#2d62c6', mid: '#8d83da', low: '#ffad78', edge: '#ffe08c', near: '#1c5bb4', far: '#7f9aec',
-    w1: '#ffe3a6', w2: '#5f93e0', w3: '#2a58b2', reflect: '#ffc79a', turn: '#a7a0f4', glint: ['#ffd88c', 1.8],
-    fog: '#e0909a', cloud: '#ffe0b4', cloudLow: '#c8709f', dir: [-0.73, 0.42, 0.4], bake: [0, 0, 1, 0], lamp: 0.5, stars: 0,
+    sun: ['#ffa555', 2.12], sky: ['#6c86ff', 0.72], ground: ['#ff8f68', 0.36], rim: ['#ffc876', 0.78],
+    top: '#1f66cc', mid: '#7f9be0', low: '#ffb684', edge: '#ffe296', near: '#0b5cb4', far: '#3c9ae0',
+    w1: '#b8f0d6', w2: '#34a4d8', w3: '#1262b6', reflect: '#ffd2a0', turn: '#8fb8ea', glint: ['#ffd88c', 1.8],
+    fog: '#a8a0cc', cloud: '#ffe6c0', cloudLow: '#d2819c', dir: [-0.73, 0.42, 0.4], bake: [0, 0, 1, 0], lamp: 0.5, stars: 0,
   },
   sunset: {
-    sun: ['#ff8a4a', 2.05], sky: ['#7a5cff', 0.74], ground: ['#ff4f74', 0.4], rim: ['#ffb765', 0.95],
-    top: '#31308f', mid: '#a5459f', low: '#ff7255', edge: '#ffcf66', near: '#3a3192', far: '#f2705f',
-    w1: '#ffb48f', w2: '#b5609c', w3: '#4b3a9a', reflect: '#ff9d6c', turn: '#f0645f', glint: ['#ffd78c', 1.9],
-    fog: '#d9607e', cloud: '#ffc79a', cloudLow: '#9c3f93', dir: [-0.8, 0.34, 0.3], bake: [0, 0, 1, 0], lamp: 0.85, stars: 0,
+    sun: ['#ff9a58', 2.15], sky: ['#5f78ff', 0.78], ground: ['#ff7460', 0.34], rim: ['#ffbf74', 0.95],
+    top: '#16389c', mid: '#6a5cc0', low: '#ff8a62', edge: '#ffd274', near: '#08419c', far: '#2f7cd0',
+    w1: '#9adfe0', w2: '#2b80c6', w3: '#0f469e', reflect: '#ffb07c', turn: '#8a86d8', glint: ['#ffd690', 2],
+    fog: '#7f78c0', cloud: '#ffd0a6', cloudLow: '#b0568f', dir: [-0.8, 0.34, 0.3], bake: [0, 0, 1, 0], lamp: 0.85, stars: 0,
   },
   dusk: {
-    sun: ['#ff7fa0', 1.2], sky: ['#6a5cff', 0.72], ground: ['#d0488a', 0.38], rim: ['#ff9f86', 0.75],
-    top: '#1c1f78', mid: '#5f3aa6', low: '#e0567e', edge: '#ffa77e', near: '#1b2f94', far: '#7757b6',
-    w1: '#a79ade', w2: '#5163c8', w3: '#24399e', reflect: '#a877cc', turn: '#5650c4', glint: ['#ffcfa6', 1.3],
-    fog: '#73509e', cloud: '#f0a9cc', cloudLow: '#5c409f', dir: [-0.68, 0.46, 0.12], bake: [0, 0, 0.7, 0.3], lamp: 0.98, stars: 0.12,
+    sun: ['#ff94a4', 1.3], sky: ['#5874ff', 0.74], ground: ['#a8609c', 0.34], rim: ['#ff9f86', 0.75],
+    top: '#12267e', mid: '#4546b0', low: '#dc6a8c', edge: '#ffb088', near: '#0b3288', far: '#3062b8',
+    w1: '#82c4de', w2: '#2c68bc', w3: '#133c94', reflect: '#c48cc8', turn: '#5068c6', glint: ['#ffd0ac', 1.4],
+    fog: '#4f5cae', cloud: '#f2b4c8', cloudLow: '#6a4aa4', dir: [-0.68, 0.46, 0.12], bake: [0, 0, 0.7, 0.3], lamp: 0.98, stars: 0.12,
   },
 };
 /* Chiều và chạng vạng trong các tông xanh: dùng khi cuộn trang, để cả trang giữ một màu biển từ sáng tới đêm.
-   Bảng màu cam tím của hoàng hôn thật vẫn còn ở trên, dành cho nút "Hoàng hôn" và giờ thật. */
+   Nút "Hoàng hôn" và giờ thật dùng bảng ở trên: biển vẫn xanh, chỉ nắng, mây và chân trời ngả cam hồng. */
 const XANH = {
   golden: {
     sun: ['#fff4d6', 2], sky: ['#6b9cff', 0.7], ground: ['#a8dcff', 0.3], rim: ['#ffffff', 0.3],
@@ -269,7 +269,7 @@ const link = (look, extra) => ({
 });
 
 /* Vật liệu cho mọi vật trên sa bàn. fx: sway (cây đung đưa), flag (cờ bay), windows (cửa sổ sáng đèn), grow, glow (tự sáng khi tối),
-   shine (bóng như sơn, như đồng), wet (thả trên nước, không có chân đất). */
+   shine (bóng như sơn, như đồng), wet (thả trên nước, không có chân đất), vach (thành sa bàn: ánh nước lay trong lòng). */
 export function solid(look, base, fx = {}, p = {}) {
   let body = '';
   if (fx.sway) {
@@ -290,6 +290,7 @@ export function solid(look, base, fx = {}, p = {}) {
 ${fx.windows ? 'attribute float aLit; attribute vec3 aRoof; attribute float aPart; varying float vLitOn; varying vec3 vBox; varying float vPart;' : ''}
 ${p.map ? 'varying vec2 vMapUv;' : ''}
 ${fx.shine ? 'varying vec3 vNormalW, vEye;' : ''}
+${fx.vach ? 'varying vec3 vCho;' : ''}
 uniform vec3 uColor;
 void main() {
   vec3 transformed = position;
@@ -328,6 +329,7 @@ void main() {
     : '#ifdef USE_INSTANCING_COLOR\n    vTint *= instanceColor;\n  #endif'}
   ${p.map ? 'vMapUv = uv;' : ''}
   ${fx.shine ? 'vNormalW = N; vEye = eye;' : ''}
+  ${fx.vach ? 'vCho = P.xyz;' : ''}
   vAir = smoothstep(uAir.x, uAir.y, distance(P.xyz, cameraPosition)) * uAir.z;
   gl_Position = projectionMatrix * viewMatrix * P;
 }`;
@@ -337,6 +339,7 @@ uniform float uLamp, uOpacity, uEmitOn;
 ${p.map ? 'uniform sampler2D uMap; varying vec2 vMapUv;' : ''}
 ${fx.windows ? 'varying float vLitOn; varying vec3 vBox; varying float vPart;' : ''}
 ${fx.shine ? 'varying vec3 vNormalW, vEye;' : ''}
+${fx.vach ? 'uniform sampler2D uNoise; uniform float uTime; varying vec3 vCho;' : ''}
 varying vec3 vTint, vLit, vDim;
 varying float vAir;
 void main() {
@@ -347,14 +350,21 @@ void main() {
   // Mỗi mặt tường một cửa sổ, một cửa ra vào; tối đến thì sáng đèn
   float side = step(0.485, max(abs(vBox.x), abs(vBox.z))) * (1.0 - step(0.5, vPart));
   float along = abs(vBox.x) > abs(vBox.z) ? vBox.z : vBox.x;
-  float cell = fract(along * 2.0 + 0.5);
-  float pane = side * step(0.36, vBox.y) * step(vBox.y, 0.72) * step(0.3, cell) * step(cell, 0.72);
+  // Ô cửa che điểm ảnh bao nhiêu phần thì tô bấy nhiêu, mép cửa mịn như mép nhà
+  vec2 hole = vec2(abs(fract(along * 2.0 + 0.5) - 0.51) - 0.21, abs(vBox.y - 0.54) - 0.18);
+  vec2 cover = clamp(0.5 - hole / max(vec2(fwidth(along) * 2.0, fwidth(vBox.y)), 0.0001), 0.0, 1.0);
+  float pane = side * cover.x * cover.y;
   tint = mix(tint, vec3(0.05, 0.13, 0.24), pane * 0.85);
   emit += mix(vec3(1.0, 0.5, 0.16), vec3(1.0, 0.72, 0.34), fract(vLitOn * 7.3)) * pane * step(0.05, vLitOn) * (0.7 + 0.5 * vLitOn) * uLamp * 1.9;` : ''}
   ${fx.glow ? 'emit += tint * uLamp * 1.5;' : ''}
   ${fx.lit ? 'emit += tint * 1.05;' : ''}
   vec3 c = tint * (vLit + vDim);
   ${fx.shine ? `float gloss = pow(max(dot(normalize(vNormalW), normalize(uSunDir + vEye)), 0.0), ${Number(fx.shine).toFixed(1)}); c += uSun * gloss * 0.5;` : ''}
+  ${fx.vach ? `
+  float doc = vCho.x + vCho.z, sau = clamp(-vCho.y / 1.7, 0.0, 1.0);
+  float net = texture2D(uNoise, vec2(doc * 0.13 + uTime * 0.005, vCho.y * 0.2 - uTime * 0.007), 1.6).a * texture2D(uNoise, vec2(doc * 0.19 - uTime * 0.004, vCho.y * 0.31 + uTime * 0.005), 1.6).a, tia = texture2D(uNoise, vec2(doc * 0.06 - uTime * 0.002, vCho.y * 0.05 + uTime * 0.003)).b;
+  c *= mix(1.1, 0.74, sau * sau) + 0.34 * (smoothstep(0.4, 0.74, tia) - 0.4) * (1.0 - 0.5 * sau);
+  c += (vec3(0.16, 0.52, 0.62) * uSun * 0.34 + vec3(0.0, 0.03, 0.05)) * net * (1.5 - sau);` : ''}
   c = mix(c + emit, uFog, vAir);
   gl_FragColor = vec4(c, uOpacity${p.map && p.transparent ? ' * picture.a' : ''});
   ${TAIL_F}
@@ -526,17 +536,21 @@ void main() {
   float fres = pow(1.0 - clamp(dot(N, eye), 0.0, 1.0), 3.0);
   vec3 light = uSun * lit * 0.42 + uSky * 0.62;
   vec3 c = body * light;
-  float sheen = clamp(fres * 0.85 + 0.05, 0.0, 0.8);
+  float sheen = clamp(fres * 0.72 + 0.03, 0.0, 0.7);
   float shine = 0.55 + 0.45 * lit;
-  c = soi(c, uTurn * shine, uReflect * shine, mix(sheen, bands(sheen, 5.0), 0.85 * near * (1.0 - 0.9 * close)));
+  c = soi(c, uTurn * shine, uReflect * shine, mix(sheen, bands(sheen, 5.0), 0.3 * near * (1.0 - 0.9 * close)));
   c *= 1.0 + (n3.b - 0.5) * 0.26 * close;
   vec3 H = normalize(uSunDir + eye);
-  vec3 flat3 = normalize(vec3(slope.x * 0.55, 1.0, slope.y * 0.55));
-  float spark = cut(pow(max(dot(flat3, H), 0.0), 220.0), 0.42) * 0.8 * lit;
+  // Lại gần thì nắng vỡ thành hạt lấp lánh trên từng gợn nhỏ, không loang thành mảng trắng đục
+  vec4 n4 = texture2D(uNoise, vP.zx * 1.7 + vec2(-t * 0.07, t * 0.09));
+  vec2 facet = slope * 0.5 + (n3.rg - 0.5) * 0.3 * near + (n4.rg - 0.5) * mix(0.7 * near, 0.5, close);
+  vec3 flat3 = normalize(vec3(facet.x, 1.0, facet.y));
+  float spark = smoothstep(0.12, 1.0, pow(max(dot(flat3, H), 0.0), 300.0)) * 0.85 * lit;
+  float halo = pow(max(dot(normalize(vec3(slope.x * 0.34, 1.0, slope.y * 0.34)), H), 0.0), 60.0) * lit;      // quầng ngọc dịu đỡ dưới các hạt nắng
   vec3 D = normalize(uDisk + eye);
-  float gold = pow(max(dot(flat3, D), 0.0), 60.0);
-  spark += mix(gold, bands(gold, 3.0), 0.85 * near * (1.0 - 0.85 * close)) * 0.35;
-  c += uGlint * spark * (0.35 + 0.9 * vSea);
+  float gold = pow(max(dot(flat3, D), 0.0), mix(60.0, 130.0, near)) * mix(1.0, 1.5, near);
+  spark += mix(gold, bands(gold, 3.0), 0.25 * near * (1.0 - close)) * 0.35;
+  c += (uGlint * spark + uReflect * halo * 0.24) * (0.35 + 0.9 * vSea);
   c = mix(c, light * 1.15 + 0.06, foam * 0.92);
   #ifdef DEEP
     float alpha = 1.0;
@@ -553,13 +567,13 @@ void main() {
 /* Biển ngoài: tràn tới chân trời, có vòng bọt và bóng của sa bàn đang nổi trên mặt nước */
 export function seaMaterial(look, half, radius) {
   return new THREE.ShaderMaterial({
-    uniforms: link(look, { uNear: look.near, uFar: look.far, uLow: look.low, uReflect: look.reflect, uTurn: look.turn, uGlint: look.glint, uDisk: look.disk, uDiskOn: look.diskOn, uScreen: look.screen, uHalf: { value: new THREE.Vector3(half[0], half[1], radius) } }),
+    uniforms: link(look, { uNear: look.near, uFar: look.far, uLow: look.low, uEdge: look.edge, uReflect: look.reflect, uTurn: look.turn, uGlint: look.glint, uDisk: look.disk, uDiskOn: look.diskOn, uScreen: look.screen, uHalf: { value: new THREE.Vector3(half[0], half[1], radius) } }),
     vertexShader: `
 varying vec3 vP;
 void main() { vec4 P = modelMatrix * vec4(position, 1.0); vP = P.xyz; gl_Position = projectionMatrix * viewMatrix * P; }`,
     fragmentShader: `
 uniform sampler2D uNoise;
-uniform vec3 uNear, uFar, uLow, uReflect, uTurn, uGlint, uSun, uSunDir, uDisk, uHalf;
+uniform vec3 uNear, uFar, uLow, uEdge, uReflect, uTurn, uGlint, uSun, uSunDir, uDisk, uHalf;
 uniform vec2 uScreen; uniform float uTime, uShade, uDiskOn;
 varying vec3 vP;
 ${CRISP}${SHEEN}
@@ -577,12 +591,19 @@ void main() {
   float swell = smoothstep(0.3, 0.72, n1.b * 0.6 + n2.b * 0.4);
   vec3 c = mix(uNear, uFar, clamp(graze * 0.95 + swell * 0.2 - 0.06, 0.0, 1.0));
   c *= 0.86 + 0.28 * swell;
+  c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 1.3 - 0.3 * smoothstep(150.0, 480.0, far));      // gần thì xanh đậm đà, xa dần mới dịu
   float sheen = clamp(pow(1.0 - clamp(dot(N, eye), 0.0, 1.0), 4.0) * 0.9, 0.0, 0.7);
-  c = soi(c, uTurn, uReflect, mix(sheen, bands(sheen, 5.0), 0.3 * close));
+  c = soi(c, uTurn, uReflect, sheen * (1.0 - 0.3 * close));
   c *= 1.0 + (n3.b - 0.5) * 0.2 * close;
   // Đầu sóng bạc, thưa và ngắn
-  float crest = cut(n2.b * 0.5 + n1.b * 0.5, 0.69) * calm * (1.0 - 0.7 * smoothstep(34.0, 76.0, far));
-  c = mix(c, uSun * 0.3 + uReflect * 0.36, crest * 0.42);
+  float crest = smoothstep(0.60, 0.80, n2.b * 0.5 + n1.b * 0.5) * calm * (1.0 - 0.7 * smoothstep(34.0, 76.0, far));
+  vec4 n4 = texture2D(uNoise, vec2(vP.x * 0.19 + vP.z * 0.07, vP.z * 0.86 - vP.x * 0.31) + vec2(t * 0.016, -t * 0.041));
+  float fine = 1.0 - smoothstep(64.0, 118.0, far);
+  crest *= mix(1.0, smoothstep(0.5, 0.74, n4.b) * smoothstep(0.34, 0.6, n3.b) * 1.9, fine);      // nhìn gần: đầu sóng kéo thành vệt bọt dài theo gió, không thành mảng
+  c = mix(c, uSun * 0.16 + uReflect * 0.86, clamp(crest, 0.0, 1.0) * 0.72);
+  // Gợn nước ở gần: những đường sáng mảnh đan nhau
+  float ripple = 1.0 - min(1.0, abs(n2.r * 0.62 + n4.g * 0.38 - 0.5) * 11.0);
+  c += (uReflect * 0.5 + uSun * 0.1) * ripple * ripple * (0.3 + 0.7 * swell) * 0.14 * fine;
   // Bóng của sa bàn trên nước, rồi vòng bọt ôm quanh mạn
   float d = raft(vP.xz);
   vec2 lean = uSunDir.xz / max(uSunDir.y, 0.3);
@@ -595,13 +616,17 @@ void main() {
   // Đường nắng / đường trăng chạy thẳng về phía người xem
   vec3 D = normalize(uDisk + eye);
   // Ngay dưới chân người xem thì vệt sáng thưa và dịu đi, càng ra xa càng lấp lánh
-  vec3 flat3 = normalize(vec3(slope.x * 0.5, 1.0, slope.y * 0.5));   // mặt nước lặng hơn để vệt sáng gom thành một dải
-  float path = pow(max(dot(flat3, D), 0.0), 90.0);
-  path = mix(path, bands(path, 4.0), 0.85 - 0.75 * close) * uDiskOn * (0.16 + 0.84 * smoothstep(16.0, 64.0, far)) * (1.0 - 0.8 * smoothstep(0.42, 0.74, eye.y));
+  vec4 n5 = texture2D(uNoise, vP.zx * 1.5 + vec2(-t * 0.05, t * 0.07));
+  vec2 facet = slope * 0.46 + ((n4.rg - 0.5) * 0.42 * fine + (n5.rg - 0.5) * 0.6) * (1.0 - 0.5 * close);      // mặt nước lặng hơn để vệt sáng gom thành một dải, gợn nhỏ bẻ nó thành hạt
+  vec3 flat3 = normalize(vec3(facet.x, 1.0, facet.y));
+  float path = max(dot(flat3, D), 0.0);
+  float halo = pow(max(dot(normalize(vec3(slope.x * 0.34, 1.0, slope.y * 0.34)), D), 0.0), 34.0);
+  float lane = uDiskOn * (0.16 + 0.84 * smoothstep(16.0, 64.0, far)) * (1.0 - 0.8 * smoothstep(0.42, 0.74, eye.y));
   vec3 H = normalize(uSunDir + eye);
-  c += uGlint * (path * 1.6 + pow(max(dot(flat3, H), 0.0), 260.0) * 0.8 * calm);
+  c += uReflect * halo * lane * 0.34 + uGlint * ((pow(path, 64.0) * 0.36 + pow(path, 460.0) * 1.25) * lane + pow(max(dot(flat3, H), 0.0), 340.0) * 1.3 * calm);      // nền sáng dịu, trên đó là những hạt bạc thật sáng
   // Xa dần thì ngả sang màu chân trời, nhưng vẫn sẫm hơn trời một chút để thấy rõ đường chân trời
-  c = mix(c, mix(uFar, uLow, 0.55), smoothstep(60.0, 420.0, far) * 0.9);
+  c = mix(c, mix(uFar, uLow, 0.55), smoothstep(120.0, 480.0, far) * 0.9);
+  c = mix(c, uEdge, (1.0 - exp(-max(far - 170.0, 0.0) * 0.0016)) * 0.9);      // sương biển dày dần về chân trời, nước tan vào trời
   vec2 s = gl_FragCoord.xy / uScreen - 0.5;
   c *= 1.0 - dot(s, s) * 0.34;
   gl_FragColor = vec4(c, 1.0);

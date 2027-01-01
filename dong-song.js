@@ -126,7 +126,7 @@
       frame.classList.toggle('da-qua', i < index);
       frame.classList.toggle('cho-san', Math.abs(i - index) === 1);
     });
-    stage.classList.toggle('co-hoa-dang', since1972 >= 0 && index >= since1972);   // hoa đăng (hieu-ung.js) chỉ thả từ mốc 1972
+    stage.classList.toggle('co-hoa-dang', since1972 >= 0 && (index === since1972 || index === since1972 + 1));   // hoa đăng (hieu-ung.js) chỉ thả ở hai mốc tưởng nhớ 1972 và 1973
     // Tải trước ảnh của mốc này và mốc kế tiếp để lúc chuyển không bị trống.
     for (const next of frames.slice(index, index + 2)) { for (const img of next.images) img.loading = 'eager'; glaze(next); }
   }
