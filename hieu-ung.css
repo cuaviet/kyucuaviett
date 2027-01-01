@@ -438,6 +438,9 @@ html :is(#stories .story-layout, #passport .passport-banner) { /* hai tấm gi�
   backdrop-filter: none !important;
 }
 
+/* Cửa sổ cỡ máy tính bảng: tiêu đề và lời giới thiệu xếp chồng thì bắt đầu từ mép trái, không dồn sang phải */
+@media (max-width: 900px) { #gallery .section-heading { align-items: flex-start; } }
+
 /* ---------- Máy yếu: giữ các cảnh hiện ra, bỏ phần trang trí chạy liên tục ---------- */
 html.nhe-may :is(.hoa-dang, .den-chieu, .hai-au) { display: none !important; }
 html.nhe-may .dai-song > i { animation: none !important; }
