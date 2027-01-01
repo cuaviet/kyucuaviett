@@ -12,6 +12,7 @@ html.co-hieu-ung :is(main, .footer, .experience-dialog .step-content) { overflow
 html.co-hieu-ung [data-vao]:not(.da-vao) { opacity: 0; }
 html.co-hieu-ung [data-vao="giu-nen"]:not(.da-vao) { opacity: 1; }
 html.co-hieu-ung [data-vao="giu-nen"]:not(.da-vao) > * { opacity: 0; }
+html.co-hieu-ung .sap-vao { will-change: transform, opacity; } /* còn cách một màn hình đã tách lớp sẵn, tới lúc diễn khỏi đứng hình chờ vẽ */
 html.co-hieu-ung [data-reveal-entry] { animation: none; } /* tiêu đề đã có cách hiện riêng */
 
 html.co-hieu-ung [data-vao="thia-lia"].da-vao { animation: vao-thia-lia .95s linear calc(var(--thu-tu) * 90ms) backwards; }
@@ -20,6 +21,8 @@ html.co-hieu-ung [data-vao="roi-xuong"].da-vao { animation: vao-roi 1.15s linear
 html.co-hieu-ung [data-vao="treo"].da-vao { transform-origin: 50% 0; animation: vao-treo 1.7s ease-in-out calc(var(--thu-tu) * 110ms) backwards; }
 html.co-hieu-ung [data-vao="ngan-keo"].da-vao { transform-origin: 100% 50%; animation: vao-ngan .9s cubic-bezier(.2, .9, .25, 1) calc(var(--thu-tu) * 110ms) backwards; }
 html.co-hieu-ung [data-vao="dong-dau"].da-vao { animation: vao-dau .42s ease-in calc(var(--thu-tu) * 190ms + 2.2s) backwards; }
+/* Điện thoại: cuốn sổ nằm ở màn trước, hàng dấu không phải chờ sổ mở nữa */
+@media (max-width: 900px) { html.co-hieu-ung [data-vao="dong-dau"].da-vao { animation-delay: calc(var(--thu-tu) * 130ms + .1s); } }
 html.co-hieu-ung [data-vao="bat-len"].da-vao { animation: vao-bat .8s cubic-bezier(.2, 1.4, .4, 1) calc(var(--thu-tu) * 120ms) backwards; }
 html.co-hieu-ung [data-vao="dung-day"].da-vao { transform-origin: 50% 100%; animation: vao-dung 1s cubic-bezier(.2, .9, .25, 1) backwards; }
 /* Hòn sỏi thia lia: nảy trên mặt nước mấy nhịp rồi dừng */
@@ -142,13 +145,13 @@ html.co-hieu-ung .dong-song > .dai-song { position: absolute; left: 0; right: 0;
   height: var(--cao-song);
   background: 0 0 / 1200px 100% repeat-x;
 }
-.dai-song > i:nth-of-type(1) { top: calc(var(--cao-song) * -.86); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 52C100 20 200 20 300 50S500 84 600 52 800 20 900 50s200 34 300 2V92C1100 120 1000 120 900 92S700 62 600 92 400 122 300 92 100 62 0 92z' fill='%23eefaf7' fill-opacity='.88'/%3E%3C/svg%3E"); }
-.dai-song > i:nth-of-type(2) { top: calc(var(--cao-song) * -.66); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 40C130 74 270 74 400 42S670 6 800 40s270 36 400 0V90C1070 60 930 60 800 90S530 122 400 92 130 58 0 90z' fill='%2355a9b4' fill-opacity='.92'/%3E%3C/svg%3E"); }
-.dai-song > i:nth-of-type(3) { top: calc(var(--cao-song) * -.44); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 46C110 16 190 12 300 40S490 74 600 46 790 10 900 38s190 38 300 8V86C1090 112 1010 116 900 88S710 52 600 82 410 116 300 88 110 58 0 86z' fill='%230b3b48'/%3E%3C/svg%3E"); }
+.dai-song > i:nth-of-type(1) { top: calc(var(--cao-song) * -1.04); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 40C50 49.9 100 59 150 59C200 59 250 49.9 300 40C350 30.1 400 21 450 21C500 21 550 30.1 600 40C650 49.9 700 59 750 59C800 59 850 49.9 900 40C950 30.1 1000 21 1050 21C1100 21 1150 30.1 1200 40L1200 97.4C1150 96.1 1100 94.1 1050 93.4C1000 92.6 950 93.2 900 94.6C850 95.9 800 97.9 750 98.6C700 99.4 650 98.8 600 97.4C550 96.1 500 94.1 450 93.4C400 92.6 350 93.2 300 94.6C250 95.9 200 97.9 150 98.6C100 99.4 50 98.8 0 97.4Z' fill='%23ffffff'/%3E%3C/svg%3E"); }
+.dai-song > i:nth-of-type(2) { top: calc(var(--cao-song) * -.76); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 56.1C33.3 53.2 66.7 42.9 100 34.5C133.3 26.1 166.7 21 200 23.9C233.3 26.8 266.7 37.1 300 45.5C333.3 53.9 366.7 59 400 56.1C433.3 53.2 466.7 42.9 500 34.5C533.3 26.1 566.7 21 600 23.9C633.3 26.8 666.7 37.1 700 45.5C733.3 53.9 766.7 59 800 56.1C833.3 53.2 866.7 42.9 900 34.5C933.3 26.1 966.7 21 1000 23.9C1033.3 26.8 1066.7 37.1 1100 45.5C1133.3 53.9 1166.7 59 1200 56.1L1200 101.8C1166.7 103.1 1133.3 103.3 1100 102.4C1066.7 101.5 1033.3 99.5 1000 98.2C966.7 96.9 933.3 96.7 900 97.6C866.7 98.5 833.3 100.5 800 101.8C766.7 103.1 733.3 103.3 700 102.4C666.7 101.5 633.3 99.5 600 98.2C566.7 96.9 533.3 96.7 500 97.6C466.7 98.5 433.3 100.5 400 101.8C366.7 103.1 333.3 103.3 300 102.4C266.7 101.5 233.3 99.5 200 98.2C166.7 96.9 133.3 96.7 100 97.6C66.7 98.5 33.3 100.5 0 101.8Z' fill='%2310b3ae'/%3E%3C/svg%3E"); }
+.dai-song > i:nth-of-type(3) { top: calc(var(--cao-song) * -.46); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 32C50 23.6 100 19.7 150 23.9C200 28 250 39.5 300 48C350 56.4 400 60.3 450 56.1C500 52 550 40.5 600 32C650 23.6 700 19.7 750 23.9C800 28 850 39.5 900 48C950 56.4 1000 60.3 1050 56.1C1100 52 1150 40.5 1200 32L1200 69.9C1150 74 1100 84.5 1050 91.9C1000 99.3 950 102.3 900 98.1C850 94 800 83.5 750 76.1C700 68.7 650 65.7 600 69.9C550 74 500 84.5 450 91.9C400 99.3 350 102.3 300 98.1C250 94 200 83.5 150 76.1C100 68.7 50 65.7 0 69.9Z' fill='%230b1a44'/%3E%3C/svg%3E"); }
 .dai-song.dang-xem > i:nth-of-type(1) { animation: song-chay 17s linear infinite; }
 .dai-song.dang-xem > i:nth-of-type(2) { animation: song-chay 11s linear infinite reverse; }
 .dai-song.dang-xem > i:nth-of-type(3) { animation: song-chay 7.500s linear infinite; }
-.dai-song > b { position: absolute; left: 0; top: calc(var(--cao-song) * -.98); width: 100%; height: 0; }
+.dai-song > b { position: absolute; left: 0; top: calc(var(--cao-song) * -1.1); width: 100%; height: 0; }
 .dai-song > b svg { position: absolute; left: 0; width: clamp(46px, 5vw, 92px); height: auto; filter: drop-shadow(0 4px 3px rgb(7 52 66 / .3)); }
 .dai-song.dang-xem > b svg { animation: thuyen-lac 2.800s ease-in-out infinite; transform-origin: 50% 90%; }
 @supports (animation-timeline: view()) {
@@ -206,32 +209,11 @@ html.co-hieu-ung .hai-au { position: absolute; inset: 0; z-index: 0; display: bl
 @keyframes chim-luon { from { transform: translateY(-16px) rotate(-5deg); } to { transform: translateY(18px) rotate(6deg); } }
 @keyframes chim-vo { from { transform: scaleY(1.1); } to { transform: scaleY(-.35); } }
 
-/* ---------- Dòng sông ký ức: ảnh lật qua như trang sách lớn ---------- */
-html.co-hieu-ung .ds-san-khau { perspective: 1800px; }
-html.co-hieu-ung .ds-san-khau .ds-anh {
-  transform: translate3d(14%, 0, -520px) rotateY(-38deg);
-  transform-origin: 100% 50%;
-  transition: opacity .75s ease, transform 1.25s cubic-bezier(.2, .75, .2, 1), visibility 0s linear 1.25s;
-}
-html.co-hieu-ung .ds-san-khau .ds-anh:nth-child(even) { transform: translate3d(0, 24%, -460px) rotateX(34deg); transform-origin: 50% 100%; }
-html.co-hieu-ung .ds-san-khau .ds-anh.da-qua { transform: translate3d(-10%, 0, -360px) rotateY(44deg); transform-origin: 0 50%; }
-html.co-hieu-ung .ds-san-khau .ds-anh.da-qua:nth-child(even) { transform: translate3d(0, -20%, -380px) rotateX(-36deg); transform-origin: 50% 0; }
-html.co-hieu-ung .ds-san-khau .ds-anh.dang-hien { transform: none; transition: opacity .75s ease, transform 1.25s cubic-bezier(.2, .75, .2, 1), visibility 0s; }
-
-/* Số năm là bốn bánh xe quay */
-.nam-quay {
-  display: inline-flex;
-  margin: -.3em -.1em;
-  padding: .3em .1em;
-  overflow: hidden;
-  perspective: 5.500em;
-  -webkit-mask: linear-gradient(transparent 4%, #000 30%, #000 74%, transparent 96%);
-  mask: linear-gradient(transparent 4%, #000 30%, #000 74%, transparent 96%);
-}
-.nam-trong { position: relative; display: inline-block; transform-style: preserve-3d; }
+/* ---------- Dòng sông ký ức: số năm lăn như đồng hồ đếm ---------- */
+.nam-quay { display: inline-flex; margin-right: -.1em; padding-right: .1em; overflow: hidden; vertical-align: top; }
+.nam-o { position: relative; display: inline-block; }
 .nam-giu { visibility: hidden; }
-.nam-vanh { position: absolute; inset: 0; transform-style: preserve-3d; }
-.nam-mat { position: absolute; inset: 0; text-align: center; backface-visibility: hidden; }
+.nam-dai { position: absolute; left: 0; right: 0; top: 0; white-space: pre; text-align: center; will-change: transform; }
 
 /* ---------- Ảnh có chiều sâu trong khung ---------- */
 @supports (animation-timeline: view()) {
@@ -381,14 +363,14 @@ html.co-hieu-ung .ds-san-khau .ds-anh.dang-hien { transform: none; transition: o
   right: 7%;
   top: 7%;
   bottom: 0;
-  z-index: 1;
-  background: linear-gradient(0deg, rgb(198 236 244 / .5), rgb(160 216 230 / .12) 66%, transparent);
+  z-index: -1;   /* sau màn chiếu: chỉ thấy luồng sáng toả lên từ giữa hàng học sinh */
+  background: linear-gradient(0deg, rgb(150 196 255 / .75), rgb(110 165 255 / .2) 46%, transparent 70%);
   clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0);
   opacity: 0;
   pointer-events: none;
 }
-html.co-hieu-ung .den-chieu.bat { opacity: .36; animation: den-bat 1.3s linear; }
-@keyframes den-bat { 0%, 8% { opacity: 0; } 11% { opacity: .9; } 16% { opacity: .1; } 24% { opacity: 1; } 30% { opacity: .25; } 42% { opacity: .95; } 100% { opacity: .36; } }
+html.co-hieu-ung .den-chieu.bat { animation: den-bat 1.6s linear; }
+@keyframes den-bat { 0%, 8% { opacity: 0; } 11% { opacity: .9; } 16% { opacity: .1; } 24% { opacity: 1; } 30% { opacity: .25; } 42% { opacity: .95; } 100% { opacity: 0; } }
 @media (max-width: 1060px) { .den-chieu { left: 4%; right: 4%; top: 34%; } }
 
 /* ---------- Mở một Chạm: dựng lên như sách nổi; đổi bước: lật trang ---------- */
@@ -432,11 +414,7 @@ html.co-hieu-ung :is(.lang-choices, .mobile-menu):not([hidden]) { transform-orig
 html.co-hieu-ung :is(.btn, .lop-hoc-mo, .filter, .gallery-card, .creation-options button):active { scale: .955; }
 
 /* Kính lồng trong kính: tấm ngoài đã mờ sẵn nên tấm trong khỏi làm mờ thêm. Nhìn không khác mà nhẹ máy đi nhiều. */
-html :is(.creative-launch .creation-options button, .community-section .community-form, .community-section .community-entry, .about-section .about-accordions details, .story-layout .audio-card),
-html :is(#stories .story-layout, #passport .passport-banner) { /* hai tấm giấy này gần như đục hẳn, làm mờ phía sau cũng không ai thấy */
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
+
 
 /* Cửa sổ cỡ máy tính bảng: tiêu đề và lời giới thiệu xếp chồng thì bắt đầu từ mép trái, không dồn sang phải */
 @media (max-width: 900px) { #gallery .section-heading { align-items: flex-start; } }

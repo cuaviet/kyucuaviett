@@ -127,6 +127,7 @@
     if (!parts || !card || !root.classList.contains('co-mo-man')) return;
     const W = hero.offsetWidth, H = hero.offsetHeight;
     if (!W || !H) return;
+    stage.classList.remove('da-xa');               // đo thì các lớp phải đang hiện; watch() cất lại ngay sau đó
     const vh = svh();
     const over = Math.max(0, H - vh);              // ảnh cao hơn màn hình (điện thoại): phần đã trôi lên trên lúc được ghim
     from = over + 2;
@@ -222,6 +223,8 @@
   function watch() {
     const now = root.classList.contains('co-mo-man') && scrollY > from + 2 && scrollY < to;
     stage.classList.toggle('da-roi', scrollY > mix(from, to, .16));
+    // Đi xa rồi thì cất hẳn các lớp ảnh: để đó, trình duyệt cứ vẽ lại chúng mỗi lần trang nhích dù không ai nhìn thấy
+    stage.classList.toggle('da-xa', root.classList.contains('co-mo-man') && scrollY > to + innerHeight * 1.5);
     if (now === moving) return;
     moving = now;
     stage.classList.toggle('dang-khep', now);
@@ -267,51 +270,41 @@
     addEventListener('scrollend', () => { if (performance.now() < tabUntil) reveal(); });
     for (const type of ['wheel', 'pointerdown', 'touchstart']) addEventListener(type, () => { tabUntil = 0; }, { passive: true });
 
-    /* Tự cuộn chậm rãi: khi bấm tới bản đồ từ đầu trang, và khi người xem dừng tay lúc ảnh còn lơ lửng.
+    /* Tự trôi: khi bấm tới bản đồ từ đầu trang, và khi người xem dừng tay lúc ảnh còn lơ lửng.
+       Chuyển động do cuon-muot.js lo: con lăn sắp hết đà thì trôi tiếp luôn, không đứng lại rồi mới đi.
        Lăn chuột, chạm hay bấm phím thì dừng ngay và trả lại quyền cuộn. */
-    let ride = 0, rest = 0, lastY = scrollY, goingDown = true, held = false;
-    const leave = () => { cancelAnimationFrame(ride); ride = 0; clearTimeout(rest); };
-    for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown']) addEventListener(type, leave, { passive: true, capture: true });
-    function glide(target, done) {
-      leave();
-      const start = scrollY, up = target() < start, time = Math.max(500, (up ? 1800 : 2600) * Math.abs(target() - start) / Math.max(1, stop));
-      let begin = 0;
-      const step = now => {
-        begin ||= now;
-        const t = Math.min(1, (now - begin) / time);
-        scrollTo({ top: mix(start, target(), .5 - Math.cos(Math.PI * t) / 2), behavior: 'instant' });
-        if (t < 1) ride = requestAnimationFrame(step);
-        else { ride = 0; done?.(); }
-      };
-      ride = requestAnimationFrame(step);
-    }
+    const ride = window.cuonMuot;
+    let rest = 0, leaving = 0, lastY = scrollY, goingDown = true, held = false;
+    for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown']) addEventListener(type, () => clearTimeout(rest), { passive: true, capture: true });
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || !event.target.closest('a[href="#memory-map"]')) return;
       if (!root.classList.contains('co-mo-man') || scrollY > mix(from, to, .7)) return;
       event.preventDefault();
       // Tới nơi rồi mới ghi địa chỉ, để bàn phím và trình đọc màn hình đi tiếp từ đây
-      glide(() => stop, () => { location.hash = 'memory-map'; });
+      ride.toi(() => stop, stop / 2000, () => { location.hash = 'memory-map'; });
     });
     // Dừng tay giữa chừng thì cảnh tự diễn nốt: đi xuống thì ảnh hạ cánh hẳn, đi lên thì ảnh trở về đầu trang
-    const settle = () => {
-      const p = (scrollY - from) / (to - from);
-      if (ride || held || p <= .06 || p >= 1 || !root.classList.contains('co-mo-man')) return;
-      if (performance.now() < tabUntil || document.hidden || document.querySelector('dialog[open], .phim')) return;
-      if (goingDown) glide(() => stop);
-      else if (p > .93) glide(() => to + 2);        // chỉ nhích nhẹ: ở lại bản đồ
-      else glide(() => 0);
+    const onward = (y, down) => {
+      const p = (y - from) / (to - from);
+      if (held || p <= .06 || p >= 1 || !root.classList.contains('co-mo-man')) return null;
+      if (performance.now() < Math.max(tabUntil, leaving) || document.hidden || document.querySelector('dialog[open], .phim')) return null;
+      if (down) return { to: () => stop, top: stop / 2000 };
+      return { to: () => (p > .93 ? to + 2 : 0), top: stop / 1400 };   // gần hết thì chỉ nhích nhẹ: ở lại bản đồ
     };
-    // Chờ trang dừng thật rồi mới diễn nốt. Máy chậm có thể ngắt quãng giữa lúc trình duyệt còn đang cuộn tới phần khác,
-    // nên phải đợi báo "cuộn xong"; trình duyệt chưa có báo này thì đợi lâu hơn và xem trang có còn nhích không.
+    ride.tiep((goal, way) => onward(goal, way > 0));
+    // Bàn di, màn cảm ứng, bàn phím: chờ trang dừng thật rồi mới diễn nốt. Máy chậm có thể ngắt quãng giữa lúc trình duyệt còn
+    // đang cuộn tới phần khác, nên phải đợi báo "cuộn xong"; trình duyệt chưa có báo này thì đợi lâu hơn và xem trang có còn nhích không.
     const hasEnd = 'onscrollend' in window;
-    let leaving = 0;
     const later = ended => {
       clearTimeout(rest);
-      if (ride || scrollY <= from || scrollY >= to || (hasEnd && !ended)) return;
+      if (ride.dangTroi || ride.dangLan || scrollY <= from || scrollY >= to || (hasEnd && !ended)) return;
       rest = setTimeout(() => {
         const y = scrollY;
-        requestAnimationFrame(() => requestAnimationFrame(() => { if (Math.abs(scrollY - y) < 1 && performance.now() > leaving) settle(); }));
-      }, hasEnd ? 260 : 620);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const next = !ride.dangTroi && !ride.dangLan && Math.abs(scrollY - y) < 1 && onward(scrollY, goingDown);
+          if (next) ride.toi(next.to, next.top);
+        }));
+      }, hasEnd ? 120 : 620);
     };
     addEventListener('scrollend', () => later(true));
     document.addEventListener('click', event => {

@@ -52,6 +52,7 @@
   if (hero && topBar) {
     let ticking = false;
     let lastProgress = '';
+    let lastY = window.scrollY, wentUp = false;
     const sections = [...new Set(navGroups.flat().map(item => item.section).filter(Boolean))];
     const update = () => {
       ticking = false;
@@ -81,8 +82,10 @@
         progressBar.style.setProperty('--scroll-progress', progress);
       }
 
+      if (Math.abs(y - lastY) > 3) { wentUp = y < lastY; lastY = y; }
       if (toTopBtn) {
-        let avoid = false;
+        // Điện thoại: đang đọc xuống thì cất nút đi cho khỏi che chữ, cuộn ngược lên mới hiện
+        let avoid = window.innerWidth <= 700 && !wentUp;
         if (footerRect && footerRect.top < vh - 12) avoid = true;
         if (!avoid && mapRect && mapRect.bottom > vh - 130 && mapRect.bottom < vh + 20) avoid = true;
         toTopBtn.classList.toggle('is-avoiding', avoid);
@@ -147,7 +150,6 @@
     function stopFrame() {
       if (previousTime === null) return;
       previousTime = null;
-      document.dispatchEvent(new Event('lg:scrollend'));
     }
 
     function paint(now) {
@@ -159,7 +161,6 @@
         pointer = null;
       }
 
-      if (previousTime === null) document.dispatchEvent(new Event('lg:scrollstart'));
       const blend = 1 - Math.exp(-Math.min(40, now - (previousTime ?? now - 16)) / 72);
       previousTime = now;
       x += (targetX - x) * blend;

@@ -3,9 +3,9 @@
  * Chỉ đọc lại những bài community.js đã lọc thông tin riêng và đang hiện trên bảng; tệp này không tự tải hay gửi gì.
  * Trong lớp: mở từ trang cuối bài chiếu, học sinh quét mã viết ở Bước 7, bài vừa đăng sáng lên ngay trên màn hình.
  */
-import { escapeHTML as esc, icon, openStage } from './man-lon.js?v=1';
+import { escapeHTML as esc, icon, openStage } from './man-lon.js?v=2';
 
-const TINT = ['#ffdc9c', '#8fe0e6', '#ffb892', '#d2bdff', '#a5e8b6', '#a3cbff']; // 0: viết ở trang chủ, 1–5: màu mực của Chạm, pha sáng
+const TINT = ['#ffc02e', '#8fe0e6', '#ffb892', '#d2bdff', '#a5e8b6', '#a3cbff']; // 0: viết ở trang chủ, 1–5: màu mực của Chạm, pha sáng
 const feed = document.getElementById('community-feed');
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -31,7 +31,7 @@ function glow(color) {
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 128;
     const pen = sprite.getContext('2d'), light = pen.createRadialGradient(64, 64, 0, 64, 64, 64);
-    [[0, '#ffffff'], [.045, '#ffffff'], [.11, color + 'd8'], [.3, color + '45'], [.62, color + '12'], [1, color + '00']].forEach(stop => light.addColorStop(...stop));
+    [[0, '#ffffff'], [.06, '#ffffff'], [.15, color + 'e8'], [.34, color + '66'], [.66, color + '1c'], [1, color + '00']].forEach(stop => light.addColorStop(...stop));
     pen.fillStyle = light;
     pen.fillRect(0, 0, 128, 128);
     glows.set(color, sprite);
@@ -55,6 +55,7 @@ function glint(color) {
   return glints.get(color);
 }
 // Thuyền câu mực nhìn ngang: thân, ca bin, cột treo đèn
+const MOON = '#ffe9a8';
 const BOAT = new Path2D('M-21-3q3 1 7 1h23l12-3-4 9q-1 3-5 3h-25q-4 0-6-3zM-8-10h13v9h-13zM-15-2v-11h1.4v11zM10-3v-16h1.5v16z');
 
 class Sea {
@@ -79,23 +80,54 @@ class Sea {
     const pen = back.getContext('2d');
     pen.scale(scale, scale);
     const sky = pen.createLinearGradient(0, 0, 0, line);
-    [[0, '#020b16'], [.6, '#062030'], [1, '#124055']].forEach(stop => sky.addColorStop(...stop));
+    [[0, '#080f45'], [.55, '#15308f'], [1, '#4a66dc']].forEach(stop => sky.addColorStop(...stop));
     pen.fillStyle = sky;
     pen.fillRect(0, 0, w, line);
     const water = pen.createLinearGradient(0, line, 0, h);
-    [[0, '#0c3546'], [.16, '#072433'], [1, '#020d15']].forEach(stop => water.addColorStop(...stop));
+    [[0, '#1f5fc4'], [.14, '#103a94'], [.5, '#0a2266'], [1, '#07143f']].forEach(stop => water.addColorStop(...stop));
     pen.fillStyle = water;
     pen.fillRect(0, line, w, h - line);
     let seed = 7;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < w * line / 5200; i++) {
-      pen.fillStyle = `rgb(226 238 255 / ${(.12 + random() ** 3 * .75).toFixed(2)})`;
-      const r = .5 + random() * .7;
-      pen.fillRect(random() * w, random() ** 1.3 * line * .93, r, r);
+    for (let i = 0; i < w * line / 1900; i++) {
+      const x = random() * w, y = random() ** 1.3 * line * .95, big = random() ** 7;
+      pen.fillStyle = `rgb(${random() > .78 ? '255 226 178' : '226 238 255'} / ${(.25 + random() ** 2 * .75).toFixed(2)})`;
+      pen.beginPath();
+      pen.arc(x, y, .35 + random() * .5 + big * 1.1, 0, 7);
+      pen.fill();
+      if (big > .74) pen.drawImage(glow('#9fc2ff'), x - big * 9, y - big * 9, big * 18, big * 18);
+    }
+    // Trăng, và phía trái là bờ Cửa Việt với những đốm đèn nhà
+    const moon = this.moon = { x: w * .8, y: line * (w < 700 ? .66 : .46), r: Math.min(line * .15, h * .045 + 8) }, halo = pen.createRadialGradient(moon.x, moon.y, moon.r, moon.x, moon.y, moon.r * 8);
+    [[0, 'rgb(255 233 168 / .5)'], [.25, 'rgb(190 190 255 / .2)'], [1, 'rgb(120 150 255 / 0)']].forEach(stop => halo.addColorStop(...stop));
+    pen.fillStyle = halo;
+    pen.fillRect(0, 0, w, line);
+    pen.fillStyle = '#fff4cf';
+    pen.beginPath();
+    pen.arc(moon.x, moon.y, moon.r, 0, 7);
+    pen.fill();
+    pen.fillStyle = 'rgb(214 178 104 / .34)';
+    for (const [dx, dy, r] of [[-.3, -.25, .26], [.28, .1, .19], [-.1, .42, .15], [.38, -.38, .1]]) {
+      pen.beginPath();
+      pen.arc(moon.x + dx * moon.r, moon.y + dy * moon.r, r * moon.r, 0, 7);
+      pen.fill();
+    }
+    pen.fillStyle = '#0a1a5c';
+    pen.beginPath();
+    pen.moveTo(0, line);
+    for (let x = 0; x <= w * .46; x += 14) pen.lineTo(x, line - (1 - x / (w * .46)) * h * .012 - random() * h * .004 - .5);
+    pen.lineTo(w * .46, line);
+    pen.fill();
+    for (let i = 0; i < w / 42; i++) {
+      const x = random() ** 1.4 * w * .44, warm = random() > .25 ? '255 206 110' : '255 255 255', near = .45 + random() * .5;
+      pen.fillStyle = `rgb(${warm} / ${near.toFixed(2)})`;
+      pen.fillRect(x, line - 2.4, 1.8, 1.8);
+      pen.fillStyle = `rgb(${warm} / ${(near * .26).toFixed(2)})`;
+      pen.fillRect(x, line + 1, 1.8, 2 + random() * h * .009);
     }
     for (let i = 0; i < 220; i++) { // gợn nước mảnh, càng gần càng dài
       const near = random() ** 1.6, y = line + 2 + near * (h - line);
-      pen.fillStyle = `rgb(150 205 220 / ${(.028 + random() * .035).toFixed(3)})`;
+      pen.fillStyle = `rgb(140 200 255 / ${(.05 + random() * .07).toFixed(3)})`;
       pen.fillRect(random() * w - 40, y, 20 + near * 150 * random(), .7 + near);
     }
     return back;
@@ -113,6 +145,14 @@ class Sea {
     pen.globalCompositeOperation = 'source-over';
     pen.globalAlpha = 1;
     pen.drawImage(this.back, 0, 0);
+    // Đường trăng lấp lánh trên mặt nước
+    pen.setTransform(scale, 0, 0, scale, this.moon.x * scale, Math.round(h * this.horizon) * scale);
+    pen.globalCompositeOperation = 'lighter';
+    for (let k = 0, down = 2, deep = h * (1 - this.horizon) * .92; down < deep; k++, down += 3 + down * .03) {
+      const far = down / deep, wave = Math.sin(time * 1.5 + k * 1.9), drift = Math.sin(time * .7 + k * 2.3), width = (this.moon.r * 1.3 + down * .3) * (.6 + .4 * wave), thick = 2.2 + down * .02;
+      pen.globalAlpha = .62 * (1 - far) ** 1.1 * (.7 + .3 * drift);
+      pen.drawImage(glint(MOON), -width / 2 + drift * (2 + down * .06), down - thick / 2, width, thick);
+    }
     const order = this.lights.map((light, i) => ({ light, i, ...this.spot(light, i) })).filter(p => p.x > -90 && p.x < w + 90).sort((a, b) => a.y - b.y);
     this.seen = order;
     for (const { light, i, x, y, size } of order) {
@@ -134,7 +174,7 @@ class Sea {
       pen.drawImage(glow(TINT[light.cham]), -reach / 2, -13 * size - reach / 2, reach, reach);
       pen.globalCompositeOperation = 'source-over';
       pen.globalAlpha = Math.min(1, .55 + fade) * born;
-      pen.fillStyle = '#01070c';
+      pen.fillStyle = '#030824';
       pen.scale(size, size);
       pen.fill(BOAT);
       pen.fillStyle = '#fff';
@@ -197,7 +237,7 @@ export function band(section) {
 /* ---------- Toàn màn hình ---------- */
 export async function open({ opener, cham } = {}) {
   const lesson = Number(cham) || 0;
-  const qr = lesson ? (await import('./trinh-chieu.js?v=1')).qrMarkup(lesson, 'bd-ma') : '';
+  const qr = lesson ? (await import('./trinh-chieu.js?v=3')).qrMarkup(lesson, 'bd-ma') : '';
   let all = readBoard(), lights = [], filter = 0, index = 0, playing = false, turn = 0, frameId = 0, last = 0, asked = 0;
   const stage = openStage({ className: 'bien-den', label: 'Biển đèn ký ức', opener, onKey, onClose });
   const { frame } = stage;

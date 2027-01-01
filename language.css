@@ -39,11 +39,10 @@ body.on-hero #language-picker .lang-toggle {
   border-color: rgba(255,255,255,.42);
   color: white;
   box-shadow: inset 0 1px 0 #fff3;
-  backdrop-filter: blur(10px);
 }
 #language-picker .lang-toggle:hover,
 #language-picker .lang-toggle[aria-expanded="true"] {
-  background: #103e40;
+  background: #0b1a44;
   color: white;
 }
 #language-picker svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }

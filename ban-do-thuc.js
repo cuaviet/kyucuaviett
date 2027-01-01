@@ -40,8 +40,8 @@ const STATIONS = [
   { id: 5, lat: 16.91299, lng: 107.18657 },   // Bãi biển Cửa Việt
 ];
 const FALLBACK = {
-  1: ['Cửa Việt – cửa biển của ký ức', '#a65b43'], 2: ['Dấu ấn lịch sử Cửa Việt', '#a65b43'], 3: ['Người kể chuyện Cửa Việt', '#55754c'],
-  4: ['Nhịp sống làng biển', '#55754c'], 5: ['Cửa Việt trong mắt người trẻ', '#287e87'],
+  1: ['Cửa Việt – cửa biển của ký ức', '#d92d20'], 2: ['Dấu ấn lịch sử Cửa Việt', '#d92d20'], 3: ['Người kể chuyện Cửa Việt', '#178243'],
+  4: ['Nhịp sống làng biển', '#178243'], 5: ['Cửa Việt trong mắt người trẻ', '#0a55a5'],
 };
 // Góc nhìn (độ): tilt 0 = nhìn thẳng xuống; heading 0 = nhìn về hướng Bắc.
 // Toàn cảnh: nhìn từ phía Nam lên, sông Thạch Hãn chảy ngang ra biển Đông bên phải (giống góc nhìn sa bàn).
@@ -87,36 +87,34 @@ const CSS = `
 .real-map-cesium .cesium-viewer,.real-map-cesium .cesium-widget{width:100%;height:100%}
 .real-map-cesium .cesium-widget-credits{font-size:10px;line-height:1.3}
 .real-map img{display:inline;width:auto;height:auto;max-width:none;object-fit:initial}   /* trang đặt img{width:100%}: giữ logo ghi nguồn đúng cỡ */
-.real-map-loading{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;text-align:center;color:#e7f3f1;font-size:14px;letter-spacing:.2px;
-  background:radial-gradient(ellipse at 50% 40%,#1f5d6a,#0f3a46 70%);transition:opacity .38s cubic-bezier(.22,.75,.25,1),visibility 0s linear .38s;pointer-events:none}
+.real-map-loading{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;font-size:15px;font-weight:600;
+  background:#0a55a5;transition:opacity .38s cubic-bezier(.22,.75,.25,1),visibility 0s linear .38s;pointer-events:none}
 .real-map.is-ready .real-map-loading{opacity:0;visibility:hidden}
 .real-map-shield{position:absolute;inset:0;z-index:2;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:default}
 .real-map-shield[hidden],.real-map-done[hidden],.real-map-tip[hidden]{display:none!important}
 .real-map-shield span,.real-map-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;
-  background:rgb(13 52 62/.78);color:#fff;font-size:12px;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgb(0 0 0/.18)}
+  background:#0b1a44;color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgb(0 0 0/.18)}
 .real-map-tip{z-index:5;bottom:auto;top:50%;transform:translate(-50%,-50%);white-space:normal}
 .real-map-done{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:70px;border:0;border-radius:999px;padding:10px 22px;
-  background:#14505c;color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 8px 20px rgb(13 52 62/.3)}
+  background:#ffc02e;color:#0b2238;font:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 0 #c88300}
 .map-mode{position:absolute;z-index:7;top:16px;right:16px;display:flex;align-items:center;gap:8px}
-.map-mode-switch{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgb(255 255 255/.9);
-  box-shadow:0 8px 22px rgb(13 52 62/.18),inset 0 0 0 1px rgb(255 255 255/.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.map-mode button{appearance:none;border:0;margin:0;background:transparent;color:#173d49;font:inherit;font-size:13px;font-weight:600;line-height:1;
-  min-height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:background .2s,color .2s}
+.map-mode-switch{display:flex;gap:2px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 14px 26px -14px rgb(4 20 56/.7)}
+.map-mode button{appearance:none;border:0;margin:0;background:transparent;color:#0b2238;font:inherit;font-size:clamp(13px,.74vw,16px);font-weight:600;line-height:1;
+  min-height:38px;padding:0 1.1em;border-radius:999px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:background .2s,color .2s}
 .map-mode button svg{width:16px;height:16px;flex:none}
-.map-mode-switch button[aria-pressed="true"]{background:#14505c;color:#fff}
+.map-mode-switch button[aria-pressed="true"]{background:#0a55a5;color:#fff}
 .map-mode button:disabled{opacity:.45;cursor:not-allowed}
-.map-mode button:focus-visible,.real-map-done:focus-visible{outline:2px solid #14505c;outline-offset:2px}
-.map-mode-home{width:44px;height:44px;padding:0!important;justify-content:center;background:rgb(255 255 255/.9)!important;
-  box-shadow:0 8px 22px rgb(13 52 62/.18),inset 0 0 0 1px rgb(255 255 255/.75)}
+.map-mode button:focus-visible,.real-map-done:focus-visible{outline:3px solid #ffc02e;outline-offset:2px}
+.map-mode-home{width:44px;height:44px;padding:0!important;justify-content:center;background:#fff!important;
+  box-shadow:0 14px 26px -14px rgb(4 20 56/.7)}
 .map-mode-home[hidden]{display:none!important}
 .map-mode-note{position:absolute;z-index:7;top:66px;right:16px;max-width:300px;margin:0;padding:9px 13px;border-radius:12px;
-  background:rgb(255 255 255/.94);color:#173d49;font-size:12px;line-height:1.45;box-shadow:0 8px 22px rgb(13 52 62/.18)}
+  background:#fff;color:#0b2238;font-size:13px;line-height:1.5;box-shadow:0 14px 26px -14px rgb(4 20 56/.7)}
 .map-mode-note[hidden]{display:none}
 html.real-map-on .map-caption{z-index:6}
 html.real-map-on .world-map-tools,html.real-map-on .world-map-hint,html.real-map-on .world-map-switch,html.real-map-on .map-key{display:none!important}
 @media (max-width:650px){.map-mode{top:12px;right:12px;gap:6px}.map-mode button{font-size:12px;padding:0 11px;min-height:34px}
   .map-mode-home{width:40px;height:40px}.map-mode-note{top:92px;right:12px;left:12px;max-width:none}}
-@media (prefers-reduced-transparency:reduce){.map-mode-switch,.map-mode-home{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff!important}}
 @media (prefers-reduced-motion:reduce){.real-map-loading{transition:none}}
 @media print{.map-mode,.real-map{display:none!important}}
 `;
@@ -339,7 +337,7 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
       },
       label: {
         text: shortTitle(title), font: '600 26px "Be Vietnam Pro", system-ui, sans-serif', scale: 0.5,
-        fillColor: C.Color.WHITE, showBackground: true, backgroundColor: C.Color.fromCssColorString('rgba(14,52,63,0.84)'),
+        fillColor: C.Color.WHITE, showBackground: true, backgroundColor: C.Color.fromCssColorString('rgba(11,26,68,0.94)'),
         backgroundPadding: new C.Cartesian2(16, 10), pixelOffset: new C.Cartesian2(24, -36),
         horizontalOrigin: C.HorizontalOrigin.LEFT, verticalOrigin: C.VerticalOrigin.CENTER,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,

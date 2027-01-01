@@ -13,8 +13,6 @@ body.on-hero .site-header .desktop-nav {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 body.on-hero .site-header .desktop-nav a {
   text-transform: none;
@@ -72,8 +70,6 @@ body.on-hero .site-header .brand-symbol {
   font-weight: 700;
   padding: 0 24px;
   text-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 .hero.hero-v2 .hero-actions .hero-cta .icon { width: 19px; height: 19px; color: inherit; }
 .hero.hero-v2 .hero-actions .hero-play {
@@ -83,8 +79,6 @@ body.on-hero .site-header .brand-symbol {
   padding: 0;
   gap: 11px;
   color: white;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 .hero.hero-v2 .hero-play-icon {
   width: 44px;
@@ -120,8 +114,6 @@ body.on-hero .site-header .brand-symbol {
   border: 1px solid #fffcf2;
   box-shadow: 0 2px 0 #deceb2, 0 5px 9px #0e263439, 0 24px 39px -11px #031b2fb0;
   color: var(--marine);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   transform: translate3d(calc(var(--drift-x, 0) * var(--reach)), calc(var(--drift-y, 0) * var(--reach)), var(--rise))
     rotateZ(var(--lean)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
 }
@@ -215,14 +207,7 @@ body.on-hero .site-header .brand-symbol {
   .hero.hero-v2 .hero-card-text small { font-size: 8.5px; letter-spacing: 0; }
 }
 
-/* Ghi chú và ảnh in nổi trên cảnh nền, giữ nguyên các dòng ghi nguồn. */
-html.world-3d #gallery .section-heading {
-  background: #fffdf5e8;
-  padding: clamp(16px, 2.2vw, 30px);
-  border-radius: 14px;
-  box-shadow: 0 16px 30px -22px #0e313cb3;
-}
-html.world-3d #gallery .section-heading :is(h2, p) { color: #123f49; text-shadow: none; }
+/* Ảnh in nổi trên cảnh nền, giữ nguyên các dòng ghi nguồn. */
 #gallery .new-gallery .gallery-card {
   background: #fffdf7;
   border: 1px solid #faf8ec;
@@ -301,13 +286,4 @@ html.world-3d #gallery .section-heading :is(h2, p) { color: #123f49; text-shadow
 }
 @media (max-width: 650px) {
   #passport .passport-book { translate: -12px -10px; }
-}
-html.w3d-is-night body:not(.on-hero) .site-header {
-  background: #102e45eb;
-  border-color: #c8e4f233;
-}
-html.w3d-is-night body:not(.on-hero) .site-header .desktop-nav a:not(.is-current) { color: #f6fcff; }
-html.w3d-is-night body:not(.on-hero) .site-header :is(.btn-passport, .menu-toggle) {
-  background: #edf7fc;
-  color: #123f49;
 }
