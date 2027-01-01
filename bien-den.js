@@ -3,9 +3,9 @@
  * Chỉ đọc lại những bài community.js đã lọc thông tin riêng và đang hiện trên bảng; tệp này không tự tải hay gửi gì.
  * Trong lớp: mở từ trang cuối bài chiếu, học sinh quét mã viết ở Bước 7, bài vừa đăng sáng lên ngay trên màn hình.
  */
-import { escapeHTML as esc, icon, openStage } from './man-lon.js?v=2';
+import { escapeHTML as esc, icon, openStage } from './man-lon.js?v=3';
 
-const TINT = ['#ffc02e', '#8fe0e6', '#ffb892', '#d2bdff', '#a5e8b6', '#a3cbff']; // 0: viết ở trang chủ, 1–5: màu mực của Chạm, pha sáng
+const TINT = ['#c9f6ff', '#7fc4ff', '#7df0ff', '#b9b8ff', '#8ff5d2', '#9fe0ff']; // 0: viết ở trang chủ, 1–5: màu mực của Chạm, pha sáng
 const feed = document.getElementById('community-feed');
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -55,7 +55,7 @@ function glint(color) {
   return glints.get(color);
 }
 // Thuyền câu mực nhìn ngang: thân, ca bin, cột treo đèn
-const MOON = '#ffe9a8';
+const MOON = '#d6f2ff';
 const BOAT = new Path2D('M-21-3q3 1 7 1h23l12-3-4 9q-1 3-5 3h-25q-4 0-6-3zM-8-10h13v9h-13zM-15-2v-11h1.4v11zM10-3v-16h1.5v16z');
 
 class Sea {
@@ -80,18 +80,18 @@ class Sea {
     const pen = back.getContext('2d');
     pen.scale(scale, scale);
     const sky = pen.createLinearGradient(0, 0, 0, line);
-    [[0, '#080f45'], [.55, '#15308f'], [1, '#4a66dc']].forEach(stop => sky.addColorStop(...stop));
+    [[0, '#04164e'], [.55, '#0c419f'], [1, '#48a0ee']].forEach(stop => sky.addColorStop(...stop));
     pen.fillStyle = sky;
     pen.fillRect(0, 0, w, line);
     const water = pen.createLinearGradient(0, line, 0, h);
-    [[0, '#1f5fc4'], [.14, '#103a94'], [.5, '#0a2266'], [1, '#07143f']].forEach(stop => water.addColorStop(...stop));
+    [[0, '#2a86dc'], [.14, '#0f54b4'], [.5, '#08307e'], [1, '#051b56']].forEach(stop => water.addColorStop(...stop));
     pen.fillStyle = water;
     pen.fillRect(0, line, w, h - line);
     let seed = 7;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < w * line / 1900; i++) {
       const x = random() * w, y = random() ** 1.3 * line * .95, big = random() ** 7;
-      pen.fillStyle = `rgb(${random() > .78 ? '255 226 178' : '226 238 255'} / ${(.25 + random() ** 2 * .75).toFixed(2)})`;
+      pen.fillStyle = `rgb(${random() > .78 ? '178 232 255' : '232 246 255'} / ${(.25 + random() ** 2 * .75).toFixed(2)})`;
       pen.beginPath();
       pen.arc(x, y, .35 + random() * .5 + big * 1.1, 0, 7);
       pen.fill();
@@ -99,20 +99,20 @@ class Sea {
     }
     // Trăng, và phía trái là bờ Cửa Việt với những đốm đèn nhà
     const moon = this.moon = { x: w * .8, y: line * (w < 700 ? .66 : .46), r: Math.min(line * .15, h * .045 + 8) }, halo = pen.createRadialGradient(moon.x, moon.y, moon.r, moon.x, moon.y, moon.r * 8);
-    [[0, 'rgb(255 233 168 / .5)'], [.25, 'rgb(190 190 255 / .2)'], [1, 'rgb(120 150 255 / 0)']].forEach(stop => halo.addColorStop(...stop));
+    [[0, 'rgb(214 242 255 / .62)'], [.25, 'rgb(150 214 255 / .24)'], [1, 'rgb(110 180 255 / 0)']].forEach(stop => halo.addColorStop(...stop));
     pen.fillStyle = halo;
     pen.fillRect(0, 0, w, line);
-    pen.fillStyle = '#fff4cf';
+    pen.fillStyle = '#f6fcff';
     pen.beginPath();
     pen.arc(moon.x, moon.y, moon.r, 0, 7);
     pen.fill();
-    pen.fillStyle = 'rgb(214 178 104 / .34)';
+    pen.fillStyle = 'rgb(112 166 218 / .34)';
     for (const [dx, dy, r] of [[-.3, -.25, .26], [.28, .1, .19], [-.1, .42, .15], [.38, -.38, .1]]) {
       pen.beginPath();
       pen.arc(moon.x + dx * moon.r, moon.y + dy * moon.r, r * moon.r, 0, 7);
       pen.fill();
     }
-    pen.fillStyle = '#0a1a5c';
+    pen.fillStyle = '#082a78';
     pen.beginPath();
     pen.moveTo(0, line);
     for (let x = 0; x <= w * .46; x += 14) pen.lineTo(x, line - (1 - x / (w * .46)) * h * .012 - random() * h * .004 - .5);
@@ -174,7 +174,7 @@ class Sea {
       pen.drawImage(glow(TINT[light.cham]), -reach / 2, -13 * size - reach / 2, reach, reach);
       pen.globalCompositeOperation = 'source-over';
       pen.globalAlpha = Math.min(1, .55 + fade) * born;
-      pen.fillStyle = '#030824';
+      pen.fillStyle = '#04123f';
       pen.scale(size, size);
       pen.fill(BOAT);
       pen.fillStyle = '#fff';
@@ -237,7 +237,7 @@ export function band(section) {
 /* ---------- Toàn màn hình ---------- */
 export async function open({ opener, cham } = {}) {
   const lesson = Number(cham) || 0;
-  const qr = lesson ? (await import('./trinh-chieu.js?v=3')).qrMarkup(lesson, 'bd-ma') : '';
+  const qr = lesson ? (await import('./trinh-chieu.js?v=4')).qrMarkup(lesson, 'bd-ma') : '';
   let all = readBoard(), lights = [], filter = 0, index = 0, playing = false, turn = 0, frameId = 0, last = 0, asked = 0;
   const stage = openStage({ className: 'bien-den', label: 'Biển đèn ký ức', opener, onKey, onClose });
   const { frame } = stage;

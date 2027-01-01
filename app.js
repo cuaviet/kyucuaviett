@@ -15,7 +15,7 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const two = n => String(n).padStart(2, '0');
-const routes = {1:{title:'Dấu ấn lịch sử',short:'LỊCH SỬ',color:'#d92d20'},2:{title:'Ký ức sống',short:'KÝ ỨC SỐNG',color:'#178243'},3:{title:'Cửa Việt hôm nay',short:'CỬA VIỆT HÔM NAY',color:'#0a55a5'}};
+const routes = {1:{title:'Dấu ấn lịch sử',short:'LỊCH SỬ',color:'#1f62f0'},2:{title:'Ký ức sống',short:'KÝ ỨC SỐNG',color:'#0a8f72'},3:{title:'Cửa Việt hôm nay',short:'CỬA VIỆT HÔM NAY',color:'#0a8fc4'}};
 const intro = 'Chào bạn đến với Chạm Cửa Việt. Có những vùng đất ta nhớ bằng một tấm ảnh. Có những vùng đất ta hiểu hơn qua một câu chuyện. Cửa Việt trong hành trình này là cửa biển, là ký ức lịch sử, là nhịp sống của những con người gắn bó với biển. Bạn có thể bắt đầu từ một bức ảnh, thử trả lời một câu hỏi, rồi viết lại điều khiến mình suy nghĩ. Năm điểm chạm không chỉ là năm lần dừng lại. Đó là năm cơ hội để quan sát kỹ hơn, hỏi nhiều hơn và trân trọng những điều bình dị quanh mình. Hãy chọn một điểm chạm. Câu chuyện tiếp theo đang chờ bạn.';
 const sourceUrls = {
  coast:'https://nongnghiepmoitruong.vn/ve-cua-viet-giup-cac-runner-trai-nghiem-bien-xanh-cat-trang-nang-vang-i383664.html',
@@ -79,9 +79,9 @@ function showStampAward(id, newlyEarned = false) {
   const total = points.filter(point => state.stamps[point.id]).length;
   const animate = newlyEarned && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const received = Boolean(state.stamps[id]);
-  container.innerHTML = `<div style="display:flex;align-items:center;gap:10px">${badgeMedal(id, received)}<strong>${received ? 'Đã nhận' : 'Chưa nhận'} huy hiệu Chạm ${two(id)}</strong></div>
+  container.innerHTML = `<div class="stamp-award-dau">${badgeMedal(id, received)}<strong>${received ? 'Đã nhận' : 'Chưa nhận'} huy hiệu Chạm ${two(id)}</strong></div>
     ${received ? '' : '<p>Hãy mở đủ 8 bước rồi quay lại bước này để nhận huy hiệu.</p>'}
-    <div class="stamp-award-slots">${points.map(point => `<span class="stamp-award-slot ${state.stamps[point.id] ? 'done' : ''}" role="img" aria-label="Chạm ${two(point.id)}${state.stamps[point.id] ? ', đã nhận huy hiệu' : ''}"><span aria-hidden="true" style="font:700 1.35rem/1 Georgia,serif;opacity:${state.stamps[point.id] ? 1 : 0.55}">${badgeSymbol(point.id)}</span>${state.stamps[point.id] ? `<b class="${point.id === id && animate ? 'stamp-imprint' : ''}">${icon('check')}</b>` : ''}</span>`).join('')}</div>
+    <div class="stamp-award-slots">${points.map(point => `<span class="stamp-award-slot ${state.stamps[point.id] ? 'done' : ''}" role="img" aria-label="Chạm ${two(point.id)}${state.stamps[point.id] ? ', đã nhận huy hiệu' : ''}"><span aria-hidden="true" style="font-size:1.6rem;opacity:${state.stamps[point.id] ? 1 : 0.7}">${badgeSymbol(point.id)}</span>${state.stamps[point.id] ? `<b class="${point.id === id && animate ? 'stamp-imprint' : ''}">${icon('check')}</b>` : ''}</span>`).join('')}</div>
     <p>Hộ chiếu ký ức · <b id="stamp-award-count">${animate ? total - 1 : total}/5</b></p>
     ${total === 5 ? masterBadge(total) : ''}<button class="btn btn-outline" data-action="passport">Mở Hộ chiếu ký ức</button>`;
   if (newlyEarned) container.scrollIntoView({block: 'nearest'});
@@ -94,7 +94,7 @@ function showStampAward(id, newlyEarned = false) {
 const pinSubtitles=['Nơi dòng sông gặp biển','Tư liệu và các mốc năm 1973','Lời kể của người dân','Nghề biển, lễ hội và ẩm thực','Góc nhìn và ý tưởng của bạn'];
 function renderPins(){const host=$('#map-pins');if(!host)return;const ids=filteredPoints().map(p=>p.id);host.innerHTML=points.map(p=>`<button class="map-pin ${p.id===selectedPoint?'active':''} ${ids.includes(p.id)?'':'filtered'} ${state.stamps[p.id]?'stamped':''}" style="--pin-color:${routes[p.route].color}" data-action="open-point" data-id="${p.id}" aria-haspopup="dialog" aria-controls="experience-dialog" aria-label="Chạm ${two(p.id)}: ${p.title}. ${pinSubtitles[p.id-1]}${state.stamps[p.id]?'. Đã có huy hiệu':''}" aria-pressed="${p.id===selectedPoint}" ${ids.includes(p.id)?'':'disabled'}><img class="stop-photo" src="${embeddedImages[p.image]}"${pinImageSrcset[embeddedImages[p.image]]?` srcset="${pinImageSrcset[embeddedImages[p.image]]}" sizes="100px"`:''} alt="" loading="lazy" decoding="async"><div class="stop-copy"><small>CHẠM ${two(p.id)}</small> <strong>${p.title}</strong> <em>${pinSubtitles[p.id-1]}</em></div><b class="stop-arrow">${icon('arrow')}</b></button>`).join('');}
 function renderGrid(){const list=filteredPoints();$('#point-grid').innerHTML=list.map(p=>`<button class="point-card" data-action="open-point" data-id="${p.id}" aria-label="Mở chạm ${two(p.id)}: ${p.title}"><div class="point-card-image"><img src="${embeddedImages[p.image]}" alt="" loading="lazy"><span class="point-number">${two(p.id)}</span>${state.stamps[p.id]?'<span class="point-stamp">✓ Đã chạm</span>':''}</div><p class="micro"><i class="dot" style="background:${routes[p.route].color}"></i>ĐIỂM CHẠM ${two(p.id)}</p><h3>${p.title}</h3><div class="point-card-footer"><span>8 bước trải nghiệm</span>${icon('arrow')}</div></button>`).join('');$('#results-count').textContent=`Hiển thị ${list.length} / 5 điểm chạm`;$('#empty-results').hidden=list.length>0;const searchStatus=$('#map-search-status'),query=searchQuery.trim();if(searchStatus){searchStatus.innerHTML=!query?'':list.length?`Tìm thấy <b>${list.length}</b> điểm chạm khớp “${esc(query)}”.`:`Chưa có điểm chạm nào khớp “${esc(query)}”. <button type="button" class="text-btn" data-action="reset-filter">Xem tất cả 5 điểm chạm</button>`;}}
-function renderProgress(){const count=points.filter(p=>state.stamps[p.id]).length;$$('.passport-count').forEach(e=>e.textContent=count+'/5');$('#passport-progress').textContent=count+' / 5';$('#mini-stamps').innerHTML=points.map(p=>`<span class="mini-stamp ${state.stamps[p.id]?'done':''}" title="${p.title}: ${state.stamps[p.id]?'đã hoàn thành':'chưa hoàn thành'}"><span aria-hidden="true" style="font:700 1rem/1 Georgia,serif;opacity:${state.stamps[p.id] ? 1 : 0.84}">${badgeSymbol(p.id)}</span></span>`).join('');}
+function renderProgress(){const count=points.filter(p=>state.stamps[p.id]).length;$$('.passport-count').forEach(e=>e.textContent=count+'/5');$('#passport-progress').textContent=count+' / 5';$('#mini-stamps').innerHTML=points.map(p=>`<span class="mini-stamp ${state.stamps[p.id]?'done':''}" title="${p.title}: ${state.stamps[p.id]?'đã hoàn thành':'chưa hoàn thành'}"><span aria-hidden="true" style="font-size:clamp(1.5rem,1.55vw,2.1rem);opacity:${state.stamps[p.id] ? 1 : 0.84}">${badgeSymbol(p.id)}</span></span>`).join('');}
 function applyFilter(route,resetSearch=false){resetMapFocus();filterRoute=route;if(resetSearch){searchQuery='';$('#point-search').value='';}const list=filteredPoints();if(!list.some(p=>p.id===selectedPoint))selectedPoint=list[0]?.id||0;$$('[data-action="filter"]').forEach(b=>{const active=Number(b.dataset.route)===route;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});refresh();}
 const introAudio = new Audio();
 introAudio.preload = 'none';
@@ -311,19 +311,26 @@ case 5:return quizMarkup(p,'memory');
 case 6:return `<h3>Điều gì ở lại trong bạn?</h3><p>${p.prompt}</p>`;
 case 7:{const next=points.filter(x=>x.id!==p.id).sort((a,b)=>(a.route===p.route?0:1)-(b.route===p.route?0:1)||a.id-b.id).slice(0,3);return `<h3>Câu chuyện tiếp theo là gì?</h3><p>${state.stamps[p.id]?'Bạn đã mang theo một huy hiệu mới.':'Khám phá đủ 8 bước của Chạm để nhận huy hiệu, rồi chọn chủ đề tiếp theo.'} Chọn một chủ đề để đi tiếp.</p><div class="next-points">${next.map(n=>`<button class="next-point" data-action="open-point" data-id="${n.id}"><span>${two(n.id)}</span><div><strong>${n.title}</strong><small>${routes[n.route].title}${state.stamps[n.id]?' · Đã nhận huy hiệu':''}</small></div>${icon('arrow')}</button>`).join('')}</div>`;}
 }}
+// Sáu hình dấu: mỏ neo, tia sáng, dấu trích lời, sóng, bút, ngôi sao
 function badgeSymbol(id) {
-  return ['⚓︎', '✦', '❝', '≈', '✎', '★'][id - 1];
+  const art = [
+    '<circle cx="12" cy="4.9" r="2.3"/><path d="M12 7.2V21M7.8 11h8.4M3.6 13.4c.6 4.6 3.9 7.6 8.4 7.6s7.8-3 8.4-7.6M3.6 13.4l-1.3 2.7M3.6 13.4l2.8 1.2M20.4 13.4l1.3 2.7M20.4 13.4l-2.8 1.2"/>',
+    '<path fill="currentColor" stroke="none" d="M12 1.8c.9 6 4.2 9.3 10.2 10.2-6 .9-9.3 4.2-10.2 10.2-.9-6-4.2-9.3-10.2-10.2 6-.9 9.3-4.2 10.2-10.2z"/>',
+    '<path fill="currentColor" stroke="none" d="M10.6 5.2C6.3 6.6 3.6 9.7 3.6 14v4.8h7.1v-7H7.3c.2-2.2 1.5-3.6 3.9-4.5zM20.9 5.2c-4.3 1.4-7 4.5-7 8.8v4.8H21v-7h-3.4c.2-2.2 1.5-3.6 3.9-4.5z"/>',
+    '<path d="M2 9.4c2.5-2.9 5-2.9 7.5 0s5 2.9 7.5 0c1.7-1.9 3.4-2.5 5-1.8M2 15.8c2.5-2.9 5-2.9 7.5 0s5 2.9 7.5 0c1.7-1.9 3.4-2.5 5-1.8"/>',
+    '<path d="M3.8 20.2l1.2-5L16 4.2a2.3 2.3 0 0 1 3.3 0l.5.5a2.3 2.3 0 0 1 0 3.3L8.8 19zM13.8 6.4l3.8 3.8"/>',
+    '<path fill="currentColor" stroke="none" d="M12 1.9l3.1 6.5 7.1 1-5.2 4.9 1.3 7.1L12 17.9l-6.3 3.5L7 14.3 1.8 9.4l7.1-1z"/>',
+  ][id - 1];
+  return `<svg viewBox="0 0 24 24" width="1em" height="1em" style="display:block" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`;
 }
 function badgeMedal(id, earned) {
-  const colors = ['#086f82', '#80553c', '#68518c', '#247652', '#235c9b', '#896018'];
-  const color = earned ? colors[id - 1] : '#495856';
-  return `<span aria-hidden="true" style="display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:50%;border:3px double ${color};background:radial-gradient(circle at 32% 25%,#fff,${earned ? '#f7e5ad' : '#ecefed'});color:${color};font:700 1.6rem/1 Georgia,serif;box-shadow:0 2px 4px #173e4026">${badgeSymbol(id)}</span>`;
+  return `<span class="huan-chuong ${earned ? 'done' : ''}" data-dau="${id}" aria-hidden="true">${badgeSymbol(id)}</span>`;
 }
 function masterBadge(count) {
   const earned = count === 5;
-  return `<div class="info-box" style="display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 15px;border:1px solid ${earned ? '#c69637' : '#dce4df'};border-radius:12px;background:${earned ? '#fff5d7' : '#f4f6f5'}">
+  return `<div class="info-box huy-hieu-lon ${earned ? 'done' : ''}">
     ${badgeMedal(6, earned)}
-    <div><strong>Người am hiểu Cửa Việt</strong><p style="margin:4px 0 0">${earned ? 'Đã mở khóa huy hiệu đặc biệt!' : 'Huy hiệu thứ 6 mở khóa khi bạn hoàn thành cả 5 Chạm.'}</p></div>
+    <div><strong>Người am hiểu Cửa Việt</strong><p>${earned ? 'Đã mở khóa huy hiệu đặc biệt!' : 'Huy hiệu thứ 6 mở khóa khi bạn hoàn thành cả 5 Chạm.'}</p></div>
   </div>`;
 }
 function passportMarkup(){const count=points.filter(p=>state.stamps[p.id]).length;const notes=points.filter(p=>state.notes[p.id]);return `<p>Hộ chiếu hiển thị huy hiệu và các cảm nhận riêng đã lưu trước đây. Để chia sẻ trên Bảng ký ức chung, điền biểu mẫu ở Bước 7 và tích đồng ý. Hãy bỏ thông tin nhận diện trong nội dung trước khi đăng.</p><div class="passport-stats"><div><b>${two(count)}<span> / 05 HUY HIỆU</span></b><div class="progress-track" role="progressbar" aria-label="Số điểm chạm đã hoàn thành" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="5"><div style="width:${count/5*100}%"></div></div></div><span>${count===5?'Hành trình trọn vẹn!':count?'Hành trình đang tiếp nối':'Bắt đầu từ một điểm chạm'}</span></div><div class="passport-stamps">${points.map(p=>`<button class="passport-stamp ${state.stamps[p.id]?'done':''}" data-action="open-point" data-id="${p.id}" aria-label="${p.title}, ${state.stamps[p.id]?'đã nhận huy hiệu':'chưa nhận huy hiệu'}">${badgeMedal(p.id, Boolean(state.stamps[p.id]))}<small>${p.title}</small></button>`).join('')}</div>${masterBadge(count)}<p>Hoàn thành 8 bước của mỗi Chạm để nhận 1 huy hiệu. Tiến trình lưu trên trình duyệt này.</p><button class="btn btn-primary" data-action="continue">${count===5?'Khám phá lại':'Tiếp tục hành trình'} ${icon('arrow')}</button>${count===5?'<button class="btn btn-primary" data-action="certificate">'+icon('download')+' Tải giấy ghi nhận 5 Chạm (.svg)</button>':''}<button class="btn btn-outline" data-action="download">${icon('download')} Tải nhật ký (.txt)</button><h3>Cảm nhận đã lưu <small>(${notes.length})</small></h3>${notes.length?notes.map(p=>`<div class="journal-item"><strong>CHẠM ${two(p.id)} · ${p.title}</strong><p>${esc(state.notes[p.id].text)}</p><small>${dateLabel(state.notes[p.id].at)}</small></div>`).join(''):'<p>Chưa có ghi chép riêng đã lưu trước đây. Bạn có thể chia sẻ cảm nhận ở Bước 7.</p>'}`;}
@@ -337,20 +344,20 @@ function downloadCertificate(){
   const svg=[
     "<?xml version='1.0' encoding='UTF-8'?>",
     "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='850' viewBox='0 0 1200 850' role='img' aria-label='Giấy ghi nhận hoàn thành hành trình 5 Chạm Cửa Việt'>",
-    "<rect width='1200' height='850' fill='#f8f7ef'/>",
-    "<rect x='34' y='34' width='1132' height='782' rx='22' fill='none' stroke='#176477' stroke-width='6'/>",
-    "<rect x='51' y='51' width='1098' height='748' rx='14' fill='none' stroke='#d5ba7f' stroke-width='2'/>",
-    "<path d='M145 135 Q270 83 395 135 T645 135 T895 135 T1145 135' stroke='#84b8ae' stroke-width='5' fill='none' opacity='.7'/>",
-    "<text x='600' y='202' text-anchor='middle' fill='#176477' font-family='Arial, sans-serif' font-size='28' font-weight='bold' letter-spacing='7'>CHẠM CỬA VIỆT</text>",
-    "<text x='600' y='292' text-anchor='middle' fill='#183f49' font-family='Georgia, serif' font-size='66' font-weight='bold'>GIẤY GHI NHẬN</text>",
-    "<text x='600' y='348' text-anchor='middle' fill='#57786f' font-family='Arial, sans-serif' font-size='25'>HOÀN THÀNH HÀNH TRÌNH KHÁM PHÁ</text>",
-    "<text x='600' y='427' text-anchor='middle' fill='#176477' font-family='Georgia, serif' font-size='56' font-weight='bold'>5 ĐIỂM CHẠM CỬA VIỆT</text>",
-    "<text x='600' y='501' text-anchor='middle' fill='#234b51' font-family='Arial, sans-serif' font-size='28'>Bạn đã sưu tập đủ 5 huy hiệu</text>",
-    "<text x='600' y='549' text-anchor='middle' fill='#234b51' font-family='Arial, sans-serif' font-size='24'>qua các hoạt động tìm hiểu lịch sử, văn hóa và con người Cửa Việt.</text>",
-    "<line x1='280' y1='634' x2='920' y2='634' stroke='#93aaa4' stroke-width='2'/>",
-    "<text x='600' y='620' text-anchor='middle' fill='#446b70' font-family='Arial, sans-serif' font-size='23'>Người trải nghiệm (tự ghi tên)</text>",
-    "<text x='600' y='696' text-anchor='middle' fill='#56757a' font-family='Arial, sans-serif' font-size='20'>Ngày tạo: "+issued+"</text>",
-    "<text x='600' y='757' text-anchor='middle' fill='#748988' font-family='Arial, sans-serif' font-size='17'>Ghi nhận trải nghiệm cá nhân trên thiết bị · Không phải chứng chỉ học tập chính thức</text>",
+    "<rect width='1200' height='850' fill='#f2faff'/>",
+    "<rect x='34' y='34' width='1132' height='782' rx='22' fill='none' stroke='#0a55a5' stroke-width='6'/>",
+    "<rect x='51' y='51' width='1098' height='748' rx='14' fill='none' stroke='#6cc8f7' stroke-width='2'/>",
+    "<path d='M145 135 Q270 83 395 135 T645 135 T895 135 T1145 135' stroke='#2fa4ee' stroke-width='5' fill='none' opacity='.7'/>",
+    "<text x='600' y='202' text-anchor='middle' fill='#0a55a5' font-family='Arial, sans-serif' font-size='28' font-weight='bold' letter-spacing='7'>CHẠM CỬA VIỆT</text>",
+    "<text x='600' y='292' text-anchor='middle' fill='#0b1a44' font-family='Georgia, serif' font-size='66' font-weight='bold'>GIẤY GHI NHẬN</text>",
+    "<text x='600' y='348' text-anchor='middle' fill='#2f5f8c' font-family='Arial, sans-serif' font-size='25'>HOÀN THÀNH HÀNH TRÌNH KHÁM PHÁ</text>",
+    "<text x='600' y='427' text-anchor='middle' fill='#0a55a5' font-family='Georgia, serif' font-size='56' font-weight='bold'>5 ĐIỂM CHẠM CỬA VIỆT</text>",
+    "<text x='600' y='501' text-anchor='middle' fill='#1d3c66' font-family='Arial, sans-serif' font-size='28'>Bạn đã sưu tập đủ 5 huy hiệu</text>",
+    "<text x='600' y='549' text-anchor='middle' fill='#1d3c66' font-family='Arial, sans-serif' font-size='24'>qua các hoạt động tìm hiểu lịch sử, văn hóa và con người Cửa Việt.</text>",
+    "<line x1='280' y1='634' x2='920' y2='634' stroke='#9dbfe0' stroke-width='2'/>",
+    "<text x='600' y='620' text-anchor='middle' fill='#3f648c' font-family='Arial, sans-serif' font-size='23'>Người trải nghiệm (tự ghi tên)</text>",
+    "<text x='600' y='696' text-anchor='middle' fill='#4a6a8c' font-family='Arial, sans-serif' font-size='20'>Ngày tạo: "+issued+"</text>",
+    "<text x='600' y='757' text-anchor='middle' fill='#56749a' font-family='Arial, sans-serif' font-size='17'>Ghi nhận trải nghiệm cá nhân trên thiết bị · Không phải chứng chỉ học tập chính thức</text>",
     "</svg>"
   ].join('');
   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
@@ -1172,7 +1179,7 @@ stepMarkup=function(p){
  }
  return html;
 };
-function bankMarkup(p,kind){const qs=questionBanks[p.id][kind],key=p.id+'-'+kind,answers=bankAnswers[key]||{},done=qs.filter((q,i)=>answers[i]===q.correct).length;return `<h3>${kind==='guess'?'Thử đoán xem':'Bạn nhớ gì?'}</h3><p>${kind==='guess'?'Bắt đầu bằng điều bạn biết. Mỗi câu trả lời sẽ mở thêm một điều để khám phá.':'Thử trả lời các câu hỏi để ghi nhớ điều vừa khám phá.'}</p><div class="quiz-score" aria-live="polite">Đã đúng <b>${done}/${qs.length}</b> câu ${done===qs.length?'· Hoàn thành!':''}</div>${qs.map((q,j)=>`<section class="quiz-group"><h4>${j+1}. ${esc(q.q)}</h4><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option ${answers[j]===i?(i===q.correct?'correct':'incorrect'):''}" data-action="bank-answer" data-q="${j}" data-value="${i}" data-kind="${kind}"><span>${String.fromCharCode(65+i)}</span>${esc(o)}</button>`).join('')}</div>${answers[j]!==undefined?`<div class="feedback ${answers[j]===q.correct?'':'wrong'}">${answers[j]===q.correct?'Đúng rồi! '+esc(q.explain):'Chưa đúng. Hãy thử lại hoặc đọc phần Khám phá.'}</div>`:''}</section>`).join('')}<button class="btn btn-outline" data-action="quiz-reset" data-kind="${kind}">Làm lại câu hỏi</button>`;}
+function bankMarkup(p,kind){const qs=questionBanks[p.id][kind],key=p.id+'-'+kind,answers=bankAnswers[key]||{},done=qs.filter((q,i)=>answers[i]===q.correct).length;return `<h3>${kind==='guess'?'Thử đoán xem':'Bạn nhớ gì?'}</h3><p>${kind==='guess'?'Bắt đầu bằng điều bạn biết. Mỗi câu trả lời sẽ mở thêm một điều để khám phá.':'Thử trả lời các câu hỏi để ghi nhớ điều vừa khám phá.'}</p><div class="quiz-score" aria-live="polite" style="--dat:${done/qs.length}">Đã đúng <b>${done}/${qs.length}</b> câu ${done===qs.length?'· Hoàn thành!':''}</div>${qs.map((q,j)=>`<section class="quiz-group"><h4>${j+1}. ${esc(q.q)}</h4><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option ${answers[j]===i?(i===q.correct?'correct':'incorrect'):''}" data-action="bank-answer" data-q="${j}" data-value="${i}" data-kind="${kind}"><span>${String.fromCharCode(65+i)}</span>${esc(o)}</button>`).join('')}</div>${answers[j]!==undefined?`<div class="feedback ${answers[j]===q.correct?'':'wrong'}">${answers[j]===q.correct?'Đúng rồi! '+esc(q.explain):'Chưa đúng. Hãy thử lại hoặc đọc phần Khám phá.'}</div>`:''}</section>`).join('')}<button class="btn btn-outline" data-action="quiz-reset" data-kind="${kind}">Làm lại câu hỏi</button>`;}
 let mediaUrl;
 document.addEventListener('change',e=>{if(e.target.id!=='interview-file')return;const f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);if(!f.type.startsWith('video/')){toast('Vui lòng chọn tệp video.');return;}const el=document.createElement('video');el.controls=true;el.playsInline=true;el.src=mediaUrl;el.className='local-player';$('#interview-player').replaceChildren(el);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;

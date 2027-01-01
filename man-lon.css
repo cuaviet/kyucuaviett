@@ -6,8 +6,17 @@ dialog.man-lon {
   --co: clamp(15px, min(1.4vw, 2.5vh), 44px);
   --muc: #0b2238;
   --giay: #ffffff;
-  --bien: #0b1a44;
-  --vang: #ffc02e;
+  --bien: #0a3a94;
+  --vang: #7de8ff;
+  --kinh-o: linear-gradient(160deg, rgb(226 250 255 / .3), rgb(190 235 255 / .1) 46%, rgb(150 230 255 / .2));
+  --kinh-o-vien: inset 0 1.5px 0 rgb(255 255 255 / .7), inset 0 0 0 1px rgb(214 244 255 / .26), 0 16px 28px -18px rgb(2 14 60 / .9);
+  --giot: linear-gradient(180deg, #e9fcff, #a9f0ff 26%, #5cd6fb 62%, #8cebff);
+  --giot-bong: inset 0 1.5px 0 #fff, inset 0 -4px 9px rgb(8 104 196 / .42), 0 14px 26px -12px rgb(10 130 226 / .95);
+  --nen-nuoc:
+    radial-gradient(48% 62% at 88% 0, rgb(132 230 255 / .5), rgb(132 230 255 / 0)),
+    radial-gradient(60% 70% at 0 82%, rgb(40 150 255 / .5), rgb(40 150 255 / 0)),
+    radial-gradient(60% 50% at 100% 100%, rgb(22 206 224 / .4), rgb(22 206 224 / 0)),
+    linear-gradient(170deg, #1768da, #0a4bb0 46%, #062b76);
   width: 100vw;
   height: 100dvh;
   max-width: none;
@@ -22,7 +31,7 @@ dialog.man-lon {
   color: var(--muc);
 }
 @media (max-aspect-ratio: 1/1) { dialog.man-lon { --co: clamp(15px, min(3.5vw, 1.95vh), 32px); } }
-dialog.man-lon::backdrop { background: #0b1a44; }
+dialog.man-lon::backdrop { background: #062b76; }
 .man-lon-khung {
   position: relative;
   width: 100%;
@@ -52,11 +61,12 @@ dialog.man-lon::backdrop { background: #0b1a44; }
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  transition: background .18s ease;
+  background: var(--kinh-o), rgb(8 56 150 / .36);
+  box-shadow: var(--kinh-o-vien);
+  color: #fff;
+  transition: background .18s ease, color .18s ease;
 }
-.man-lon-nut:hover { background: rgb(255 255 255 / .16); }
+.man-lon-nut:hover:enabled { background: var(--giot); color: #052b6b; }
 .man-lon-nut:disabled { opacity: .35; cursor: default; }
 .man-lon-nut svg { width: 22px; height: 22px; }
 .man-lon-khung .nut-chinh,
@@ -69,12 +79,13 @@ dialog.man-lon::backdrop { background: #0b1a44; }
   padding: .5em 1.25em;
   border: 0;
   border-radius: 999px;
-  background: #0a55a5;
-  color: #fff;
-  font-weight: 600;
+  background: var(--giot);
+  box-shadow: var(--giot-bong);
+  color: #052b6b;
+  font-weight: 700;
   line-height: 1.3;
 }
-.man-lon-khung .nut-chinh:hover { background: #0c64c2; }
-.man-lon-khung .nut-phu { background: none; box-shadow: inset 0 0 0 1.5px rgb(11 34 56 / .38); color: #0b2238; }
-.man-lon-khung .nut-phu:hover { background: rgb(11 34 56 / .07); }
+.man-lon-khung .nut-chinh:hover { background: linear-gradient(180deg, #fff, #c9f7ff 26%, #7fe2ff 62%, #b2f3ff); }
+.man-lon-khung .nut-phu { background: var(--kinh-o), rgb(8 56 150 / .3); box-shadow: var(--kinh-o-vien); color: #fff; }
+.man-lon-khung .nut-phu:hover:enabled { background: linear-gradient(160deg, rgb(240 253 255 / .5), rgb(190 235 255 / .28)), rgb(8 56 150 / .3); }
 .man-lon-khung :is(.nut-chinh, .nut-phu) svg { width: 1.25em; height: 1.25em; flex: none; }

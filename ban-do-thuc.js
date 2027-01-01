@@ -40,8 +40,8 @@ const STATIONS = [
   { id: 5, lat: 16.91299, lng: 107.18657 },   // Bãi biển Cửa Việt
 ];
 const FALLBACK = {
-  1: ['Cửa Việt – cửa biển của ký ức', '#d92d20'], 2: ['Dấu ấn lịch sử Cửa Việt', '#d92d20'], 3: ['Người kể chuyện Cửa Việt', '#178243'],
-  4: ['Nhịp sống làng biển', '#178243'], 5: ['Cửa Việt trong mắt người trẻ', '#0a55a5'],
+  1: ['Cửa Việt – cửa biển của ký ức', '#1f62f0'], 2: ['Dấu ấn lịch sử Cửa Việt', '#1f62f0'], 3: ['Người kể chuyện Cửa Việt', '#0a8f72'],
+  4: ['Nhịp sống làng biển', '#0a8f72'], 5: ['Cửa Việt trong mắt người trẻ', '#0a8fc4'],
 };
 // Góc nhìn (độ): tilt 0 = nhìn thẳng xuống; heading 0 = nhìn về hướng Bắc.
 // Toàn cảnh: nhìn từ phía Nam lên, sông Thạch Hãn chảy ngang ra biển Đông bên phải (giống góc nhìn sa bàn).
@@ -81,7 +81,7 @@ function hasWebGL2(allowSoftware) {
 }
 
 const CSS = `
-.real-map{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:inherit;background:#0f3a46}
+.real-map{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:inherit;background:#0b4f9e}
 .real-map[hidden]{display:none!important}
 .real-map gmp-map-3d,.real-map-cesium{display:block;width:100%;height:100%}
 .real-map-cesium .cesium-viewer,.real-map-cesium .cesium-widget{width:100%;height:100%}
@@ -93,24 +93,27 @@ const CSS = `
 .real-map-shield{position:absolute;inset:0;z-index:2;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:default}
 .real-map-shield[hidden],.real-map-done[hidden],.real-map-tip[hidden]{display:none!important}
 .real-map-shield span,.real-map-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;
-  background:#0b1a44;color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgb(0 0 0/.18)}
+  background:rgb(4 30 92/.9);color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgb(0 0 0/.18)}
 .real-map-tip{z-index:5;bottom:auto;top:50%;transform:translate(-50%,-50%);white-space:normal}
 .real-map-done{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:70px;border:0;border-radius:999px;padding:10px 22px;
-  background:#ffc02e;color:#0b2238;font:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 0 #c88300}
+  background:linear-gradient(180deg,#e9fcff,#a9f0ff 26%,#5cd6fb 62%,#8cebff);color:#05204b;font:inherit;font-size:14px;font-weight:700;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -10px rgb(4 34 104/.9)}
 .map-mode{position:absolute;z-index:7;top:16px;right:16px;display:flex;align-items:center;gap:8px}
-.map-mode-switch{display:flex;gap:2px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 14px 26px -14px rgb(4 20 56/.7)}
-.map-mode button{appearance:none;border:0;margin:0;background:transparent;color:#0b2238;font:inherit;font-size:clamp(13px,.74vw,16px);font-weight:600;line-height:1;
+.map-mode-switch{display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--tam-mat);-webkit-backdrop-filter:var(--tam-mo);backdrop-filter:var(--tam-mo);box-shadow:var(--tam-bong)}
+.map-mode button{appearance:none;border:0;margin:0;background:transparent;color:#fff;font:inherit;font-size:clamp(13px,.74vw,16px);font-weight:600;line-height:1;
   min-height:38px;padding:0 1.1em;border-radius:999px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:background .2s,color .2s}
 .map-mode button svg{width:16px;height:16px;flex:none}
-.map-mode-switch button[aria-pressed="true"]{background:#0a55a5;color:#fff}
+.map-mode-switch button:hover:not(:disabled,[aria-pressed="true"]){background:rgb(210 244 255/.22)}
+.map-mode-switch button[aria-pressed="true"]{background:var(--vien-mat);color:var(--muc);box-shadow:var(--vien-bong)}
 .map-mode button:disabled{opacity:.45;cursor:not-allowed}
-.map-mode button:focus-visible,.real-map-done:focus-visible{outline:3px solid #ffc02e;outline-offset:2px}
-.map-mode-home{width:44px;height:44px;padding:0!important;justify-content:center;background:#fff!important;
-  box-shadow:0 14px 26px -14px rgb(4 20 56/.7)}
+.map-mode button:focus-visible,.real-map-done:focus-visible{outline:3px solid #7de8ff;outline-offset:2px}
+.map-mode-home{width:44px;height:44px;padding:0!important;justify-content:center;background:var(--vien-mat)!important;color:var(--muc)!important;
+  box-shadow:var(--vien-bong)}
 .map-mode-home[hidden]{display:none!important}
 .map-mode-note{position:absolute;z-index:7;top:66px;right:16px;max-width:300px;margin:0;padding:9px 13px;border-radius:12px;
-  background:#fff;color:#0b2238;font-size:13px;line-height:1.5;box-shadow:0 14px 26px -14px rgb(4 20 56/.7)}
+  background:#f1fbff;color:#05204b;font-size:13px;line-height:1.5;box-shadow:0 14px 26px -14px rgb(4 20 56/.7)}
 .map-mode-note[hidden]{display:none}
+/* Đang mở bản đồ thật: tấm kính do cảnh 3D vẽ nằm khuất bên dưới, nên nút dùng kính của trình duyệt */
+html.real-map-on .map-mode-switch{background:var(--kinh-mat);-webkit-backdrop-filter:var(--kinh-mo);backdrop-filter:var(--kinh-mo);box-shadow:var(--kinh-vien),0 14px 26px -14px rgb(2 18 64/.85)}
 html.real-map-on .map-caption{z-index:6}
 html.real-map-on .world-map-tools,html.real-map-on .world-map-hint,html.real-map-on .world-map-switch,html.real-map-on .map-key{display:none!important}
 @media (max-width:650px){.map-mode{top:12px;right:12px;gap:6px}.map-mode button{font-size:12px;padding:0 11px;min-height:34px}

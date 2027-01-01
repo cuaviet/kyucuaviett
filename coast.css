@@ -150,7 +150,7 @@ body.on-hero .site-header .brand-symbol {
   aspect-ratio: 320 / 378;
   z-index: 3;
   border-radius: 50%;
-  background: url("assets/la-ban.webp") center / contain no-repeat;
+  background: url("assets/la-ban-kinh.webp") center / contain no-repeat;
   filter: drop-shadow(1px 4px 2px #1b1d1666) drop-shadow(3px 12px 11px #0d1c226b);
   transform: translate3d(calc(var(--drift-x, 0) * 22px), calc(var(--drift-y, 0) * 22px), 28px)
     rotateZ(calc(20deg + var(--drift-x, 0) * 9deg)) rotateX(calc(var(--drift-y, 0) * -10deg));

@@ -1,0 +1,334 @@
+/* CHẠM CỬA VIỆT · Cửa sổ kính (nạp sau mot-ngay.css)
+ *
+ * Mở một Chạm, một tấm ảnh, một lời giải thích: cả trang lùi đi, chỉ còn biển và sa bàn, cửa sổ là một tấm kính dày nổi trên đó.
+ *   - Máy tính có cảnh 3D: tấm kính do world3d-kinh.js vẽ ("kinh-that"), máy quay bay tới đúng Chạm đang mở ("co-cua-so").
+ *   - Điện thoại và máy không có 3D: kính là nền xanh --cua-mat.
+ * Bên trong dùng chung chất liệu với trang: ô nổi --o-mat, chỗ khoét --o-sau, nút chính --vien-mat.
+ */
+
+:root {
+  --cua-mat:
+    radial-gradient(86% 44% at 4% 0, rgb(110 214 255 / .46), rgb(60 160 255 / 0)),
+    radial-gradient(92% 46% at 100% 100%, rgb(22 206 224 / .36), rgb(22 206 224 / 0)),
+    linear-gradient(172deg, #1560c8, #0a409f 42%, #062b76);
+  --cua-bong: inset 0 1.5px 0 rgb(255 255 255 / .82), inset 1.5px 0 0 rgb(255 255 255 / .3), inset -1px 0 0 rgb(255 255 255 / .18), inset 0 -1.5px 0 rgb(190 240 255 / .42), 0 0 90px rgb(60 180 255 / .32), 0 50px 90px -30px rgb(2 8 44 / .95);
+  --chu-doc: clamp(15.5px, 11px + .34vw, 19.5px);      /* chữ đọc dài trong cửa sổ */
+  --chu-phu: #cfe9fb;                                   /* chú thích, nguồn ảnh */
+}
+
+/* ---------- Trang lùi đi ---------- */
+html.kinh-that :is(main, .footer) { transition: opacity .36s ease; }
+html.co-cua-so body > :is(main, .footer, .site-header, .mobile-bottom, .to-top, .tt-thuyen, .world3d-ui) { opacity: 0 !important; pointer-events: none; }
+html.co-cua-so #world3d .w3d-canvas { opacity: 1 !important; transition: opacity .3s ease; }
+html:has(dialog[open]) { background-color: #06245f; }   /* khe thanh cuộn bên phải */
+html.co-cua-so { background-color: #0b4aa8; }
+html.co-cua-so body { background: none; }              /* thẻ html đã có màu thì nền của body nằm đè lên cảnh 3D */
+
+/* ---------- Khung cửa sổ ---------- */
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) {
+  border: 0;
+  border-radius: var(--bo-to);
+  background: var(--cua-mat);
+  color: #eaf7ff;
+  box-shadow: var(--cua-bong);
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(190 236 255 / .55) transparent;
+  overscroll-behavior: contain;
+}
+html body :is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog)::backdrop { background: linear-gradient(160deg, rgb(8 74 168 / .74), rgb(3 22 74 / .9)); }
+/* Tính theo "kinh-that" chứ không theo "co-cua-so": lúc đang khép lại cửa sổ vẫn là tấm kính trong cảnh 3D, không chớp về nền xanh */
+html.kinh-that:not(:has(dialog.man-lon[open])) body :is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) { background: none; box-shadow: none; }
+html.kinh-that:not(:has(dialog.man-lon[open])) body :is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog)::backdrop { background: radial-gradient(75% 90% at 50% 46%, rgb(3 22 84 / 0) 52%, rgb(3 22 84 / .46)); }
+/* Phóng to ảnh ngay trong một Chạm: cửa sổ trước nhường chỗ, khỏi chồng chữ lên nhau */
+html.co-cua-so #experience-dialog[open]:has(~ #utility-dialog[open]) { opacity: 0; transition: opacity .2s ease; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tấm kính tự nở ra từ chỗ vừa bấm, nên thẻ dialog đứng yên; chữ bên trong hiện sau một nhịp */
+  @supports (overlay: auto) and (transition-behavior: allow-discrete) {
+    html.kinh-that.co-hieu-ung :is(#experience-dialog, #utility-dialog) { --station-exit: .22s; transform: none; }
+    html.kinh-that.co-hieu-ung :is(#experience-dialog, #utility-dialog)[open] { transition: none; }
+    @starting-style { html.kinh-that.co-hieu-ung :is(#experience-dialog, #utility-dialog)[open] { opacity: 1; transform: none; } }
+  }
+  html.kinh-that :is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog)[open] { animation: none; }
+  html.kinh-that :is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog)[open] > * { animation: trong-kinh .54s .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+}
+@keyframes trong-kinh { from { opacity: 0; transform: translateY(40px) scale(.97); } }
+
+:is(#experience-dialog, #utility-dialog) :is(a, button, input, textarea, summary):focus-visible, dialog.community-edit-dialog :is(button, input, textarea):focus-visible { outline: 3px solid var(--sang); outline-offset: 3px; }
+
+/* Nút tròn ở góc */
+:is(#experience-dialog .station-dialog-actions .icon-btn, #utility-dialog .utility-header .icon-btn) {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  background: var(--kinh-mat);
+  -webkit-backdrop-filter: var(--kinh-mo);
+  backdrop-filter: var(--kinh-mo);
+  color: #fff;
+  box-shadow: var(--kinh-vien), 0 12px 22px -12px rgb(2 18 64 / .9);
+}
+:is(#experience-dialog .station-dialog-actions .icon-btn, #utility-dialog .utility-header .icon-btn):hover { background: var(--vien-mat); color: var(--muc); }
+
+/* ---------- Nút và ô nhập ---------- */
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) .btn { min-height: 48px; border: 0; border-radius: 999px; font-size: clamp(14px, .84vw, 17.5px); font-weight: 700; }
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) .btn-primary:not(.community-delete-confirm) { background: var(--vien-mat); color: var(--muc); box-shadow: var(--vien-bong); }
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) .btn-primary:not(.community-delete-confirm):hover:not(:disabled) { background: linear-gradient(180deg, #fff, #c9f7ff 26%, #7fe2ff 62%, #b2f3ff); color: var(--muc); }
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) .btn-primary:disabled { background: var(--o-sau); color: #b9d9f1; box-shadow: var(--o-sau-vien); }
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) .btn-outline:not(.community-delete-confirm) { background: var(--o-mat); color: #fff; box-shadow: var(--o-vien); }
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) .btn-outline:not(.community-delete-confirm):hover:not(:disabled) { background: linear-gradient(160deg, rgb(236 252 255 / .42), rgb(190 235 255 / .22)); color: #fff; }
+
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) :is(input:not([type="checkbox"], [type="range"]), textarea) {
+  border: 0;
+  border-radius: 18px;
+  background: var(--o-sau);
+  color: #fff;
+  box-shadow: var(--o-sau-vien);
+  font-size: clamp(15px, .88vw, 18px);
+}
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) ::placeholder { color: #c3e2f8; opacity: 1; }
+/* Ô đánh dấu: lõm khi trống, thành giọt kính khi chọn */
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog, #community-board) input[type="checkbox"]:is([type], #nang-hon) {
+  appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 1px 4px 0 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--o-sau);
+  box-shadow: var(--o-sau-vien), inset 0 0 0 1.5px rgb(196 238 255 / .66);
+  cursor: pointer;
+}
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog, #community-board) input[type="checkbox"]:is([type], #nang-hon):checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.500 12.500l4.300 4.300L18.500 8' fill='none' stroke='%23052b6b' stroke-width='3.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 50% / 84% no-repeat, var(--vien-mat);
+  box-shadow: var(--vien-bong);
+}
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog, #community-board) input[type="checkbox"]:is([type], #nang-hon):focus-visible { outline: 3px solid var(--sang); outline-offset: 3px; }
+:is(#experience-dialog, #utility-dialog, dialog.community-edit-dialog) input[type="file"]::file-selector-button { margin-right: 12px; padding: .5em 1.1em; border: 0; border-radius: 999px; background: var(--vien-mat); color: var(--muc); font-weight: 700; }
+
+/* ---------- Ảnh đầu cửa sổ: gắn lọt trong tấm kính ---------- */
+#experience-dialog #experience-content { padding: var(--le); }
+#experience-dialog .experience-head { background: var(--dem); border-radius: calc(var(--bo-to) - var(--le)); }
+#experience-dialog .experience-head::after { border-radius: inherit; background: radial-gradient(126% 128% at 0 108%, rgb(4 34 100 / .92), rgb(4 38 108 / .7) 32%, rgb(4 40 112 / .34) 52%, rgb(4 40 112 / 0) 74%); box-shadow: inset 0 0 0 1px rgb(220 246 255 / .34), inset 0 1.5px 0 rgb(255 255 255 / .5); }
+#experience-dialog .experience-head .eyebrow { align-self: flex-start; padding: .38em 1em; border: 0; border-radius: 999px; background: var(--kinh-mat); -webkit-backdrop-filter: var(--kinh-mo); backdrop-filter: var(--kinh-mo); color: #fff; box-shadow: var(--kinh-vien); font-size: clamp(13px, .8vw, 17px); font-weight: 700; letter-spacing: 0; }
+#experience-dialog .experience-head h2 { color: #fff; font-weight: 600; text-shadow: 0 .02em 0 rgb(8 66 150 / .8), 0 2px 16px rgb(4 24 74 / .7); }
+#experience-dialog #experience-content > .image-source-under :is(a, small, span, .image-source-credit) { color: #e9f8ff !important; }
+#experience-dialog #experience-content > .image-source-under { margin: 0; padding: 12px clamp(14px, 1.9vw, 36px) 2px; border: 0; background: none; color: var(--chu-phu); font-size: clamp(12.5px, .68vw, 14.5px) !important; line-height: 1.5; }
+#experience-dialog .experience-layout { padding-top: 0; background: none; }
+
+/* ---------- Tám bước ---------- */
+#experience-dialog .step-nav { --step-dot: clamp(27px, 1.55vw, 34px); background: none; }
+#experience-dialog .step-nav .step-tab { border: 0; border-radius: 20px; background: none; color: #e6f6ff; box-shadow: none; font-size: clamp(13.5px, .8vw, 17px); font-weight: 600; text-shadow: none; }
+#experience-dialog .step-nav .step-tab > span { border: 1.5px solid rgb(196 236 255 / .62); background: rgb(3 30 96 / .34); color: #eafaff; font-size: 12px; box-shadow: none; }
+#experience-dialog .step-nav .step-tab:hover:not(.active) { background: rgb(206 241 255 / .2); color: #fff; }
+#experience-dialog .step-nav .step-tab.done > span { border-color: var(--sang); background: var(--sang); color: var(--muc); font-size: 0; }
+#experience-dialog .step-nav .step-tab.done > span::before { font-size: 15px; font-weight: 800; }
+#experience-dialog .step-nav .step-tab.active { --step-pad: 10px; margin-inline: 0; padding-inline: 10px 14px; border-radius: 20px; background: var(--vien-mat); color: var(--muc); box-shadow: var(--vien-bong); font-weight: 700; }
+#experience-dialog .step-nav .step-tab.active > span { border-color: var(--bien-dam); background: var(--bien-dam); color: #fff; font-size: 12px; }
+#experience-dialog .step-nav .step-tab:not(:last-child)::after { background: rgb(190 232 255 / .34); }
+#experience-dialog .step-nav .step-tab:is(.done, .active):has(+ .step-tab:is(.done, .active))::after { background: var(--sang); }
+
+/* ---------- Chữ ---------- */
+#experience-dialog .step-content { background: none; }
+#experience-dialog .step-body :is(h3, h4, h5, p, li, dt, dd, th, td, label, summary, figcaption, small, cite, strong, b, span, a) { color: inherit; }
+#experience-dialog .step-body :is(h3, h4, h5, dd, th, label, summary, strong, b) { color: #fff; }
+#experience-dialog .step-body :is(h3, h4, h5) > span { color: inherit; }
+#experience-dialog .step-body h3 { font-size: clamp(27px, 13px + 1.45vw, 50px); font-weight: 600; line-height: 1.18; letter-spacing: -.015em; }
+#experience-dialog .step-body :is(p, li) { font-size: var(--chu-doc); line-height: 1.7; }
+#experience-dialog .step-body :is(figcaption, small, cite, dt, .source-note, .station-location-source, .compare-help, .compare-help label, .community-note, .community-status, .creative-photo-tip, .creative-photo-empty, .creative-photo-status, .cham-one-discovery-note-count, .cham-one-discovery-note-status) { color: var(--chu-phu) !important; }
+#experience-dialog .step-body :is(.source-note, .community-note, .community-status, .creative-photo-empty, .creative-photo-status, .cham-one-discovery-note-count, .cham-one-discovery-note-status, .station-location-source, .compare-help, .compare-help label) { font-size: clamp(13.5px, .76vw, 16px); }
+#experience-dialog .step-body :is(.creative-photo-form .creative-photo-status, p > .text-btn) { font-size: clamp(14px, .8vw, 16.5px) !important; }
+#experience-dialog .step-body :is(.creative-photo-tip, .creative-photo-card figcaption p) { font-size: clamp(13px, .74vw, 15.5px) !important; }
+#experience-dialog .step-body figcaption { max-width: none; font-size: clamp(13px, 9.5px + .24vw, 15.5px); line-height: 1.5; text-align: left; text-wrap: pretty; }
+#experience-dialog .step-body :is(figcaption small, .image-source-credit, .photo-reference) { font-size: inherit !important; }
+#experience-dialog .step-body :is(p, li, figcaption, small, dd) a:not(.btn) { color: #fff; text-decoration: underline; text-decoration-color: rgb(125 232 255 / .75); text-underline-offset: .2em; }
+#experience-dialog .step-body :is(p, li, figcaption, small, dd) a:not(.btn):hover { color: var(--sang); }
+#experience-dialog .step-body :is(.source-link, .text-btn) { border-color: rgb(125 232 255 / .6); color: var(--sang); }
+#experience-dialog .step-body :is(.history-subheading-letter, .history-section-number) { color: var(--sang); }
+#experience-dialog .step-body .community-status[data-error="true"], #experience-dialog .step-body .creative-photo-status[data-error="true"] { color: #ffd0d8 !important; }
+
+/* ---------- Các ô kính trong bước ---------- */
+#experience-dialog .step-body :is(.quiz-group, .station-video > figure, .discovery-video, .narration-box, .station-location, .info-box, .photo-ref-pair, .cham-one-discovery-note, .interview-archive-card, .station-table, .station-topics details, .cham-five-upload-card, .timeline-entry, .stamp-award:not(:empty), .note-saved, .tl126 > figure) {
+  border: 0;
+  border-radius: 26px;
+  background: var(--o-mat);
+  color: #eaf7ff;
+  box-shadow: var(--o-vien);
+}
+#experience-dialog .step-body :is(.info-box, .photo-ref-pair, .cham-one-discovery-note, .timeline-entry, .station-topics details, .discovery-video) { padding: clamp(16px, 1.4vw, 28px); }
+#experience-dialog .step-body :is(.station-video > figure, .interview-archive-card, .tl126 > figure) { padding: clamp(8px, .7vw, 14px); }
+#experience-dialog .step-body :is(.station-video > figure, .interview-archive-card, .tl126 > figure) figcaption { padding: 10px 8px 6px; }
+#experience-dialog .step-body :is(.info-box, .photo-ref-pair) p { font-size: clamp(14.5px, 11px + .28vw, 18px); }
+#experience-dialog .step-body .timeline-entry { position: relative; margin-block: 14px; }
+#experience-dialog .step-body .timeline-entry::before { content: ''; position: absolute; left: 0; top: 22px; bottom: 22px; width: 5px; border-radius: 0 5px 5px 0; background: linear-gradient(180deg, var(--sang), #2fa8ff); }
+#experience-dialog .step-body .cham-five-upload-card :is(.creative-photo-area, .creative-photo-form) { border: 0; background: none; box-shadow: none; }
+#experience-dialog .step-body .cham-five-upload-number { background: var(--vien-mat); color: var(--muc); }
+#experience-dialog .step-body :is(.creative-photo-card, .community-entry) { border: 0; border-radius: 20px; background: var(--o-mat); color: #fff; box-shadow: var(--o-vien); }
+#experience-dialog .step-body .community-touch-recent { border-color: rgb(190 235 255 / .3); }
+#experience-dialog .step-body .community-touch :is(h4, .community-touch-recent h4) { font-size: clamp(18px, 1.16vw, 25px); }
+#experience-dialog .step-body .note-form label:not(.community-accept) { margin: 20px 0 9px; font-size: clamp(15px, .86vw, 18px); font-weight: 700; }
+#experience-dialog .step-body .note-form textarea { min-height: 150px; padding: 16px 20px; line-height: 1.6; }
+#experience-dialog .step-body .note-form input:not([type="checkbox"]) { min-height: 56px; padding: 12px 20px; }
+#experience-dialog .step-body :is(.note-form .community-accept, .creative-photo-consent) { align-items: center; gap: 10px; margin: 18px 0 6px; font-size: clamp(14.5px, .84vw, 17.5px); font-weight: 500; line-height: 1.5; }
+#experience-dialog .step-body :is(.note-form, .creative-photo-form) .btn { min-height: 52px; margin-top: 16px; padding-inline: 1.8em; font-size: clamp(15px, .88vw, 18px); }
+#experience-dialog .step-body .community-touch-tag { border: 0; background: rgb(125 232 255 / .2); color: #fff; }
+#experience-dialog .step-body .station-source { border-color: rgb(190 235 255 / .3); }
+#experience-dialog .step-body .read-prompt { padding: 14px 22px; border: 0; border-radius: 22px; background: linear-gradient(100deg, rgb(125 232 255 / .3), rgb(125 232 255 / .08)); color: #fff; box-shadow: inset 5px 0 0 var(--sang), inset 0 1px 0 rgb(255 255 255 / .34); font-size: var(--chu-doc); }
+
+/* Câu hỏi */
+#experience-dialog .step-body .quiz-score { margin: 20px 0 24px; padding: 0; border: 0; background: none; color: #fff; box-shadow: none; font-size: var(--chu-doc); font-weight: 600; }
+#experience-dialog .step-body .quiz-score::after { content: ''; display: block; height: 14px; margin-top: 10px; border-radius: 99px; background: linear-gradient(180deg, #e9fcff, #7de8ff 40%, #35b4f6) 0 0 / calc(var(--dat, 0) * 100%) 100% no-repeat, var(--o-sau); box-shadow: var(--o-sau-vien); }
+#experience-dialog .step-body .quiz-group { padding: clamp(18px, 1.7vw, 34px); }
+#experience-dialog .step-body .quiz-group h4 { margin: 0 0 16px; font-size: clamp(16.5px, 1.02vw, 22px); font-weight: 700; }
+#experience-dialog .step-body .quiz-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr)); gap: 12px; margin: 0; }
+#experience-dialog .step-body .quiz-option { min-height: 60px; gap: 14px; padding: 8px 20px 8px 8px; border: 0; border-radius: 30px; background: linear-gradient(168deg, rgb(226 250 255 / .28), rgb(190 235 255 / .1) 50%, rgb(150 230 255 / .18)); color: #fff; box-shadow: var(--o-vien); font-size: clamp(15px, 11px + .3vw, 18.5px); font-weight: 500; line-height: 1.4; transition: background .2s ease, translate .3s var(--em); }
+#experience-dialog .step-body .quiz-option > span { width: 44px; height: 44px; background: var(--vien-mat); color: var(--bien-dam); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px rgb(8 104 196 / .4); font: 700 17px/1 'Playfair Display', Georgia, serif; }
+#experience-dialog .step-body .quiz-option:hover:not(.correct, .incorrect) { background: linear-gradient(168deg, rgb(240 253 255 / .46), rgb(190 240 255 / .26)); translate: 0 -2px; }
+#experience-dialog .step-body .quiz-option.correct { background: linear-gradient(168deg, rgb(150 255 222 / .5), rgb(24 196 150 / .44)); box-shadow: var(--o-vien), inset 0 0 0 2px #7ff5cf; font-weight: 700; }
+#experience-dialog .step-body .quiz-option.correct > span { background: linear-gradient(180deg, #eafff7, #7ff0c8 60%, #a5f8dc); color: #064a35; }
+#experience-dialog .step-body .quiz-option.incorrect { background: linear-gradient(168deg, rgb(255 176 196 / .42), rgb(214 40 92 / .5)); box-shadow: var(--o-vien), inset 0 0 0 2px #ffb1c2; }
+#experience-dialog .step-body .quiz-option.incorrect > span { background: linear-gradient(180deg, #fff1f4, #ffb7c6); color: #8c1237; }
+#experience-dialog .step-body .feedback { margin-top: 14px; padding: 13px 20px; border: 0; border-radius: 20px; background: rgb(18 176 132 / .42); color: #fff; box-shadow: inset 0 0 0 1px rgb(140 255 218 / .6); font-size: clamp(14.5px, .84vw, 18px); font-weight: 500; }
+#experience-dialog .step-body .feedback.wrong { background: rgb(190 32 82 / .5); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 184 200 / .6); }
+
+/* So sánh hai ảnh */
+#experience-dialog .step-body .compare-wrap { width: 100%; max-width: none; height: clamp(240px, 27vw, 620px); margin-inline: 0; border-radius: 28px; background: var(--dem); box-shadow: 0 0 0 1px rgb(220 246 255 / .4), 0 0 0 9px rgb(214 244 255 / .15), 0 30px 40px -26px rgb(2 8 50 / .95); }
+#experience-dialog .step-body .compare-label { padding: 7px 16px; border: 0; border-radius: 999px; background: linear-gradient(168deg, rgb(220 249 255 / .3), rgb(130 210 255 / .06) 42%, rgb(110 215 255 / .16)), rgb(5 48 134 / .74); color: #fff; box-shadow: var(--kinh-vien); font-size: 14px; font-weight: 600; }
+#experience-dialog .step-body .compare-handle { width: 3px; background: linear-gradient(180deg, rgb(255 255 255 / .5), #fff 30%, #fff 70%, rgb(255 255 255 / .5)); }
+#experience-dialog .step-body .compare-handle::after { border: 0; background: var(--vien-mat); color: var(--muc); box-shadow: var(--vien-bong), 0 8px 18px -4px rgb(4 20 56 / .7); }
+#experience-dialog .step-body .compare-help { margin-top: 20px; }
+
+/* Ảnh, phim, bảng */
+#step-panel :is(.station-gallery, .tl126-grid, .station-table--photos, .interview-photo-grid, .station-monument) img, #step-panel .creative-photo-card > img, #step-panel .interview-photo-grid--archive .interview-archive-card > a { background: rgb(3 24 84 / .46); }
+#experience-dialog .step-body :is(.station-gallery, .station-topic-photos, .station-monument, .interview-photo-grid) img { border-radius: 22px; }
+#experience-dialog .step-body .station-panorama { max-width: none; aspect-ratio: 2 / 1; margin-inline: 0; border-radius: 26px; background: rgb(3 24 84 / .46); box-shadow: 0 0 0 1px rgb(220 246 255 / .36); }
+/* Ảnh và video mở đầu một Chạm chạy hết cột chữ, viền kính giống khung so sánh */
+#experience-dialog .step-body .station-yt { max-width: none; }
+#experience-dialog .step-body > .station-monument > a > img { width: 100%; max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover !important; object-position: 50% 20%; }
+#experience-dialog .step-body :is(.station-yt > .yt-facade, .station-monument > .station-panorama), #experience-dialog .step-body > .station-monument > a > img { border-radius: 26px; box-shadow: 0 0 0 1px rgb(220 246 255 / .4), 0 0 0 9px rgb(214 244 255 / .15), 0 30px 40px -26px rgb(2 8 50 / .95); }
+#experience-dialog .step-body :is(.station-video video, .station-body > video, .yt-facade) { border-radius: 20px; outline: 0; }
+#experience-dialog .step-body :is(.station-table th, .station-table td) { border-color: rgb(190 235 255 / .24); background: none; }
+#experience-dialog .step-body .station-table thead th { background: rgb(125 232 255 / .14); }
+#experience-dialog .step-body .station-coordinates > div { padding: 12px 18px; border: 0; border-radius: 18px; background: var(--o-sau); box-shadow: var(--o-sau-vien); }
+#experience-dialog .step-body .station-coordinates dd { font-size: clamp(16px, 1.05vw, 22px); }
+
+/* Mục lục, thôn, điểm kế tiếp */
+#experience-dialog .step-body .station-reading-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: 10px; margin-bottom: 1.6em; }
+#experience-dialog .step-body :is(.station-reading-index button, .history-place-button) { min-height: 56px; padding: 11px 20px; border: 0; border-radius: 20px; background: var(--o-mat); color: #fff; box-shadow: var(--o-vien); font-size: clamp(14.5px, .84vw, 17.5px); font-weight: 700; line-height: 1.35; text-align: left; transition: background .2s ease; }
+#experience-dialog .step-body :is(.station-reading-index button, .history-place-button):is(:hover, :focus-visible) { background: var(--vien-mat); color: var(--muc); }
+#experience-dialog .step-body :is(.station-reading-index button, .history-place-button):is(:hover, :focus-visible) :is(span, .icon) { color: var(--muc); }
+#experience-dialog .step-body .history-place-button .icon { color: var(--sang); }
+#experience-dialog .step-body .history-reading .history-subheading { color: #fff; }
+#experience-dialog .step-body .next-points { gap: 12px; }
+#experience-dialog .step-body .next-point { padding: 12px 22px 12px 12px; gap: 16px; border: 0; border-radius: 32px; background: var(--o-mat); color: #fff; box-shadow: var(--o-vien); transition: background .2s ease, translate .35s var(--em); }
+#experience-dialog .step-body .next-point:hover { background: linear-gradient(160deg, rgb(236 252 255 / .42), rgb(190 235 255 / .22)); translate: 8px 0; }
+#experience-dialog .step-body .next-point > span:first-child { width: 46px; height: 46px; background: var(--vien-mat); color: var(--muc); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px rgb(8 104 196 / .4); font-size: 15.5px; font-weight: 800; }
+#experience-dialog .step-body .next-point strong { font-size: clamp(16px, 1vw, 21px); font-weight: 700; }
+#experience-dialog .step-body .next-point small { color: var(--chu-phu); font-size: 14.5px; }
+
+/* Huy hiệu: mặt kính tròn khắc hình dấu */
+.huan-chuong { flex: none; display: grid; place-items: center; width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--o-sau); color: #d3f0ff; box-shadow: var(--o-sau-vien), inset 0 0 0 1.5px rgb(190 236 255 / .36); font-size: 1.8rem; }
+.huan-chuong.done { background: radial-gradient(58% 42% at 36% 20%, #fff, rgb(255 255 255 / 0)), linear-gradient(170deg, #eafcff, #a6eeff 44%, #55c6f8 78%, #93e9ff); color: var(--mau-dau, #0b5fd6); box-shadow: inset 0 0 0 4px rgb(255 255 255 / .5), inset 0 -6px 12px rgb(8 104 196 / .42), 0 14px 24px -12px rgb(2 18 64 / .95); }
+.huan-chuong[data-dau="2"] { --mau-dau: #0678a8; }
+.huan-chuong[data-dau="3"] { --mau-dau: #4338c4; }
+.huan-chuong[data-dau="4"] { --mau-dau: #087a5c; }
+.huan-chuong[data-dau="5"] { --mau-dau: #0a6f8c; }
+.huan-chuong[data-dau="6"] { --mau-dau: #0a3fa6; }
+#experience-dialog .step-body .stamp-award-dau { display: flex; align-items: center; gap: 16px; }
+#experience-dialog .step-body .stamp-award-dau strong { font-size: clamp(17px, 1.06vw, 23px); }
+:is(#experience-dialog .step-body, #utility-dialog #utility-content) .huy-hieu-lon { display: flex; align-items: center; gap: 18px; margin: 18px 0; padding: 16px 22px 16px 16px; }
+:is(#experience-dialog .step-body, #utility-dialog #utility-content) .huy-hieu-lon p { margin: 4px 0 0; }
+:is(#experience-dialog .step-body, #utility-dialog #utility-content) .huy-hieu-lon.done { background: linear-gradient(150deg, rgb(190 247 255 / .44), rgb(125 232 255 / .18)); box-shadow: var(--o-vien), inset 0 0 0 1.5px rgb(150 240 255 / .8), 0 0 46px -8px rgb(125 232 255 / .6); }
+#experience-dialog .step-body .stamp-award:not(:empty) { padding: clamp(18px, 1.6vw, 32px); }
+#experience-dialog .step-body .stamp-award-slots { gap: 12px; }
+#experience-dialog .step-body .stamp-award-slot { width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--o-sau); color: #d3f0ff; box-shadow: var(--o-sau-vien); }
+#experience-dialog .step-body .stamp-award-slot > span { color: inherit; }
+#experience-dialog .step-body .stamp-award-slot.done { background: var(--vien-mat); color: var(--bien-dam); box-shadow: var(--vien-bong); }
+#experience-dialog .step-body .stamp-award-slot b { right: -4px; bottom: -4px; width: 22px; height: 22px; background: var(--bien-dam); color: #fff; }
+
+/* ---------- Thanh chuyển bước: viên kính nổi ---------- */
+#experience-dialog .step-footer { border: 0; background: linear-gradient(168deg, rgb(220 249 255 / .3), rgb(130 210 255 / .08) 42%, rgb(110 215 255 / .16)), rgb(8 60 156 / .58); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: var(--kinh-vien), 0 18px 30px -16px rgb(2 18 64 / .9); }
+#experience-dialog .step-footer > span { color: #e6f6ff; font-size: 15px; font-weight: 600; }
+
+@media (width > 800px) {
+  dialog#experience-dialog { width: min(1640px, 100vw - clamp(24px, 4vw, 110px)); height: min(95dvh, 1320px); max-width: none; max-height: none; }
+  #experience-dialog #experience-content { display: flex; flex-direction: column; min-height: 100%; }
+  #experience-dialog .experience-head { flex: none; min-height: clamp(210px, 33vh, 400px); padding: clamp(22px, 2.2vw, 44px); transition: min-height .7s var(--em); }
+  #experience-dialog .experience-head h2 { font-size: clamp(32px, 12px + 2.6vw, 80px); line-height: 1.08; transition: font-size .7s var(--em); }
+  /* Từ bước 2 trở đi ảnh đầu thấp lại, nhường chỗ cho nội dung */
+  #experience-dialog #experience-content:has(.step-tab[data-step="0"]:not(.active)) .experience-head { min-height: clamp(128px, 15.5vh, 190px); padding-block: clamp(14px, 1.2vw, 24px); }
+  #experience-dialog #experience-content:has(.step-tab[data-step="0"]:not(.active)) .experience-head h2 { font-size: clamp(28px, 12px + 1.5vw, 52px); }
+  #experience-dialog .experience-layout { flex: 1; grid-template-columns: clamp(232px, 16.5vw, 334px) minmax(0, 1fr); margin-top: var(--le); }
+  #experience-dialog .experience-layout::before { border: 0; border-radius: calc(var(--bo-to) - var(--le)); background: var(--o-sau); box-shadow: var(--o-sau-vien); }
+  #experience-dialog .step-nav { --step-nav-inline: clamp(10px, .8vw, 18px); top: 0; gap: 6px; margin: 0; padding: clamp(14px, 1.2vw, 24px) var(--step-nav-inline); }
+  #experience-dialog .step-nav .step-tab { min-height: clamp(46px, 2.7vw, 58px); gap: 12px; }
+  #experience-dialog .step-content { display: flex; flex-direction: column; padding: clamp(16px, 1.5vw, 32px) clamp(56px, 4vw, 92px) 0 clamp(26px, 3vw, 68px); }
+  #experience-dialog .step-body { flex: 1; max-width: 1160px; padding-bottom: clamp(24px, 2.4vw, 46px); }
+  #experience-dialog .desktop-step-count { display: none; }
+  #experience-dialog .step-body :is(p, li) { max-width: 76ch; }
+  #experience-dialog .step-footer { position: sticky; bottom: clamp(8px, .8vw, 16px); z-index: 3; max-width: 1160px; margin: 0; padding: 9px 9px 9px 26px; border-radius: 999px; }
+  #experience-dialog .step-footer .btn { min-height: 50px; padding-inline: 1.7em; }
+}
+
+/* Điện thoại: tên bước và hai nút chuyển bước chạy sát hai mép cửa sổ */
+@media (max-width: 800px) {
+  #experience-dialog #experience-content { padding: 0; }
+  #experience-dialog .experience-head { border-radius: 0; }
+  #experience-dialog #experience-content > .image-source-under { padding: 10px 20px; }
+  #experience-dialog .mobile-step-bar { margin: -10px -20px 20px; padding: 12px 64px 12px 20px; background: linear-gradient(180deg, #1a67d2, #1254b8); color: #fff; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .5), 0 10px 20px -14px rgb(2 18 64 / .9); }
+  #experience-dialog .mobile-step-bar::after { height: 4px; background: linear-gradient(90deg, #38b6ff, var(--sang)); }
+  #experience-dialog .mobile-step-title { color: #fff; }
+  #experience-dialog .mobile-step-picker > summary { color: var(--sang); }
+  #experience-dialog .mobile-step-picker > nav { margin-right: -44px; padding: 8px; border: 0; border-radius: 22px; background: linear-gradient(170deg, #1a67d2, #0b419f); box-shadow: var(--kinh-vien), 0 24px 40px -18px rgb(2 12 50 / .95); }
+  #experience-dialog .mobile-step-picker > nav button { border: 0; background: rgb(206 241 255 / .14); color: #fff; }
+  #experience-dialog .mobile-step-picker > nav button[aria-current="step"] { background: var(--vien-mat); color: var(--muc); }
+  #experience-dialog .step-content .step-footer { margin-inline: -20px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 0; background: linear-gradient(180deg, #11509f, #0c3f92); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1.5px 0 rgb(200 242 255 / .5); }
+}
+
+/* ---------- Cửa sổ nhỏ: lời đọc, ảnh lớn, mẫu viết ---------- */
+dialog#utility-dialog { width: min(880px, 100vw - 24px); max-width: none; max-height: 92dvh; padding: 0 clamp(18px, 2.8vw, 58px) clamp(22px, 2.8vw, 54px); }
+dialog#utility-dialog:has(#utility-content > img, #utility-content > figure img) { width: min(1180px, 100vw - 24px); padding-inline: clamp(12px, 1.5vw, 32px); }
+#utility-dialog .utility-header { position: sticky; top: 0; z-index: 2; justify-content: flex-end; height: 0; margin: 0; padding: 0; background: none; }
+#utility-dialog .utility-header .icon-btn { translate: clamp(6px, 1.6vw, 34px) calc(50% + clamp(12px, 1vw, 20px)); }
+#utility-dialog .utility-header .eyebrow { display: none; }
+/* Xem một bức ảnh: tấm kính ôm vừa khít ảnh, không chừa dải trống hai bên */
+dialog#utility-dialog:has(#utility-content > img.full-photo) { width: fit-content; min-width: min(560px, 100vw - 24px); max-width: min(1560px, 100vw - 24px); }
+dialog#utility-dialog:has(#utility-content > img.full-photo) .utility-header .icon-btn { translate: clamp(0px, .3vw, 7px) calc(50% + clamp(6px, .7vw, 15px)); }
+#utility-dialog #utility-content > img.full-photo { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(92dvh - clamp(168px, 11.4vw, 262px)); margin: 0 auto; }
+#utility-dialog #utility-content:has(> img.full-photo) > :is(h2, p) { width: 0; min-width: 100%; }
+#utility-dialog #utility-content:has(> img.full-photo) > p { margin: 14px 0 0; }
+#utility-dialog #utility-content { padding-top: clamp(24px, 2.4vw, 48px); }
+#utility-dialog #utility-content :is(h2, h3, h4, strong, b, label) { color: #fff; }
+#utility-dialog #utility-content h2 { margin-top: 0; padding-right: 56px; font-size: clamp(27px, 13px + 1.35vw, 46px); font-weight: 600; line-height: 1.15; }
+#utility-dialog #utility-content h3 { font-size: clamp(19px, 1.2vw, 26px); }
+#utility-dialog #utility-content :is(p, li, label, small, figcaption) { color: #eaf7ff; font-size: var(--chu-doc); line-height: 1.7; }
+#utility-dialog #utility-content :is(small, figcaption, .image-source-credit, .source-note) { color: var(--chu-phu); font-size: clamp(13px, 9.5px + .24vw, 15.5px) !important; }
+#utility-dialog #utility-content label { font-weight: 700; }
+#utility-dialog #utility-content :is(p, li, small, figcaption) a:not(.btn) { color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgb(125 232 255 / .75); text-underline-offset: .2em; }
+#utility-dialog #utility-content :is(p, li, small, figcaption) a:not(.btn):hover { color: var(--sang); }
+#utility-dialog #utility-content :is(.info-box, .narration-text, .passport-stats, .passport-stamp) { padding: clamp(16px, 1.4vw, 28px); border: 0; border-radius: 26px; background: var(--o-mat); color: #fff; box-shadow: var(--o-vien); }
+#utility-dialog #utility-content > img { border-radius: 24px; background: rgb(3 24 84 / .46); box-shadow: 0 0 0 1px rgb(220 246 255 / .4), 0 30px 40px -26px rgb(2 8 50 / .95); }
+#utility-dialog #utility-content hr { border-color: rgb(190 235 255 / .3); }
+#utility-dialog .btn ~ p, #utility-dialog .creative-actions + p { margin-top: 14px; }
+
+/* Sửa, xoá bài viết của mình */
+dialog.community-edit-dialog { width: min(700px, 100vw - 24px); padding: clamp(20px, 2vw, 42px); }
+dialog.community-edit-dialog .community-edit-form { gap: 14px; padding: 0; }
+dialog.community-edit-dialog :is(h2, h3, label) { color: #fff; }
+dialog.community-edit-dialog h3 { font: 600 clamp(25px, 1.9vw, 44px)/1.22 'Playfair Display', Georgia, serif; }
+dialog.community-edit-dialog .community-edit-form p { margin: 0; color: #eaf7ff; font-size: var(--chu-doc); line-height: 1.6; }
+dialog.community-edit-dialog .community-edit-form label:not(.community-accept) { margin: 8px 0 -4px; font-size: clamp(15px, .86vw, 18px); font-weight: 700; }
+dialog.community-edit-dialog .community-edit-form :is(input:not([type="checkbox"]), textarea) { padding: 14px 20px; font-size: clamp(15px, .86vw, 18px); }
+dialog.community-edit-dialog .community-edit-form .community-accept { display: flex; align-items: center; gap: 12px; margin: 4px 0; font-size: clamp(14.5px, .84vw, 17.5px); font-weight: 500; line-height: 1.5; }
+dialog.community-edit-dialog .community-edit-form .community-accept input { flex: none; margin: 0; }
+dialog.community-edit-dialog .community-edit-form .community-edit-status { min-height: 1.5em; font-size: clamp(14px, .8vw, 16.5px); font-weight: 600; }
+dialog.community-edit-dialog .community-edit-form .community-edit-status[data-error="true"] { color: #ffd0da; }
+dialog.community-edit-dialog .community-edit-form .community-edit-status:empty { min-height: 0; }
+dialog.community-edit-dialog .community-edit-form .community-delete-preview { margin: 4px 0; padding: 16px 22px; border: 0; border-radius: 22px; background: var(--o-sau); color: #fff; box-shadow: var(--o-sau-vien), inset 5px 0 0 var(--sang); }
+dialog.community-edit-dialog .community-delete-confirm { background: linear-gradient(180deg, #ff8fa8, #d42a5c 60%, #b81f4e) !important; border: 0 !important; color: #fff !important; }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --cua-mat: #0a3f97; }
+  #experience-dialog .step-footer { background: #0c3f92; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
