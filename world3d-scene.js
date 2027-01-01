@@ -2010,12 +2010,15 @@ export async function createWorld(opts = {}) {
   const cur = {}, goal = {}, shotA = {}, shotB = {}, flyShot = {};
   let firstFrame = true, layoutDirty = true, activeShots = [], mapWeight = 0, showWeight = 0;
   let mapBounds = null, mapAnimating = false, qualityScale = 1;
+  let softBackdrop = false;      // sa bàn đang làm nền mờ sau nội dung: vẽ ở độ nét thấp hơn
+  let quietUntil = 0;            // một cảnh 3D phía trước đang diễn (hieu-ung.js): nền đi chậm lại tới lúc này
+  document.addEventListener('cv:dang-dien', event => { quietUntil = performance.now() + (event.detail || 0); });
   const fly = { id: 0, weight: 0, goal: 0 };
   const tmp = new THREE.Vector3();
 
   function resizeBuffer() {
     const baseRatio = Math.min(Q.dpr, Math.sqrt(Q.pixelBudget / (view.w * view.h)));
-    renderer.setDrawingBufferSize(view.w, view.h, baseRatio * qualityScale);
+    renderer.setDrawingBufferSize(view.w, view.h, baseRatio * qualityScale * (softBackdrop ? 0.62 : 1));
     renderDirty = true;
   }
 
@@ -2855,6 +2858,7 @@ export async function createWorld(opts = {}) {
   function startFilm(script) {
     film = script;
     filmSlow = 0;
+    softBackdrop = false;
     filmScale = qualityScale;
     trial.frames = trial.rounds = 0;
     film.tuned = false;
@@ -2949,7 +2953,11 @@ export async function createWorld(opts = {}) {
       setGlassBusy(false);
       return;
     }
-    if (closing && lastRender && now - lastRender < 28) {
+    // Sa bàn chỉ làm nền mờ sau nội dung (không phải khung bản đồ hay phần kết): vẽ nửa nhịp là đủ,
+    // nhường sức máy cho chữ và các cảnh 3D phía trước (hieu-ung.js)
+    const backdrop = ready && mapWeight < 0.3 && showWeight < 0.5 && !tour.active && fly.weight < 0.01;
+    if (softBackdrop !== backdrop && !film) { softBackdrop = backdrop; resizeBuffer(); }
+    if ((closing || backdrop) && lastRender && now - lastRender < (backdrop && now < quietUntil ? 120 : 28)) {
       rafId = requestAnimationFrame(frame);
       return;
     }
@@ -2972,7 +2980,7 @@ export async function createWorld(opts = {}) {
     if (moving || ambientFrame || renderDirty || (sunMoved && intro.state !== 'playing')) {
       if (!reduceMotion.matches && (ambient || moving)) time += Math.min(0.1, (now - (lastRender || now)) / 1000);
       render(now, moving);
-      if (moving && !closing) watchSpeed(now); else prevRenderAt = 0;
+      if (moving && !closing && !backdrop) watchSpeed(now); else prevRenderAt = 0;
     }
     if (moving || ambient) rafId = requestAnimationFrame(frame);
   }

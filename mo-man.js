@@ -301,14 +301,29 @@
       else if (p > .93) glide(() => to + 2);        // chỉ nhích nhẹ: ở lại bản đồ
       else glide(() => 0);
     };
-    const later = () => { clearTimeout(rest); if (!ride && scrollY > from && scrollY < to) rest = setTimeout(settle, 380); };
+    // Chờ trang dừng thật rồi mới diễn nốt. Máy chậm có thể ngắt quãng giữa lúc trình duyệt còn đang cuộn tới phần khác,
+    // nên phải đợi báo "cuộn xong"; trình duyệt chưa có báo này thì đợi lâu hơn và xem trang có còn nhích không.
+    const hasEnd = 'onscrollend' in window;
+    let leaving = 0;
+    const later = ended => {
+      clearTimeout(rest);
+      if (ride || scrollY <= from || scrollY >= to || (hasEnd && !ended)) return;
+      rest = setTimeout(() => {
+        const y = scrollY;
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (Math.abs(scrollY - y) < 1 && performance.now() > leaving) settle(); }));
+      }, hasEnd ? 260 : 620);
+    };
+    addEventListener('scrollend', () => later(true));
+    document.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"], [data-action="top"]')) leaving = performance.now() + 2500; // đang đi tới phần khác
+    }, true);
     addEventListener('scroll', () => {
       if (scrollY !== lastY) goingDown = scrollY > lastY;
       lastY = scrollY;
-      later();
+      later(false);
     }, { passive: true });
     addEventListener('touchstart', () => { held = true; }, { passive: true });
-    for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { held = false; later(); }, { passive: true });
+    for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { held = false; later(true); }, { passive: true });
   }
 
   /* Gợn nước theo ngón tay */

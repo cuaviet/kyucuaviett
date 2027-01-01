@@ -11,7 +11,7 @@ import { icon, passportBook, style } from './man-lon.js?v=1';
 
 const doors = {
   async 'trinh-chieu'(button) {
-    const [show] = await Promise.all([import('./trinh-chieu.js?v=1'), style('man-lon.css?v=1'), style('trinh-chieu.css?v=1')]);
+    const [show] = await Promise.all([import('./trinh-chieu.js?v=2'), style('man-lon.css?v=1'), style('trinh-chieu.css?v=1')]);
     if (typeof stopNarration === 'function') stopNarration();
     if (typeof pauseStationVideos === 'function') pauseStationVideos();
     show.open({ opener: button, cham: button?.dataset.cham });
@@ -170,8 +170,24 @@ window.awardStamp = id => {
 };
 window.showStampAward = (id, justNow) => {
   plainAward(id, justNow);
+  if (justNow) document.dispatchEvent(new Event('cv:huy-hieu')); // hieu-ung.js tung giấy màu
   if (state.stamps[id]) loadPassport().then(book => book.award(id, justNow)).catch(() => {});
 };
+
+// Thẻ để mở từ lâu, lúc quay lại mà web đã có bản mới thì tự tải lại, để không ai xem nhầm bản cũ.
+// Không làm gì khi đang mở hộp thoại, đang nghe, hoặc còn chữ đang gõ dở.
+let checkedAt = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || Date.now() - checkedAt < 120000) return;
+  checkedAt = Date.now();
+  try {
+    const answer = await fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' });
+    const newer = Date.parse(answer.headers.get('last-modified')) - Date.parse(document.lastModified) > 5000;
+    const busy = document.querySelector('dialog[open], .phim, .audio-card.playing')
+      || [...document.querySelectorAll('textarea, input[type="text"], input[type="search"]')].some(field => field.value.trim());
+    if (answer.ok && newer && !busy) location.reload();
+  } catch { /* mất mạng: cứ để nguyên trang đang xem */ }
+});
 
 const lesson = new URLSearchParams(location.search).get('trinh-chieu');
 if (lesson !== null) doors['trinh-chieu']({ dataset: { cham: lesson } }).catch(error => console.warn('Không mở được trình chiếu:', error));

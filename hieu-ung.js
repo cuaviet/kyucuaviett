@@ -1,0 +1,599 @@
+/* CHẠM CỬA VIỆT · Hiệu ứng toàn trang (xem hieu-ung.css)
+ * Cả trang là một cuốn sách nổi bên biển: phần nào hiện ra cũng có thứ gập, mở hay dựng lên trong không gian 3D.
+ *
+ * Nguyên tắc:
+ *   - Hiệu ứng lúc hiện ra chạy một lần rồi tự dọn sạch. Dừng cuộn ở đâu cũng không còn gì dang dở.
+ *   - Nội dung chỉ tạm ẩn khi chắc chắn sẽ được hiện lại. Không có JavaScript, hoặc máy chọn giảm chuyển động, thì trang như cũ.
+ *   - Hiệu ứng lặp đi lặp lại chỉ chạy khi phần đó đang nằm trên màn hình.
+ *   - Máy không theo kịp thì tự tắt bớt những thứ trang trí (lớp "nhe-may").
+ */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const $ = (selector, from = document) => from.querySelector(selector);
+  const $$ = (selector, from = document) => [...from.querySelectorAll(selector)];
+  const on = () => root.classList.contains('co-hieu-ung');
+  const spring = 'cubic-bezier(.2, 1.3, .36, 1)', soft = 'cubic-bezier(.2, .75, .2, 1)';
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const make = (name, parent, html = '') => {
+    const el = document.createElement('span');
+    el.className = name;
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = html;
+    parent?.append(el);
+    return el;
+  };
+  const top = () => $('dialog[open]:modal') || document.body; // hộp thoại nằm ở lớp trên cùng, hình trang trí phải đi theo
+
+  root.classList.toggle('co-hieu-ung', !calm.matches);
+
+  /* ================================================================ Hiện ra một lần
+     enter(phần tử, kiểu, thứ tự): tạm ẩn, chờ cuộn tới thì chạy hoạt ảnh "vao-<kiểu>" rồi trả phần tử về nguyên trạng. */
+  const waiting = new Map(), gated = new WeakSet(); // gated: chờ lệnh riêng (khung bản đồ chờ ảnh đầu trang hạ xuống)
+  const finish = el => {
+    waiting.delete(el);
+    watcher.unobserve(el);
+    el.removeAttribute('data-vao');
+    el.classList.remove('da-vao');
+    el.style.removeProperty('--thu-tu');
+  };
+  // Báo cho sa bàn nền đi chậm lại trong lúc một cảnh lớn phía trước đang diễn
+  const quiet = ms => document.dispatchEvent(new CustomEvent('cv:dang-dien', { detail: ms }));
+  const play = el => {
+    const then = waiting.get(el);
+    if (!waiting.has(el)) return;
+    quiet(el.matches('.story-layout, .passport-art, .lop-hoc-man') ? 1900 : 1100);
+    waiting.delete(el);
+    watcher.unobserve(el);
+    if (typeof then === 'function') {
+      el.removeAttribute('data-vao');
+      then(el);
+      return;
+    }
+    el.classList.add('da-vao');
+    const done = event => { if (event.target === el) { el.removeEventListener('animationend', done); el.removeEventListener('animationcancel', done); finish(el); } };
+    el.addEventListener('animationend', done);
+    el.addEventListener('animationcancel', done);
+  };
+  const watcher = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting, boundingClientRect: box } of entries) {
+      if (isIntersecting) play(target);
+      else if (box.bottom < 0) finish(target); // đã nằm phía trên màn hình: hiện luôn, khỏi diễn
+    }
+  }, { rootMargin: '0px 0px -11% 0px', threshold: .01 });
+  function enter(target, kind, order = 0, then = null, gate = null) {
+    if (!target || !on() || waiting.has(target)) return;
+    const box = target.getBoundingClientRect();
+    if (box.top < innerHeight * .9 && box.bottom > 0 && !gate) return; // đang trên màn hình sẵn thì để yên
+    target.dataset.vao = kind;
+    target.style.setProperty('--thu-tu', order);
+    waiting.set(target, then);
+    gate ? gated.add(target) : watcher.observe(target);
+  }
+  // Dừng cuộn rồi mà có phần đã lộ ra nhưng chưa tới ngưỡng: cho hiện luôn, không để chỗ trống trên màn hình
+  let settling = 0;
+  addEventListener('scroll', () => {
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      for (const el of [...waiting.keys()]) {
+        if (gated.has(el)) continue;
+        const box = el.getBoundingClientRect();
+        if (box.width && box.top < innerHeight - 24 && box.bottom > 0) play(el);
+      }
+    }, 420);
+  }, { passive: true, capture: true }); // capture: nghe cả cuộn bên trong hộp thoại Chạm
+  const showAll = () => { for (const el of [...waiting.keys()]) finish(el); };
+  // Bàn phím đi tới phần còn đang ẩn thì hiện ngay
+  document.addEventListener('focusin', event => {
+    const hidden = event.target.closest?.('[data-vao]');
+    if (hidden) finish(hidden);
+  });
+  addEventListener('beforeprint', showAll);
+
+  /* ================================================================ Tiêu đề đứng dậy như trang sách nổi
+     Bản tách từng chữ chỉ là bản sao trong lúc diễn. Chữ gốc vẫn nằm trong tiêu đề (tạm giấu), nên đổi ngôn ngữ
+     đúng lúc đang diễn thì language.js vẫn dịch được; diễn xong thì bỏ bản sao. */
+  function standUp(heading, { step = 75, time = 980 } = {}) {
+    if (!on()) return;
+    const copy = heading.cloneNode(true), words = [];
+    const walk = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT), texts = [];
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    for (const text of texts) {
+      const parts = document.createDocumentFragment();
+      for (const piece of text.data.split(/(\s+)/)) {
+        if (!piece) continue;
+        if (/^\s+$/.test(piece)) { parts.append(piece); continue; }
+        const word = document.createElement('span');
+        word.className = 'chu-dung';
+        word.textContent = piece;
+        words.push(word);
+        parts.append(word);
+      }
+      text.replaceWith(parts);
+    }
+    if (!words.length) return;
+    const keep = document.createElement('span'), wrap = document.createElement('span');
+    keep.hidden = true;
+    keep.append(...heading.childNodes);
+    wrap.setAttribute('translate', 'no');
+    wrap.append(...copy.childNodes);
+    heading.replaceChildren(keep, wrap);
+    let last = null;
+    words.forEach((word, i) => {
+      last = word.animate([
+        { transform: 'perspective(620px) rotateX(89deg) scaleY(1.25)', opacity: 0 },
+        { opacity: 1, offset: .25 },
+        { transform: 'perspective(620px) rotateX(-17deg)', offset: .62 },
+        { transform: 'perspective(620px) rotateX(6deg)', offset: .82 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: time, delay: i * step, easing: 'ease-out', fill: 'backwards' });
+    });
+    const back = () => { if (wrap.isConnected) heading.replaceChildren(...keep.childNodes); };
+    last.finished.then(back, back);
+  }
+  for (const heading of $$('main h2')) if (!heading.closest('#memory-map')) enter(heading, 'cho', 0, standUp);
+
+  /* ================================================================ Gợn nước ở mọi chỗ chạm */
+  let lastRing = 0;
+  addEventListener('pointerdown', event => {
+    if (!on() || event.button > 0 || performance.now() - lastRing < 90) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || target.closest('.hero, input, textarea, select, iframe, .chieu, .phim')) return;
+    lastRing = performance.now();
+    const host = top(), pressed = target.closest('button, a, summary, label, [role="button"]');
+    const drop = make('gon-cham', host);
+    drop.style.left = `${event.clientX}px`;
+    drop.style.top = `${event.clientY}px`;
+    const waves = [0, 1].map(i => make('gon-vong', drop).animate(
+      [{ transform: 'scale(.08)', opacity: .95 }, { transform: `scale(${pressed ? 1.15 - i * .3 : .9 - i * .25})`, opacity: 0 }],
+      { duration: 760 + i * 240, delay: i * 90, easing: 'cubic-bezier(.16, .6, .35, 1)', fill: 'both' }));
+    if (pressed && !root.classList.contains('nhe-may')) {
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7 + Math.random() * .1) * Math.PI * 2, far = 34 + Math.random() * 34;
+        make('gon-giot', drop).animate([
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${(Math.cos(angle) * far).toFixed(0)}px), calc(-50% + ${(Math.sin(angle) * far - 16).toFixed(0)}px)) scale(.9)`, opacity: 1, offset: .45 },
+          { transform: `translate(calc(-50% + ${(Math.cos(angle) * far * 1.25).toFixed(0)}px), calc(-50% + ${(Math.sin(angle) * far + 30).toFixed(0)}px)) scale(.2)`, opacity: 0 },
+        ], { duration: 620 + Math.random() * 180, easing: 'ease-out', fill: 'both' });
+      }
+    }
+    waves[1].finished.then(() => drop.remove(), () => drop.remove());
+  }, { passive: true });
+
+  /* ================================================================ Thẻ nghiêng theo chuột, ánh sáng lướt trên mặt thẻ */
+  const TILT = '.gallery-card, .creation-options button, .point-card, .journey-editorial, .station-monument, .community-entry, .lop-hoc-man, .about-accordions details, .story-visual, .passport-art';
+  let tilted = null, tiltFrame = 0, tiltEvent = null;
+  const untilt = () => {
+    if (!tilted) return;
+    tilted.classList.remove('dang-nghieng');
+    for (const name of ['--nx', '--ny']) tilted.style.removeProperty(name);
+    tilted = null;
+  };
+  addEventListener('pointermove', event => {
+    if (!finePointer.matches || !on()) return;
+    tiltEvent = event;
+    tiltFrame ||= requestAnimationFrame(() => {
+      tiltFrame = 0;
+      const card = tiltEvent.target instanceof Element ? tiltEvent.target.closest(TILT) : null;
+      if (card !== tilted) untilt();
+      if (!card || card.dataset.vao) return;
+      const box = card.getBoundingClientRect();
+      tilted = card;
+      card.classList.add('dang-nghieng');
+      card.style.setProperty('--nx', (((tiltEvent.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+      card.style.setProperty('--ny', (((tiltEvent.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+    });
+  }, { passive: true });
+  document.addEventListener('pointerleave', untilt);
+  addEventListener('scroll', untilt, { passive: true });
+
+  /* Nút lớn bị chuột hút nhẹ */
+  const PULL = '.btn, .lop-hoc-mo, .ds-tieng, .audio-play, .hero-play, .to-top';
+  let pulled = null;
+  const release = () => { if (pulled) { pulled.style.translate = ''; pulled = null; } };
+  addEventListener('pointermove', event => {
+    if (!finePointer.matches || !on()) return;
+    const button = event.target instanceof Element ? event.target.closest(PULL) : null;
+    if (button !== pulled) release();
+    if (!button || button.disabled) return;
+    const box = button.getBoundingClientRect();
+    pulled = button;
+    button.style.translate = `${((event.clientX - box.left - box.width / 2) * .16).toFixed(1)}px ${((event.clientY - box.top - box.height / 2) * .26).toFixed(1)}px`;
+  }, { passive: true });
+
+  /* ================================================================ Thuyền chạy trên vạch tiến trình ở thanh đầu trang */
+  const BOAT = '<svg viewBox="0 0 44 30"><path d="M22 2v17" stroke="#7a4a22" stroke-width="1.6"/><path d="M23.4 3.2c7 3.6 9.6 9 9.9 14.6h-9.9z" fill="#fffbef" stroke="#c9b48c" stroke-width=".7"/><path d="M20.6 6.4c-5 2.9-7 7-7.3 11.4h7.3z" fill="#ffdc9c" stroke="#c9a564" stroke-width=".7"/><path d="M4 20h36c-2.6 5.4-6.4 8-11 8H15c-5 0-8.800-2.600-11-8z" fill="#b4572f"/><path d="M4 20h36l-.9 1.900H5z" fill="#ffdc9c"/></svg>';
+  const bar = $('.site-header');
+  if (bar) {
+    const track = make('tt-thuyen', document.body, `<b><i>${BOAT}</i></b>`);
+    const place = () => {
+      const box = bar.getBoundingClientRect(), curve = Math.min(box.height / 2, 34);
+      track.style.cssText = `left:${(box.left + curve).toFixed(0)}px;width:${(box.width - curve * 2 + 44).toFixed(0)}px;top:${(box.height + 20).toFixed(0)}px`;
+    };
+    place();
+    new ResizeObserver(place).observe(bar);
+  }
+
+  /* ================================================================ Dải sóng ba lớp ở chỗ hai phần gặp nhau */
+  const loops = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) target.classList.toggle('dang-xem', isIntersecting);
+  }, { rootMargin: '60px 0px' });
+  function waveBand(where, place, kind) {
+    if (!where) return;
+    const band = document.createElement('div');
+    band.className = `dai-song ${kind}`;
+    band.setAttribute('aria-hidden', 'true');
+    band.innerHTML = `<i></i><b>${BOAT}</b><i></i><i></i>`;
+    where[place](band);
+    loops.observe(band);
+  }
+  waveBand($('#dong-song'), 'append', 'mep-tren'); // phần này có ảnh ghim sẵn bên trong nên dải sóng nằm trong nó
+  waveBand($('#dong-song'), 'append', 'mep-duoi');
+  waveBand($('#lop-hoc'), 'before', 'mep-noi');
+  waveBand($('#lop-hoc'), 'after', 'mep-noi nguoc');
+
+  /* ================================================================ Hoa đăng: thả trên dòng sông từ mốc 1972, và bay lên ở phần kết */
+  const LANTERN = '<svg viewBox="0 0 64 46"><path d="M4 20c0 12 12 20 27 18C28 27 17 20 4 20z" fill="#f48ba0"/><path d="M60 20c0 12-12 20-27 18 3-11 14-18 27-18z" fill="#ef7f97"/><path d="M15 8c-4 13 2 26 16 30 2-13-4-24-16-30z" fill="#ffa9b0"/><path d="M49 8c4 13-2 26-16 30-2-13 4-24 16-30z" fill="#fb9ba6"/><path d="M32 2c-9 11-10 25 0 36 10-11 9-25 0-36z" fill="#ffd0c4"/><path d="M32 15c4.500 5.500 5 10.500 0 15-5-4.500-4.500-9.500 0-15z" fill="#fff6cf"/><path d="M9 35c6 7 40 7 46 0-3 8-12 10-23 10S12 43 9 35z" fill="#3f8f6e"/></svg>';
+  const random = (from, to) => from + Math.random() * (to - from);
+  function lanterns(host, count, kind) {
+    if (!host) return null;
+    const field = document.createElement('div');
+    field.className = `hoa-dang ${kind}`;
+    field.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < count; i++) {
+      const near = (i + 1) / count, light = make('den', field, LANTERN);
+      const side = kind === 'den-bay' ? (i % 2 ? random(74, 95) : random(1, 22)) : random(-6, 96); // phần kết: chừa giữa cho sa bàn và chữ
+      light.style.cssText = `--x:${side.toFixed(1)}%;--gan:${near.toFixed(2)};--lau:${random(26, 44).toFixed(1)}s;--tre:${random(-40, 0).toFixed(1)}s;--lac:${random(3.4, 5.6).toFixed(1)}s;--lech:${random(-60, 60).toFixed(0)}px`;
+    }
+    host.append(field);
+    loops.observe(field);
+    return field;
+  }
+  const river = $('.ds-san-khau');
+  lanterns(river, 11, 'den-song');
+  lanterns($('.closing'), 12, 'den-bay');
+
+  /* ================================================================ Đầu trang: hải âu bay, từng cơn gió lay rặng phi lao và hai tấm bưu ảnh */
+  const hero = $('.hero.hero-v2');
+  if (hero) {
+    const sky = document.createElement('div');
+    sky.className = 'hai-au';
+    sky.setAttribute('aria-hidden', 'true');
+    const gull = '<i><svg viewBox="0 0 44 18"><path d="M2 14C8 3 16 3 22 12 28 3 36 3 42 14" fill="none" stroke="#fff" stroke-width="2.900" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
+    for (let i = 0; i < 7; i++) {
+      const far = [1, .72, .58, .86, .5, .66, .44][i];
+      make('chim', sky, gull).style.cssText = `--y:${[17, 12, 20, 27, 9, 33, 15][i]}%;--to:${far};--lau:${(20 + (1 - far) * 26).toFixed(0)}s;--tre:${(-i * 5.3).toFixed(1)}s;--vo:${(.42 + (1 - far) * .25).toFixed(2)}s`;
+    }
+    hero.append(sky);
+    loops.observe(sky);
+    const crown = $('.hero-fg', hero), cards = $$('.hero-card', hero);
+    const sway = (angle, x = 0, y = 0) => `translate(${x}%, ${y}%) rotate(${angle}deg) translate(${-x}%, ${-y}%)`; // quay quanh gốc cây
+    const gust = () => {
+      if (on() && !document.hidden && scrollY < 40 && !$('dialog[open]')) {
+        const beat = [[0, 0], [.2, 1], [.42, -.5], [.62, .7], [.82, -.25], [1, 0]];
+        crown?.animate(beat.map(([offset, k]) => ({ offset, transform: sway(k * .42, 24.6, 39) })), { duration: 4600, easing: 'ease-in-out', composite: 'add' });
+        cards.forEach((card, i) => card.animate(beat.map(([offset, k]) => ({ offset, rotate: `${k * (i ? -1.700 : 1.500)}deg` })), { duration: 3900, delay: 180 + i * 140, easing: 'ease-in-out' }));
+      }
+      setTimeout(gust, 6500 + Math.random() * 4500);
+    };
+    setTimeout(gust, 4200);
+  }
+
+  /* ================================================================ Dòng sông ký ức */
+  const scenes = $$('.ds-canh'), photos = river ? $$('.ds-anh', river) : [];
+  const from1972 = scenes.findIndex(scene => /1972/.test($('.ds-nam', scene)?.textContent || ''));
+  if (river) {
+    // Ảnh đã đi qua thì gập về bên trái, ảnh sắp tới chờ ở bên phải
+    const order = () => {
+      const now = photos.findIndex(photo => photo.classList.contains('dang-hien'));
+      photos.forEach((photo, i) => photo.classList.toggle('da-qua', now >= 0 && i < now));
+      river.classList.toggle('co-hoa-dang', from1972 >= 0 && now >= from1972);
+    };
+    const classes = new MutationObserver(order);
+    photos.forEach(photo => classes.observe(photo, { attributes: true, attributeFilter: ['class'] }));
+    order();
+  }
+  // Số năm quay như bánh xe: bắt đầu từ năm của mốc trước
+  function rollYear(label, before) {
+    const year = label.textContent.trim();
+    if (!/^\d{4}$/.test(year)) { standUp(label); return; }
+    const text = [...label.childNodes], wheel = document.createElement('span');
+    wheel.className = 'nam-quay';
+    wheel.setAttribute('translate', 'no');
+    wheel.setAttribute('aria-hidden', 'true');
+    const moves = [...year].map((digit, i) => {
+      const drum = make('nam-trong', wheel), ring = make('nam-vanh', drum);
+      make('nam-giu', drum).textContent = digit; // giữ đúng bề rộng của chữ số
+      for (let n = 0; n < 10; n++) {
+        const face = make('nam-mat', ring);
+        face.textContent = n;
+        face.style.transform = `rotateX(${n * -36}deg) translateZ(1.5em)`;
+      }
+      const start = +before[i] * 36, turn = ((+digit - +before[i] + 10) % 10) * 36 + 360 * (1 + i % 2);
+      return ring.animate([{ transform: `translateZ(-1.5em) rotateX(${start}deg)` }, { transform: `translateZ(-1.5em) rotateX(${start + turn}deg)` }],
+        { duration: 1250 + i * 190, easing: 'cubic-bezier(.18, .82, .22, 1)', fill: 'both' });
+    });
+    const says = document.createElement('span');
+    says.className = 'ds-doc';
+    says.textContent = year;
+    label.replaceChildren(wheel, says);
+    const back = () => { if (wheel.isConnected) label.replaceChildren(...text); };
+    Promise.all(moves.map(move => move.finished)).then(back, back);
+  }
+  let past = '1470';
+  for (const scene of scenes) {
+    const words = $('.ds-chu', scene), label = $('.ds-nam', scene), heading = $('h3', scene);
+    if (!words) continue;
+    const before = past;
+    if (/^\d{4}$/.test(label?.textContent.trim() || '')) past = label.textContent.trim();
+    enter(words, 'cho', 0, () => {
+      [...words.children].forEach((part, i) => {
+        if (part === label) { rollYear(label, before); return; }
+        if (part === heading) { standUp(heading, { step: 60 }); return; }
+        part.animate([
+          { opacity: 0, transform: 'perspective(900px) translate3d(0, 46px, -260px) rotateX(26deg)' },
+          { opacity: 1, transform: 'none' },
+        ], { duration: 820, delay: 260 + i * 90, easing: soft, fill: 'backwards' });
+      });
+    });
+  }
+
+  /* ================================================================ Khung bản đồ: chờ tấm ảnh đầu trang hạ xuống rồi mới bày ra */
+  const mapSection = $('#memory-map');
+  if (mapSection) {
+    const parts = [
+      [$('#map-heading'), 'cho', 0, standUp],
+      ...$$('.filter', mapSection).map((chip, i) => [chip, 'thia-lia', i]),
+      [$('.search', mapSection), 'truot-vao', 1],
+      [$('.journey-editorial', mapSection), 'mo-cua', 2, card => {
+        card.animate([
+          { opacity: 0, transform: 'perspective(1500px) rotateY(-94deg)' }, { opacity: 1, offset: .2 },
+          { transform: 'perspective(1500px) rotateY(13deg)', offset: .62 }, { transform: 'perspective(1500px) rotateY(-4deg)', offset: .82 }, { transform: 'none' },
+        ], { duration: 1250, easing: 'ease-out' });
+        $$('.editorial-stats b, .editorial-stats strong', card).forEach(countUp);
+        const title = $('h3', card);
+        if (title) standUp(title, { step: 90 });
+      }],
+    ].filter(([el]) => el);
+    const stage = $('.mo-man'), flying = () => root.classList.contains('co-mo-man') && stage?.dataset.toi;
+    let shown = false;
+    const reveal = () => {
+      if (shown) return;
+      shown = true;
+      removeEventListener('scroll', check);
+      for (const [el] of parts) play(el);
+    };
+    const check = () => {
+      const box = mapSection.getBoundingClientRect();
+      if (box.bottom < 0) { shown = true; removeEventListener('scroll', check); for (const [el] of parts) finish(el); return; }
+      if (flying() ? scrollY >= stage.dataset.tu * .07 + stage.dataset.toi * .93 : box.top < innerHeight * .7) reveal();
+    };
+    if (mapSection.getBoundingClientRect().top > innerHeight * .25) {
+      for (const [el, kind, order, then] of parts) enter(el, kind, order, then || null, true);
+      addEventListener('scroll', check, { passive: true });
+      mapSection.addEventListener('focusin', reveal);
+    }
+  }
+  function countUp(label) {
+    const node = [...label.childNodes].find(child => child.nodeType === 3 && /\d/.test(child.data));
+    const goal = node && parseInt(node.data, 10), width = node?.data.trim().length;
+    if (!goal || !on()) return;
+    const original = node.data, start = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - start) / 1100);
+      node.data = t === 1 ? original : String(Math.round(goal * (1 - (1 - t) ** 3))).padStart(width, '0');
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* Danh sách 5 chạm: mở ra thì các thẻ xòe như bộ bài */
+  const points = $('#points');
+  if (points) new MutationObserver(() => {
+    if (points.classList.contains('is-collapsed') || !on()) return;
+    $$('.point-card', points).forEach((card, i) => card.animate([
+      { opacity: 0, transform: `perspective(1200px) translate3d(${(2 - i) * 46}%, -60px, -200px) rotateZ(${(i - 2) * 9}deg) rotateY(${(2 - i) * 22}deg)` },
+      { opacity: 1, offset: .3 }, { transform: 'none' },
+    ], { duration: 860, delay: i * 85, easing: spring, fill: 'backwards' }));
+  }).observe(points, { attributes: true, attributeFilter: ['class'] });
+
+  /* ================================================================ Lắng nghe: hai tấm bìa sách mở ra, bên trong là câu chuyện */
+  const story = $('.story-layout');
+  enter(story, 'cho', 0, () => {
+    const book = make('bia-sach', story, '<span class="bia-trai"><i></i></span><span class="bia-phai"><i><b>Ký ức</b><em>Cửa Việt</em></i></span>');
+    const open = (panel, angle) => panel.animate([
+      { transform: 'perspective(1900px) rotateY(0deg)' }, { transform: 'perspective(1900px) rotateY(0deg)', offset: .16 },
+      { transform: `perspective(1900px) rotateY(${angle}deg)`, opacity: 1, offset: .9 }, { transform: `perspective(1900px) rotateY(${angle * 1.06}deg)`, opacity: 0 },
+    ], { duration: 1750, easing: 'cubic-bezier(.5, .05, .2, 1)', fill: 'both' });
+    story.animate([{ opacity: 0, transform: 'perspective(1900px) translate3d(0, 130px, -500px) rotateX(38deg)' }, { opacity: 1, transform: 'none' }], { duration: 760, easing: soft });
+    const clear = () => book.remove();
+    open($('.bia-trai', book), -116);
+    open($('.bia-phai', book), 116).finished.then(clear, clear);
+    // Vạch sóng âm nhấp nhô mấy nhịp như đang thử tiếng
+    $$('.waveform i', story).forEach((bar, i) => bar.animate([{ transform: 'scaleY(.5)' }, { transform: 'scaleY(2.800)' }, { transform: 'scaleY(.5)' }], { duration: 760, delay: 1300 + i * 46, iterations: 4, easing: 'ease-in-out' }));
+    $$('.story-shortcuts li, .story-shortcuts a', story).slice(0, 5).forEach((chip, i) => chip.animate(
+      [{ opacity: 0, transform: 'perspective(500px) rotateX(-90deg)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 1150 + i * 90, easing: spring, fill: 'backwards' }));
+  });
+
+  /* ================================================================ Những góc nhìn: bốn tấm ảnh rơi xuống bàn */
+  $$('.new-gallery .gallery-card').forEach((card, i) => {
+    card.style.setProperty('--xoay', `${[-17, 11, -9, 15][i % 4]}deg`);
+    enter(card, 'roi-xuong', i);
+  });
+
+  /* ================================================================ Góc sáng tạo: mặt sau bưu thiếp lật ra mặt trước */
+  $$('.creation-options button').forEach((card, i) => enter(card, 'cho', 0, () => {
+    const delay = i * 170, back = make('mat-sau', card.parentElement, '<i></i>');
+    back.style.cssText = `left:${card.offsetLeft}px;top:${card.offsetTop}px;width:${card.offsetWidth}px;height:${card.offsetHeight}px`;
+    back.animate([
+      { opacity: 0, transform: 'perspective(1000px) translate3d(0, 70px, -220px) rotateY(-30deg)' }, { opacity: 1, transform: 'perspective(1000px) rotateY(0deg)', offset: .46 },
+      { opacity: 1, transform: 'perspective(1000px) rotateY(90deg)', offset: .999 }, { opacity: 0, transform: 'perspective(1000px) rotateY(90deg)' },
+    ], { duration: 760, delay, easing: 'ease-in', fill: 'both' });
+    const turn = card.animate([{ transform: 'perspective(1000px) rotateY(-90deg)' }, { transform: 'perspective(1000px) rotateY(14deg)', offset: .6 }, { transform: 'none' }],
+      { duration: 620, delay: delay + 760, easing: 'ease-out', fill: 'backwards' });
+    const clear = () => back.remove();
+    turn.finished.then(clear, clear);
+  }));
+
+  /* ================================================================ Bảng ký ức: tờ giấy viết thư và các mẩu giấy treo đung đưa */
+  enter($('.community-form'), 'treo', 0);
+  const feed = $('#community-feed');
+  if (feed) {
+    let order = 0;
+    const hang = () => {
+      for (const note of feed.children) if (!note.dataset.daTreo) {
+        note.dataset.daTreo = '';
+        enter(note, 'treo', order++ % 5);
+      }
+    };
+    new MutationObserver(hang).observe(feed, { childList: true });
+    hang();
+  }
+
+  /* ================================================================ Hộ chiếu: cuốn sổ có bề dày thật, bay vào, mở ra, đóng đủ 5 dấu rồi khép lại */
+  const art = $('.passport-art'), cover = art && $('.passport-book', art);
+  if (cover) {
+    const book = document.createElement('div');
+    book.className = 'so-3d';
+    book.style.cssText = `--rong:${cover.offsetWidth}px;--cao:${cover.offsetHeight}px`;
+    book.innerHTML = `<div class="so-sau"></div><div class="so-ruot"><i></i><i></i><i></i></div><div class="so-trang">${[1, 2, 3, 4, 5].map((n, i) => `<b style="--i:${i}">${n}</b>`).join('')}</div><div class="so-bia"><div class="so-bia-trong"></div></div>`;
+    cover.before(book);
+    $('.so-bia', book).prepend(cover);
+    art.classList.add('co-so-3d');
+    enter(art, 'giu-nen', 0, () => {
+      art.classList.add('dang-dien');
+      const end = () => art.classList.remove('dang-dien');
+      const spin = book.animate([
+        { opacity: 0, transform: 'translate3d(-40%, 60%, -700px) rotateX(50deg) rotateY(-420deg)' }, { opacity: 1, offset: .2 },
+        { transform: 'rotateX(14deg) rotateY(-24deg) rotateZ(-4deg)', offset: .36 }, { transform: 'rotateX(20deg) rotateY(-6deg) rotateZ(-3deg) translateX(22%)', offset: .52 },
+        { transform: 'rotateX(20deg) rotateY(-6deg) rotateZ(-3deg) translateX(22%)', offset: .84 }, { transform: 'var(--so-dung)' },
+      ], { duration: 4200, easing: 'ease-in-out', fill: 'backwards' });
+      $('.so-bia', book).animate([
+        { transform: 'translateZ(11px) rotateY(0deg)', offset: 0 }, { transform: 'translateZ(11px) rotateY(0deg)', offset: .36 }, { transform: 'translateZ(11px) rotateY(-158deg)', offset: .54 },
+        { transform: 'translateZ(11px) rotateY(-158deg)', offset: .82 }, { transform: 'translateZ(11px) rotateY(0deg)' },
+      ], { duration: 4200, easing: 'ease-in-out', fill: 'backwards' });
+      $$('.so-trang b', book).forEach((stamp, i) => stamp.animate([
+        { opacity: 0, transform: 'translateZ(260px) scale(2.6) rotate(-30deg)' }, { opacity: 1, transform: 'translateZ(0) scale(.9) rotate(var(--nghieng, -9deg))', offset: .7 }, { opacity: 1, transform: 'rotate(var(--nghieng, -9deg))' },
+      ], { duration: 340, delay: 2250 + i * 190, easing: 'ease-in', fill: 'backwards' }));
+      const seal = $('.paper-stamp', art);
+      seal?.animate([{ opacity: 0, scale: 2.4, rotate: '-50deg' }, { opacity: 1, scale: .9, rotate: '4deg', offset: .75 }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 3600, easing: 'ease-in', fill: 'backwards' });
+      spin.finished.then(end, end);
+    });
+    $$('#mini-stamps > *').forEach((stamp, i) => enter(stamp, 'dong-dau', i));
+  }
+
+  /* ================================================================ Lớp học: đèn chiếu bật, màn hạ xuống, học sinh nhô lên */
+  const room = $('#lop-hoc');
+  if (room) {
+    const beam = make('den-chieu', room);
+    enter($('.lop-hoc-man', room), 'cho', 0, screen => {
+      screen.animate([
+        { opacity: 0, transform: 'perspective(1500px) rotateX(-96deg)' }, { opacity: 1, offset: .14 },
+        { transform: 'perspective(1500px) rotateX(17deg)', offset: .58 }, { transform: 'perspective(1500px) rotateX(-6deg)', offset: .8 }, { transform: 'none' },
+      ], { duration: 1350, easing: 'ease-out' });
+      beam.classList.add('bat');
+      $$('.lop-hoc-dap-an button', screen).forEach((answer, i) => answer.animate(
+        [{ opacity: 0, transform: 'perspective(600px) rotateX(90deg) translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 820 + i * 110, easing: spring, fill: 'backwards' }));
+    });
+    enter($('.lop-hoc-bong', room), 'cho', 0, () => $$('.hang-xa, .hang-gan', room).forEach((row, i) => row.animate(
+      [{ transform: 'translateY(112%)' }, { transform: 'translateY(-5%)', offset: .68 }, { transform: 'none' }],
+      { duration: 1150, delay: 260 + i * 300, easing: 'ease-out', fill: 'backwards' })));
+    // Trả lời đúng: cả lớp tung giấy màu
+    $('.lop-hoc-dap-an', room)?.addEventListener('click', event => {
+      if (event.target.closest('[data-dung]')) setTimeout(() => confetti(event.clientX || innerWidth / 2, event.clientY || innerHeight / 2, 130), 120);
+    });
+  }
+
+  /* ================================================================ Về dự án: các câu hỏi kéo ra như ngăn tủ, ảnh treo đung đưa */
+  $$('.about-accordions details').forEach((drawer, i) => enter(drawer, 'ngan-keo', i));
+  enter($('.station-monument'), 'treo', 1);
+  enter($('.closing .btn'), 'bat-len', 3);
+  enter($('.footer'), 'dung-day', 0);
+
+  /* ================================================================ Giấy màu: trả lời đúng, nhận huy hiệu */
+  function confetti(x, y, count = 100) {
+    if (!on()) return;
+    const host = top(), canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
+    canvas.className = 'giay-mau';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    host.append(canvas);
+    const colours = ['#ffdc9c', '#f2836f', '#2f8f95', '#fffbef', '#7fc6c2', '#e3b04b'];
+    const bits = Array.from({ length: count }, () => {
+      const angle = -Math.PI / 2 + (Math.random() - .5) * 2.1, speed = 420 + Math.random() * 720;
+      return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, w: 6 + Math.random() * 8, h: 9 + Math.random() * 9, turn: Math.random() * 6, spin: 4 + Math.random() * 9, tip: Math.random() * 6, colour: colours[Math.floor(Math.random() * colours.length)] };
+    });
+    let last = performance.now(), age = 0;
+    const draw = now => {
+      const dt = Math.min(.04, (now - last) / 1000);
+      last = now;
+      age += dt;
+      pen.clearRect(0, 0, canvas.width, canvas.height);
+      pen.globalAlpha = Math.min(1, Math.max(0, (2.9 - age) / .7));
+      for (const bit of bits) {
+        bit.vx *= 1 - 1.5 * dt;
+        bit.vy += (1150 - bit.vy * 2.1) * dt;
+        bit.x += bit.vx * dt;
+        bit.y += bit.vy * dt;
+        bit.turn += bit.spin * dt;
+        bit.tip += bit.spin * .7 * dt;
+        pen.setTransform(Math.cos(bit.tip) * Math.cos(bit.turn), Math.sin(bit.tip) * Math.cos(bit.turn), -Math.sin(bit.tip), Math.cos(bit.tip), bit.x, bit.y);
+        pen.fillStyle = bit.colour;
+        pen.fillRect(-bit.w / 2, -bit.h / 2, bit.w, bit.h);
+      }
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      if (age < 2.9) requestAnimationFrame(draw); else canvas.remove();
+    };
+    requestAnimationFrame(draw);
+  }
+  document.addEventListener('cv:huy-hieu', () => confetti(innerWidth / 2, innerHeight * .55, 150));
+
+  /* ================================================================ Trong từng Chạm: nội dung dựng dần khi cuộn xuống, trả lời đúng thì có giấy màu */
+  $('#experience-content')?.addEventListener('station-rendered', () => {
+    const body = $('#experience-content .step-body[data-step-motion]');
+    if (!body || !on()) return;
+    requestAnimationFrame(() => [...body.children].forEach((part, i) => enter(part, 'bat-len', i % 3)));
+  });
+  document.addEventListener('click', event => {
+    const option = event.target instanceof Element ? event.target.closest('.quiz-option') : null;
+    if (!option || !on()) return;
+    const { action, q, value, answer } = option.dataset;
+    setTimeout(() => { // app.js vẽ lại các câu hỏi sau mỗi lần trả lời nên phải tìm lại nút vừa bấm
+      const now = $(action === 'bank-answer' ? `.quiz-option[data-q="${q}"][data-value="${value}"]` : `.quiz-option[data-answer="${answer}"]`, $('#experience-content'));
+      if (!now) return;
+      const box = now.getBoundingClientRect();
+      if (now.classList.contains('correct')) {
+        confetti(box.left + box.width * .3, box.top, 54);
+        now.animate([{ transform: 'perspective(700px) rotateX(0)' }, { transform: 'perspective(700px) translateZ(46px) rotateX(18deg)', offset: .35 }, { transform: 'perspective(700px) rotateX(-7deg)', offset: .7 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
+      } else {
+        now.animate([0, -9, 8, -6, 4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 420, easing: 'ease-in-out' });
+      }
+    }, 50);
+  });
+
+  /* ================================================================ Máy không theo kịp thì tắt bớt phần trang trí */
+  let frames = 0, slow = 0, previous = 0, measuring = 0;
+  addEventListener('scroll', () => {
+    if (measuring || root.classList.contains('nhe-may') || document.hidden) return;
+    const until = performance.now() + 700;
+    previous = 0;
+    const tick = now => {
+      if (previous) { const gap = now - previous; if (gap < 250) { frames++; if (gap > 30) slow++; } }
+      previous = now;
+      if (now < until) { measuring = requestAnimationFrame(tick); return; }
+      measuring = 0;
+      if (frames < 150) return;
+      if (slow / frames > .55) root.classList.add('nhe-may');
+      frames = slow = 0;
+    };
+    measuring = requestAnimationFrame(tick);
+  }, { passive: true });
+
+  calm.addEventListener('change', () => {
+    root.classList.toggle('co-hieu-ung', !calm.matches);
+    if (calm.matches) { showAll(); untilt(); release(); }
+  });
+})();

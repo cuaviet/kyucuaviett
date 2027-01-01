@@ -44,6 +44,20 @@ Website giáo dục lịch sử, văn hóa và con người Cửa Việt (Quản
 - Điểm hạ cánh tính theo góc máy của sa bàn. Đổi `FOV`, `SHOTS['#memory-map']`, `ISLAND_BOX`, `HALF_W`, `HALF_D` hay `BASE_Y` trong `world3d-scene.js` thì sửa số tương ứng ở đầu phần "Góc máy của sa bàn" trong `mo-man.js`.
 - Ba ảnh `assets/hero/phi-lao-dung-*.webp` (hàng cây đứng riêng), `bien-troi-sau-cay.webp` (biển trời ở chỗ hàng cây) và `phi-lao-bong.webp` (bóng cây) tách từ chính `hero-phi-lao-nen.webp`, vị trí tính theo ảnh gốc 4000×1800: góc trái trên (2100; 360), rộng 1820, cao 1440. Đổi ảnh đầu trang thì phải tách lại.
 
+### Hiệu ứng toàn trang (`hieu-ung.*`)
+
+Cả trang là một cuốn sách nổi bên biển. `hieu-ung.js` gắn lớp `co-hieu-ung` vào thẻ `html` rồi cho từng phần diễn khi cuộn tới:
+
+- Chung: tiêu đề đứng dậy từng chữ, gợn nước ở mọi chỗ chạm, thẻ nghiêng theo chuột, nút hút chuột, thuyền chạy trên vạch tiến trình, dải sóng ba lớp ở chỗ hai phần gặp nhau.
+- Đầu trang: hải âu bay, từng cơn gió lay rặng phi lao. Bản đồ: nút lọc thia lia, cột giới thiệu mở ra như cánh cửa, số đếm tăng dần.
+- Dòng sông: ảnh xoay vào trong không gian, số năm quay như bánh xe, hoa đăng thả trên sông từ mốc 1972.
+- Lắng nghe: bìa sách mở ra. Những góc nhìn: ảnh rơi xuống bàn. Góc sáng tạo: bưu thiếp lật mặt. Bảng ký ức: giấy treo đung đưa. Hộ chiếu: cuốn sổ có bề dày, mở ra đóng đủ 5 dấu. Lớp học: đèn chiếu bật, màn hạ xuống, học sinh nhô lên. Về dự án: ngăn kéo. Kết: hoa đăng bay lên.
+- Trong từng Chạm: hộp thoại dựng lên, đổi bước thì lật trang, trả lời đúng hoặc nhận huy hiệu thì có giấy màu. Bài chiếu: trang xoay như mặt khối hộp.
+
+Khi sửa, giữ ba điều: hiệu ứng lúc hiện ra chạy một lần rồi tự dọn sạch (thêm phần tử mới thì gọi `enter(phần tử, 'kiểu')`, kiểu đặt trong `hieu-ung.css`); chỉ dùng `transform` và `opacity` cho thứ chuyển động theo cuộn; thứ bay từ ngoài mép vào không được làm trang rộng ra. Máy chọn giảm chuyển động thì không có hiệu ứng nào. Máy không theo kịp thì tự gắn lớp `nhe-may` để bỏ bớt phần trang trí.
+
+Lúc sa bàn chỉ làm nền mờ sau nội dung, `world3d-scene.js` vẽ nửa nhịp và ở độ nét thấp hơn để nhường sức máy cho các cảnh phía trước.
+
 ## Chạy thử trên máy
 
 ```bash
