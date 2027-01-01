@@ -110,21 +110,35 @@ if (board) new IntersectionObserver((entries, watcher) => {
 }, { rootMargin: '700px 0px' }).observe(board);
 
 // Bấm tới một phần, hoặc mở thẳng địa chỉ có #: bảng ký ức tải xong giữa chừng sẽ dài ra và đẩy phần đó đi.
-// Giữ cho trang dừng đúng chỗ trong ít giây đầu; người xem tự cuộn hay bấm gì thì thôi ngay.
-let goal = null, goalUntil = 0, lastScroll = 0;
+// Giữ cho trang dừng đúng chỗ trong ít giây đầu; người xem tự cuộn, bấm gì hay kéo thanh cuộn thì thôi ngay.
+let goal = null, goalUntil = 0, landed = false, lastScroll = 0;
 const aim = hash => {
   goal = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
   goalUntil = performance.now() + 12000;
+  landed = false;
+};
+// Còn phải cuộn bao nhiêu nữa mới tới đích (đã trừ thanh trên cùng, không vượt quá đầu và cuối trang)
+const toGoal = () => {
+  const page = document.documentElement;
+  const gap = (parseFloat(getComputedStyle(page).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(goal).scrollMarginTop) || 0);
+  const y = scrollY + goal.getBoundingClientRect().top - gap;
+  return Math.max(0, Math.min(y, page.scrollHeight - innerHeight)) - scrollY;
 };
 const keepAim = () => {
-  if (!goal || performance.now() > goalUntil) return;
-  const gap = goal.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
-  if (Math.abs(gap) > 4) goal.scrollIntoView({ block: 'start', behavior: performance.now() - lastScroll < 200 ? 'auto' : 'instant' });
+  if (!goal || performance.now() > goalUntil || Math.abs(toGoal()) <= 4) return;
+  landed = false;
+  goal.scrollIntoView({ block: 'start', behavior: performance.now() - lastScroll < 200 ? 'auto' : 'instant' });
 };
 for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
   addEventListener(type, () => { goal = null; }, { capture: true, passive: true });
 }
-addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+addEventListener('scroll', () => {
+  lastScroll = performance.now();
+  if (!goal) return;
+  if (lastScroll > goalUntil) goal = null;
+  else if (Math.abs(toGoal()) <= 4) landed = true;
+  else if (landed) goal = null; // đã tới đích mà trang còn bị kéo đi: người xem muốn sang chỗ khác
+}, { passive: true });
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link || event.defaultPrevented) return;
