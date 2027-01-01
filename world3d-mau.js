@@ -520,7 +520,9 @@ void main() {
   vec3 body = mix(uW1, uW2, smoothstep(0.03, 0.3, depth));
   body = mix(body, uW3, smoothstep(0.28, 0.66, depth) * (0.45 + 0.55 * vSea));
   float lit = mix(1.0, dot(texture2D(uLight, vAt), uBake), uShade * 0.8);
-  float foam = cut(n2.b * 0.62 + n1.b * 0.38 + (n3.b - 0.62) * 0.4 * close, 0.7) * vSea * smoothstep(0.3, 0.7, vDepth) * (0.85 - 0.4 * close);
+  // Đầu sóng bạc kéo thành vệt dài theo gió, mép tan dần vào nước
+  float streak = texture2D(uNoise, vec2(vP.x * 0.3 + vP.z * 0.11, vP.z * 1.15 - vP.x * 0.42) + vec2(t * 0.02, -t * 0.046)).b;
+  float foam = smoothstep(0.62, 0.8, n2.b * 0.62 + n1.b * 0.38 + (n3.b - 0.62) * 0.4 * close) * smoothstep(0.46, 0.72, streak) * vSea * smoothstep(0.3, 0.7, vDepth) * (0.95 - 0.4 * close);
   #ifndef DEEP
     // Lưới nắng dưới đáy, chỉ ở chỗ nông
     float net1 = texture2D(uNoise, vP.xz * 0.3 + slope * 0.06 + t * 0.012).a, net2 = texture2D(uNoise, vP.zx * 0.24 - t * 0.014).a;
@@ -545,13 +547,13 @@ void main() {
   vec4 n4 = texture2D(uNoise, vP.zx * 1.7 + vec2(-t * 0.07, t * 0.09));
   vec2 facet = slope * 0.5 + (n3.rg - 0.5) * 0.3 * near + (n4.rg - 0.5) * mix(0.7 * near, 0.5, close);
   vec3 flat3 = normalize(vec3(facet.x, 1.0, facet.y));
-  float spark = smoothstep(0.12, 1.0, pow(max(dot(flat3, H), 0.0), 300.0)) * 0.85 * lit;
+  float spark = smoothstep(0.12, 1.0, pow(max(dot(flat3, H), 0.0), 300.0)) * 0.85 * lit * (1.0 - 0.7 * smoothstep(0.55, 0.82, eye.y) * (1.0 - close));
   float halo = pow(max(dot(normalize(vec3(slope.x * 0.34, 1.0, slope.y * 0.34)), H), 0.0), 60.0) * lit;      // quầng ngọc dịu đỡ dưới các hạt nắng
   vec3 D = normalize(uDisk + eye);
   float gold = pow(max(dot(flat3, D), 0.0), mix(60.0, 130.0, near)) * mix(1.0, 1.5, near);
-  spark += mix(gold, bands(gold, 3.0), 0.25 * near * (1.0 - close)) * 0.35;
+  spark += mix(gold, bands(gold, 3.0), 0.25 * near * (1.0 - close)) * 0.35 * (1.0 - 0.85 * smoothstep(0.42, 0.7, eye.y) * (1.0 - near));
   c += (uGlint * spark + uReflect * halo * 0.24) * (0.35 + 0.9 * vSea);
-  c = mix(c, light * 1.15 + 0.06, foam * 0.92);
+  c = mix(c, light * 0.78 + uReflect * 0.34 + 0.03, foam * 0.92);
   #ifdef DEEP
     float alpha = 1.0;
   #else
@@ -602,7 +604,8 @@ void main() {
   crest *= mix(1.0, smoothstep(0.5, 0.74, n4.b) * smoothstep(0.34, 0.6, n3.b) * 1.9, fine);      // nhìn gần: đầu sóng kéo thành vệt bọt dài theo gió, không thành mảng
   c = mix(c, uSun * 0.16 + uReflect * 0.86, clamp(crest, 0.0, 1.0) * 0.72);
   // Gợn nước ở gần: những đường sáng mảnh đan nhau
-  float ripple = 1.0 - min(1.0, abs(n2.r * 0.62 + n4.g * 0.38 - 0.5) * 11.0);
+  float vein = n2.r * 0.62 + n4.g * 0.38, thick = 1.0 + fwidth(vein) * 16.0;      // đường mảnh hơn một điểm ảnh thì nở ra và nhạt đi, không rối thành vân vải
+  float ripple = (1.0 - min(1.0, abs(vein - 0.5) * 11.0 / thick)) / thick;
   c += (uReflect * 0.5 + uSun * 0.1) * ripple * ripple * (0.3 + 0.7 * swell) * 0.14 * fine;
   // Bóng của sa bàn trên nước, rồi vòng bọt ôm quanh mạn
   float d = raft(vP.xz);
@@ -623,7 +626,10 @@ void main() {
   float halo = pow(max(dot(normalize(vec3(slope.x * 0.34, 1.0, slope.y * 0.34)), D), 0.0), 34.0);
   float lane = uDiskOn * (0.16 + 0.84 * smoothstep(16.0, 64.0, far)) * (1.0 - 0.8 * smoothstep(0.42, 0.74, eye.y));
   vec3 H = normalize(uSunDir + eye);
-  c += uReflect * halo * lane * 0.34 + uGlint * ((pow(path, 64.0) * 0.36 + pow(path, 460.0) * 1.25) * lane + pow(max(dot(flat3, H), 0.0), 340.0) * 1.3 * calm);      // nền sáng dịu, trên đó là những hạt bạc thật sáng
+  // Nhìn từ trên xuống: nắng (trăng) là những vệt mềm nằm theo gợn nước; nhìn ngang: vỡ thành hạt lấp lánh
+  float above = smoothstep(0.56, 0.8, eye.y) * (1.0 - close);
+  float glow = pow(max(dot(normalize(vec3(slope.x * 0.42, 1.0, slope.y * 0.42)), H), 0.0), 42.0) * smoothstep(0.5, 0.84, n4.b * 0.6 + n3.b * 0.4) * 0.5;
+  c += uReflect * halo * lane * 0.34 + uGlint * ((pow(path, 64.0) * 0.36 + pow(path, 460.0) * 1.25) * lane + mix(pow(max(dot(flat3, H), 0.0), 340.0) * 1.3, glow, above) * calm);      // nền sáng dịu, trên đó là những hạt bạc thật sáng
   // Xa dần thì ngả sang màu chân trời, nhưng vẫn sẫm hơn trời một chút để thấy rõ đường chân trời
   c = mix(c, mix(uFar, uLow, 0.55), smoothstep(120.0, 480.0, far) * 0.9);
   c = mix(c, uEdge, (1.0 - exp(-max(far - 170.0, 0.0) * 0.0016)) * 0.9);      // sương biển dày dần về chân trời, nước tan vào trời

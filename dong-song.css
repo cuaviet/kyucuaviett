@@ -225,6 +225,7 @@
 }
 .ds-san-khau > canvas { position: absolute; left: var(--ds-le); top: 0; z-index: 4; width: var(--ds-song); height: 100%; }
 
+.ds-anh.ds-cuoi-anh img { filter: url(#nuoc-xanh); }   /* bộ lọc nằm trong index.html; tệp ảnh báo chí giữ nguyên */
 .ds-anh.ds-doc-anh img { object-position: 50% 22%; }
 .ds-anh[data-tam="phai"] img { object-position: 80% 40%; }
 /* Ảnh chụp lại từ trang sách: phóng nhẹ để chỉ còn phần ảnh, bỏ viền giấy và dòng chú thích in kèm */
@@ -252,7 +253,8 @@
   /* Khối chữ đi lên qua phần trời sáng: nền tối đi theo chữ */
   .co-san-khau .ds-mo::before { content: ''; position: absolute; z-index: -1; inset: 24% 0 0 42px; background: linear-gradient(90deg, rgb(4 36 108 / 0), rgb(4 36 108 / .7) 24px); -webkit-mask: linear-gradient(transparent, #000 22%, #000 58%, transparent 92%); mask: linear-gradient(transparent, #000 22%, #000 58%, transparent 92%); }
   .dong-song h2 { font-size: clamp(40px, 12.6vw, 72px); }
-  .ds-canh { align-content: end; min-height: 92svh; padding: 0 14px calc(104px + env(safe-area-inset-bottom)) 54px; }
+  /* Khoảng hở giữa hai thẻ luôn bằng nhau, thẻ dài hay ngắn cũng vậy: đủ để nhìn ảnh mà không có lúc nào màn hình trống */
+  .ds-canh { align-content: end; min-height: 0; padding: 29svh 14px calc(104px + env(safe-area-inset-bottom)) 54px; }
   .ds-chu { gap: 12px; max-width: none; }
   .co-san-khau .ds-canh .ds-chu { padding: 18px 18px 20px; border-radius: 26px; background: linear-gradient(165deg, rgb(196 240 255 / .26), rgb(150 220 255 / .05) 42%, rgb(130 215 255 / .14)), #0a3f97; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .6), inset 0 0 0 1px rgb(200 240 255 / .2), 0 18px 30px -18px rgb(2 18 64 / .9); }
   .co-san-khau .ds-cuoi.ds-canh .ds-chu { padding: 0; background: none; box-shadow: none; }
@@ -276,7 +278,7 @@
   .ds-anh.ds-so img:last-child { object-position: 30% 70%; }
 }
 @media (max-width: 760px) and (max-height: 700px) {
-  .ds-canh { min-height: 132svh; }
+  .ds-canh { padding-top: 38svh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ds-san-khau .ds-anh, .ds-san-khau .ds-anh:is(.dang-hien, .cho-san), .ds-san-khau .ds-anh:is(::before, ::after), .ds-anh img, .ds-ban-in, .ds-nen { transition: none; }
