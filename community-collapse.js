@@ -26,6 +26,10 @@
       more.setAttribute('aria-expanded', String(open));
     });
     text.after(more);
+    // Bài vừa khít trong mấy dòng thì không cần nút; chỉ hiện khi chữ thật sự bị cắt
+    const check = () => { if (!entry.classList.contains('is-open') && text.clientHeight) more.hidden = text.scrollHeight <= text.clientHeight + 2; };
+    if (window.ResizeObserver) new ResizeObserver(check).observe(text);
+    check();
   }
 
   function enhance(feed) {

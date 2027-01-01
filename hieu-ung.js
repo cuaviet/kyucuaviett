@@ -310,7 +310,7 @@
     const gull = `<i><b><svg viewBox="0 0 ${48 * BEATS} 40" fill="#fff">${wings}</svg></b></i>`;
     for (let i = 0; i < 7; i++) {
       const far = [1, .72, .58, .86, .5, .66, .44][i];
-      make('chim', sky, gull).style.cssText = `--y:${[17, 12, 20, 27, 9, 33, 15][i]}%;--to:${far};--lau:${(20 + (1 - far) * 26).toFixed(0)}s;--tre:${(-i * 5.3).toFixed(1)}s;--vo:${(.78 + (1 - far) * .5).toFixed(2)}s`;
+      make('chim', sky, gull).style.cssText = `--y:${[17, 12, 20, 27, 9, 33, 15][i]}%;--to:${far};--lau:${(20 + (1 - far) * 26).toFixed(0)}s;--tre:${(-i * 5.3).toFixed(1)}s;--sa:${[12, 5, 18, 24, 3, 28, 8][i]}vh;--vo:${(.78 + (1 - far) * .5).toFixed(2)}s`;
     }
     hero.append(sky);
     loops.observe(sky);

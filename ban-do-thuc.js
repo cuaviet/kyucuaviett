@@ -81,20 +81,24 @@ function hasWebGL2(allowSoftware) {
 }
 
 const CSS = `
-.real-map{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:inherit;background:#0b4f9e}
+.real-map{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:clamp(24px,1.9vw,44px);background:#0b4f9e;box-shadow:0 30px 46px -26px rgb(2 18 64/.85)}
+.real-map::after{content:'';position:absolute;inset:0;z-index:6;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 2px 0 rgb(248 254 255/.9),inset 0 -2px 0 rgb(170 234 255/.7),inset 0 0 0 1.5px rgb(206 242 255/.6),inset 0 0 0 9px rgb(120 206 255/.2),inset 0 0 26px 6px rgb(40 150 255/.3)}
 .real-map[hidden]{display:none!important}
 .real-map gmp-map-3d,.real-map-cesium{display:block;width:100%;height:100%}
 .real-map-cesium .cesium-viewer,.real-map-cesium .cesium-widget{width:100%;height:100%}
 .real-map-cesium .cesium-widget-credits{font-size:10px;line-height:1.3}
+.real-map-cesium .cesium-viewer-bottom{margin:0 0 6px clamp(10px,.95vw,24px)}   /* lùi khỏi góc bo để logo không bị cắt */
 .real-map img{display:inline;width:auto;height:auto;max-width:none;object-fit:initial}   /* trang đặt img{width:100%}: giữ logo ghi nguồn đúng cỡ */
 .real-map-loading{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;font-size:15px;font-weight:600;
   background:#0a55a5;transition:opacity .38s cubic-bezier(.22,.75,.25,1),visibility 0s linear .38s;pointer-events:none}
 .real-map.is-ready .real-map-loading{opacity:0;visibility:hidden}
 .real-map-shield{position:absolute;inset:0;z-index:2;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:default}
 .real-map-shield[hidden],.real-map-done[hidden],.real-map-tip[hidden]{display:none!important}
-.real-map-shield span,.real-map-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;
-  background:rgb(4 30 92/.9);color:#fff;font-size:13.5px;font-weight:600;line-height:1.35;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgb(0 0 0/.18)}
-.real-map-tip{z-index:5;bottom:auto;top:50%;transform:translate(-50%,-50%);white-space:normal}
+.real-map-shield span,.real-map-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;box-sizing:border-box;width:max-content;max-width:calc(100% - 28px);padding:8px 16px;border-radius:22px;
+  background:linear-gradient(180deg,rgb(232 250 255/.34),rgb(150 220 255/.06) 46%,rgb(150 230 255/.24)),rgb(7 70 196/.88);color:#fff;font-size:14px;font-weight:600;line-height:1.35;text-align:center;text-wrap:balance;pointer-events:none;
+  box-shadow:inset 0 1.5px 0 rgb(255 255 255/.75),inset 0 0 0 1px rgb(200 240 255/.34),0 14px 24px -12px rgb(2 18 64/.85)}
+.real-map-tip{z-index:5;bottom:auto;top:50%;transform:translate(-50%,-50%)}
 .real-map-done{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:70px;border:0;border-radius:999px;padding:10px 22px;
   background:linear-gradient(180deg,#e9fcff,#a9f0ff 26%,#5cd6fb 62%,#8cebff);color:#05204b;font:inherit;font-size:14px;font-weight:700;box-shadow:inset 0 1.5px 0 #fff,0 12px 22px -10px rgb(4 34 104/.9)}
 .map-mode{position:absolute;z-index:7;top:16px;right:16px;display:flex;align-items:center;gap:8px}
@@ -267,6 +271,30 @@ function pinCanvas(label, color) {
   return c;
 }
 
+// Tên Chạm trong viên kính bo tròn, cùng kiểu với nhãn trên sa bàn (vẽ 2x). Quanh viên kính chừa 12 điểm cho bóng đổ
+const NAME_AIR = 12;
+function nameCanvas(text) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), font = '600 27px "Be Vietnam Pro", system-ui, sans-serif';
+  g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 54, h = 62, top = NAME_AIR, left = NAME_AIR;
+  c.width = w + NAME_AIR * 2; c.height = h + NAME_AIR * 2;
+  const pill = inset => {
+    const r = h / 2 - inset;
+    g.beginPath();
+    g.arc(left + h / 2, top + h / 2, r, Math.PI / 2, Math.PI * 1.5);
+    g.arc(left + w - h / 2, top + h / 2, r, -Math.PI / 2, Math.PI / 2);
+    g.closePath();
+  };
+  const shade = stops => { const s = g.createLinearGradient(0, top, 0, top + h); stops.forEach(([at, color]) => s.addColorStop(at, color)); return s; };
+  g.shadowColor = 'rgba(2,18,64,.55)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
+  pill(0); g.fillStyle = shade([[0, '#4f9cf6'], [0.4, '#1261dc'], [1, '#0a4cc2']]); g.fill();
+  g.shadowColor = 'transparent';
+  pill(1.5); g.lineWidth = 3; g.strokeStyle = shade([[0, 'rgba(244,253,255,.95)'], [0.5, 'rgba(190,235,255,.34)'], [1, 'rgba(176,234,255,.8)']]); g.stroke();
+  g.font = font; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
+  g.fillText(text, left + 27, top + h / 2 + 1.5);
+  return c;
+}
+
 async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
   const C = await loadCesium();
   if (isFailed()) return null;
@@ -279,7 +307,7 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
     animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
     requestRenderMode: true, maximumRenderTimeChange: Infinity, useBrowserRecommendedResolution: false, msaaSamples: coarse ? 1 : 2,
   });
-  viewer.resolutionScale = Math.min(1, (coarse ? 1.2 : 1.35) / (window.devicePixelRatio || 1));
+  viewer.resolutionScale = Math.min(1, (coarse ? 1.7 : 1.35) / (window.devicePixelRatio || 1));
   viewer.scene.fog.enabled = true;   // ô ảnh ở xa tải thô hơn, đỡ nặng
   viewer.cesiumWidget.showErrorPanel = (title, message, error) => fail(`${title} ${error?.message || message || ''}`);
   box.__viewer = viewer;   // để kiểm thử tự động tìm vị trí ghim trên màn hình
@@ -291,10 +319,23 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
   const tileset = await C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder: true }, {
     cacheBytes: (coarse ? 192 : 512) * 1024 * 1024,
     maximumCacheOverflowBytes: (coarse ? 96 : 256) * 1024 * 1024,
-    maximumScreenSpaceError: coarse ? 28 : 16,
+    maximumScreenSpaceError: coarse ? 22 : 16,
     dynamicScreenSpaceError: true,
   });
   if (isFailed()) { viewer.destroy(); return null; }
+  // Ảnh vệ tinh vốn hơi tối và xám: nâng sáng, thêm màu, cho vùng nước sẫm ngả xanh. Chỉ đổi lớp ảnh, ghim và tên giữ nguyên.
+  tileset.customShader = new C.CustomShader({
+    lightingModel: C.LightingModel.UNLIT,
+    fragmentShaderText: `void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+      vec3 c = pow(max(material.diffuse, vec3(0.0)), vec3(0.85)) * 1.13;
+      float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(grey), c, 1.34);
+      c += vec3(-0.006, 0.018, 0.07) * (1.0 - smoothstep(0.0, 0.12, grey));
+      float sea = clamp((c.b - max(c.r, c.g)) * 4.0, 0.0, 1.0);   // biển xa xanh tím ngả về xanh ngọc
+      c *= mix(vec3(1.0), vec3(0.3, 1.5, 1.04), sea);
+      material.diffuse = clamp(c, 0.0, 1.0);
+    }`,
+  });
   scene.primitives.add(tileset);
   let loadedTiles = 0, failedTiles = 0;
   tileset.tileLoad.addEventListener(() => { loadedTiles++; });
@@ -327,22 +368,21 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
 
   // 5 Chạm. Ghim đặt ở độ cao cố định đo từ mặt đất 3D (không bám động theo ô ảnh: khi bay gần rồi bay xa,
   // ô ảnh tải lại làm ghim bám sai độ cao và biến mất)
-  const pins = [];
+  const pins = [], names = [], nameWidth = [];
   for (const s of STATIONS) {
-    const { title, color } = stationInfo(s.id);
+    const { title, color } = stationInfo(s.id), name = nameCanvas(shortTitle(title));
+    nameWidth.push(name.width / 2 - NAME_AIR);
+    names.push(viewer.entities.add({
+      id: `cham-${s.id}-ten`,
+      position: C.Cartesian3.fromDegrees(s.lng, s.lat, 0),
+      billboard: { image: name, scale: 0.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    }));
     pins.push(viewer.entities.add({
       id: `cham-${s.id}`,
       name: `Chạm ${two(s.id)}: ${title}`,
       position: C.Cartesian3.fromDegrees(s.lng, s.lat, 0),
       billboard: {
         image: pinCanvas(two(s.id), color), scale: 0.5, verticalOrigin: C.VerticalOrigin.BOTTOM,
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-      },
-      label: {
-        text: shortTitle(title), font: '600 26px "Be Vietnam Pro", system-ui, sans-serif', scale: 0.5,
-        fillColor: C.Color.WHITE, showBackground: true, backgroundColor: C.Color.fromCssColorString('rgba(11,26,68,0.94)'),
-        backgroundPadding: new C.Cartesian2(16, 10), pixelOffset: new C.Cartesian2(24, -36),
-        horizontalOrigin: C.HorizontalOrigin.LEFT, verticalOrigin: C.VerticalOrigin.CENTER,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
     }));
@@ -354,10 +394,10 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
     let moved = false;
     STATIONS.forEach((s, i) => {
       let h;
-      try { h = scene.sampleHeight(C.Cartographic.fromDegrees(s.lng, s.lat), pins); } catch { h = undefined; }
+      try { h = scene.sampleHeight(C.Cartographic.fromDegrees(s.lng, s.lat), [...pins, ...names]); } catch { h = undefined; }
       if (!Number.isFinite(h) || Math.abs(h - (measured.get(s.id) ?? Infinity)) < 0.5) return;
       measured.set(s.id, h);
-      pins[i].position = C.Cartesian3.fromDegrees(s.lng, s.lat, h);
+      pins[i].position = names[i].position = C.Cartesian3.fromDegrees(s.lng, s.lat, h);
       moved = true;
     });
     if (moved) scene.requestRender();
@@ -366,24 +406,22 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
 
   // Tên Chạm: ưu tiên bên phải ghim; không vừa khung thì bên trái; vẫn chồng tên khác thì xuống dưới ghim
   const toWindow = (C.SceneTransforms.worldToWindowCoordinates || C.SceneTransforms.wgs84ToWindowCoordinates).bind(C.SceneTransforms);
-  const measure = document.createElement('canvas').getContext('2d');
-  measure.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
   const SPOTS = {
-    right: { h: 'LEFT', v: 'CENTER', off: [24, -36], box: (x, y, w) => [x + 16, y - 50, x + 32 + w, y - 22] },
-    left: { h: 'RIGHT', v: 'CENTER', off: [-24, -36], box: (x, y, w) => [x - 32 - w, y - 50, x - 16, y - 22] },
-    below: { h: 'CENTER', v: 'TOP', off: [0, 8], box: (x, y, w) => [x - w / 2 - 8, y + 4, x + w / 2 + 8, y + 32] },
-    belowLeft: { h: 'RIGHT', v: 'TOP', off: [16, 8], box: (x, y, w) => [x + 16 - w, y + 4, x + 16, y + 32] },
-    belowRight: { h: 'LEFT', v: 'TOP', off: [-16, 8], box: (x, y, w) => [x - 16, y + 4, x - 16 + w, y + 32] },
+    right: { h: 'LEFT', v: 'CENTER', off: [12, -36], box: (x, y, w) => [x + 18, y - 52, x + 18 + w, y - 20] },
+    left: { h: 'RIGHT', v: 'CENTER', off: [-12, -36], box: (x, y, w) => [x - 18 - w, y - 52, x - 18, y - 20] },
+    below: { h: 'CENTER', v: 'TOP', off: [0, -2], box: (x, y, w) => [x - w / 2, y + 4, x + w / 2, y + 35] },
+    belowLeft: { h: 'RIGHT', v: 'TOP', off: [22, -2], box: (x, y, w) => [x + 16 - w, y + 4, x + 16, y + 35] },
+    belowRight: { h: 'LEFT', v: 'TOP', off: [-22, -2], box: (x, y, w) => [x - 16, y + 4, x - 16 + w, y + 35] },
   };
   const ORDER = ['right', 'left', 'below', 'belowLeft', 'belowRight'];
   function arrangeLabels() {
     const W = scene.canvas.clientWidth, H = scene.canvas.clientHeight, now = C.JulianDate.now();
     const placed = [], items = [];
-    for (const e of pins) {
+    for (const [i, e] of pins.entries()) {
       if (!e.show) continue;
       const pos = toWindow(scene, e.position.getValue(now));
       if (!pos) continue;
-      items.push({ e, x: pos.x, y: pos.y, w: measure.measureText(e.label.text.getValue(now)).width + 16 });
+      items.push({ e, sign: names[i].billboard, x: pos.x, y: pos.y, w: nameWidth[i] });
       placed.push([pos.x - 14, pos.y - 58, pos.x + 14, pos.y]);   // chính các ghim
     }
     const hits = b => placed.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
@@ -396,30 +434,42 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
       if (it.e.__spot === choice) continue;
       it.e.__spot = choice;
       const sp = SPOTS[choice];
-      it.e.label.horizontalOrigin = C.HorizontalOrigin[sp.h];
-      it.e.label.verticalOrigin = C.VerticalOrigin[sp.v];
-      it.e.label.pixelOffset = new C.Cartesian2(sp.off[0], sp.off[1]);
+      it.sign.horizontalOrigin = C.HorizontalOrigin[sp.h];
+      it.sign.verticalOrigin = C.VerticalOrigin[sp.v];
+      it.sign.pixelOffset = new C.Cartesian2(sp.off[0], sp.off[1]);
       changed = true;
     }
     if (changed) scene.requestRender();
   }
   viewer.camera.moveEnd.addEventListener(arrangeLabels);
   const syncFilters = () => {
-    for (const s of STATIONS) { const e = viewer.entities.getById(`cham-${s.id}`); if (e) e.show = !isFiltered(s.id); }
+    STATIONS.forEach((s, i) => { pins[i].show = names[i].show = !isFiltered(s.id); });
     scene.requestRender();
   };
   onFiltersChange(syncFilters);
   syncFilters();
 
-  const stationAt = (x, y, size = 3) => {
-    const picked = scene.pick(new C.Cartesian2(x, y), size, size);
-    const m = /^cham-(\d)$/.exec(picked?.id?.id || '');
-    return m ? STATIONS.find(s => s.id === Number(m[1])) : null;
+  // Tìm Chạm dưới con trỏ theo vị trí chiếu của ghim và tên trên màn hình. Nhanh hơn đọc lại từ card đồ hoạ,
+  // và không bỏ lỡ cú bấm đầu tiên ngay sau khi đổi bộ lọc.
+  const stationAt = (x, y, slack = 3) => {
+    const now = C.JulianDate.now();
+    let best = null, nearest = Infinity;
+    pins.forEach((pin, i) => {
+      const p = pin.show && toWindow(scene, pin.position.getValue(now));
+      if (!p) return;
+      const [left, top, right, bottom] = SPOTS[pin.__spot || 'right'].box(p.x, p.y, nameWidth[i]);
+      const onPin = Math.abs(x - p.x) <= 18 + slack && y >= p.y - 55 - slack && y <= p.y + slack;
+      const onName = x >= left - slack && x <= right + slack && y >= top - slack && y <= bottom + slack;
+      if (!onPin && !onName) return;
+      const away = onPin ? Math.hypot(x - p.x, y - p.y + 36) : 18 + Math.abs(y - (top + bottom) / 2);
+      if (away < nearest) { nearest = away; best = STATIONS[i]; }
+    });
+    return best;
   };
   const handler = new C.ScreenSpaceEventHandler(scene.canvas);
   handler.setInputAction(e => {
     if (!introDone) return;
-    const s = stationAt(e.position.x, e.position.y, coarse ? 24 : 5);
+    const s = stationAt(e.position.x, e.position.y, coarse ? 12 : 3);
     if (s) open(s);
   }, C.ScreenSpaceEventType.LEFT_CLICK);
   // Bản đồ không trôi tiếp sau khi thả chuột/ngón tay (đỡ cảm giác "dính")
@@ -441,23 +491,10 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
   const pointAt = e => { const r = scene.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   shield.addEventListener('click', e => {
     if (!introDone) return;
-    const s = stationAt(...pointAt(e), coarse ? 28 : 8);
+    const s = stationAt(...pointAt(e), coarse ? 14 : 4);
     if (s) open(s); else unlock();
   });
   if (!coarse) {
-    // Chỉ thực hiện GPU picking khi bấm; con trỏ dùng vị trí chiếu của các ghim và nhãn.
-    const nearPin = (x, y) => {
-      const now = C.JulianDate.now();
-      return pins.some(pin => {
-        if (!pin.show) return false;
-        const p = toWindow(scene, pin.position.getValue(now));
-        if (!p) return false;
-        if (Math.abs(x - p.x) <= 22 && y >= p.y - 58 && y <= p.y + 3) return true;
-        const width = measure.measureText(pin.label.text.getValue(now)).width + 16;
-        const [left, top, right, bottom] = SPOTS[pin.__spot || 'right'].box(p.x, p.y, width);
-        return x >= left && x <= right && y >= top && y <= bottom;
-      });
-    };
     let frame = 0, last = null;
     shield.addEventListener('pointermove', e => {
       if (!introDone || e.pointerType !== 'mouse') return;
@@ -465,7 +502,7 @@ async function createCesiumMap({ box, fail, isFailed, isActive, open }) {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        shield.style.cursor = last && nearPin(...pointAt(last)) ? 'pointer' : '';
+        shield.style.cursor = last && stationAt(...pointAt(last), 4) ? 'pointer' : '';
       });
     }, { passive: true });
     shield.addEventListener('pointerleave', () => { last = null; shield.style.cursor = ''; });

@@ -61,7 +61,9 @@
 .chieu-phong figure { position: absolute; inset: 0; animation: chieu-vao .65s ease both; }
 .chieu-phong figure > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--tam); translate: 0 var(--len, 0); }
 .chieu-phong::after { content: ''; position: absolute; inset: 0; z-index: 1; transition: opacity 1.2s ease; }
-.phong-bia::after { background: linear-gradient(12deg, rgb(4 42 128 / .9) 4%, rgb(4 42 128 / .62) 30%, rgb(4 42 128 / 0) 62%); }
+/* Trang bìa: nhân màu xanh vào ảnh trước (trời trắng, áo trắng cũng ngả xanh), rồi mới phủ bóng dưới chữ */
+.phong-bia::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(52deg, #0f4fd0 14%, #3f86ee 40%, #b4d6ff 60%, #ffffff 76%); mix-blend-mode: multiply; }
+.phong-bia::after { background: linear-gradient(38deg, rgb(4 38 128 / .86) 5%, rgb(5 50 158 / .56) 30%, rgb(10 80 210 / .14) 50%, rgb(10 80 210 / 0) 62%); }
 .phong-hoi figure > img { mask-image: linear-gradient(#000 66%, transparent); }      /* mép dưới ảnh tan vào nền biển */
 .phong-hoi::after { background: rgb(4 42 128 / .34); }
 .phong-hoi.da-mo::after { opacity: 0; }

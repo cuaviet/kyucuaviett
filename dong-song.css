@@ -242,7 +242,8 @@
 .ds-anh.ds-so img:last-child { object-position: 40% 62%; }
 
 @media (min-width: 761px) and (max-width: 1100px) {
-  .ds-mo > p { max-width: 31ch; }   /* đứng gọn trong nửa xanh khi bờ sóng chạy vào */
+  .dong-song h2 { font-size: clamp(38px, 5.2vw, 57px); }   /* đứng gọn trong nửa xanh khi bờ sóng chạy vào */
+  .ds-mo > p { max-width: 31ch; }
   .ds-ban-in { width: calc(94vw - var(--ds-mep) - 50px); }
 }
 @media (max-width: 760px) {

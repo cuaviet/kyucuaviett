@@ -205,6 +205,10 @@ html.co-hieu-ung .hai-au { position: absolute; inset: 0; z-index: -1; display: b
 .chim svg { display: block; width: 100%; height: 100%; fill: #fff; stroke: none; }
 .hai-au:not(.dang-xem) * { animation-play-state: paused; }
 @keyframes chim-bay { from { transform: translateX(-12%); } to { transform: translateX(108%); } }
+/* Màn hình rộng: bay trong khoảng trời phía trên dòng chữ, qua khỏi chữ mới sà xuống. Máy tính bảng dựng dọc: bay ở khoảng trời giữa chữ và bưu ảnh */
+@media (min-width: 901px) { .chim { top: calc(8.6% + var(--y) * .11); animation-name: chim-sa; } }
+@media (min-width: 651px) and (max-width: 900px) { .chim { top: calc(47% + var(--y) * .4); } }
+@keyframes chim-sa { from { transform: translate(-12%, 0); } 42% { transform: translate(38.4%, 1vh); } 60% { transform: translate(60%, calc(var(--sa) * .3)); } to { transform: translate(108%, var(--sa)); } }
 @keyframes chim-luon { from { transform: translateY(-16px) rotate(-5deg); } to { transform: translateY(18px) rotate(6deg); } }
 @keyframes chim-vo { to { transform: translateX(-100%); } }
 
