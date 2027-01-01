@@ -158,7 +158,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') aim(loca
 new ResizeObserver(() => { keepAim(); requestAnimationFrame(keepAim); }).observe(document.body);
 
 // Hộ chiếu: cuốn sổ mới thay cho hộp chữ cũ, ngày đóng dấu ghi ngay lúc nhận huy hiệu
-const loadPassport = () => Promise.all([import('./ho-chieu.js?v=4'), style('man-lon.css?v=3'), style('ho-chieu.css?v=4')]).then(([book]) => book);
+const loadPassport = () => Promise.all([import('./ho-chieu.js?v=5'), style('man-lon.css?v=3'), style('ho-chieu.css?v=5')]).then(([book]) => book);
 const { openPassport: plainPassport, awardStamp: giveStamp, showStampAward: plainAward } = window;
 window.openPassport = async () => {
   const opener = document.activeElement;

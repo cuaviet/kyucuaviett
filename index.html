@@ -39,7 +39,9 @@
   <link rel="stylesheet" href="station-motion.css?v=20261203-doc-de-hon">
   <!-- Máy tính: ảnh đầu trang chỉ hiện khi đã được đặt đúng chỗ (xem script sau phần đầu trang),
        để trình duyệt không vẽ ảnh ở vị trí tạm rồi mới dời đi (nhảy bố cục). -->
-  <style>@media (min-width: 901px) { .hero-js .hero-v2 :is(.hero-photo, .hero-fg):not(.is-placed) { visibility: hidden; } }</style>
+  <style>@media (min-width: 901px) { .hero-js .hero-v2 :is(.hero-photo, .hero-fg):not(.is-placed) { visibility: hidden; } }
+  /* Mạng chậm: ảnh hiện dần từ nền xanh khi đã tải đủ, không đổ xuống từng dải */
+  .hero-js .hero-v2 :is(.hero-photo, .hero-fg):not(.da-tai) { opacity: 0; } .hero-v2 :is(.hero-photo, .hero-fg).anh-len { animation: anh-len 1s ease-out; } @keyframes anh-len { from { opacity: 0; } }</style>
   <script>document.documentElement.classList.add('hero-js');</script>
   <link rel="stylesheet" href="language.css?v=20270101-kinh-xanh">
   <link rel="stylesheet" href="coast.css?v=20270101-kinh-xanh">
@@ -49,7 +51,7 @@
   <link rel="stylesheet" href="hieu-ung.css?v=20270102-hoan-thien">
   <link rel="stylesheet" href="dong-song.css?v=20270102-hoan-thien">
   <!-- Một ngày ở Cửa Việt: màu đặc, chữ to, khung rộng (nạp sau cùng) -->
-  <link rel="stylesheet" href="mot-ngay.css?v=6">
+  <link rel="stylesheet" href="mot-ngay.css?v=7">
   <link rel="stylesheet" href="cua-so.css?v=3">
   <script defer src="language.js?v=4"></script>
 </head>
@@ -113,7 +115,7 @@
     <p class="hero-place">Quảng Trị, nơi sông Thạch Hãn gặp biển</p>
     <h1 id="hero-heading" translate="no"><span>Chạm</span> <strong>Cửa Việt</strong><i class="giot" aria-hidden="true"><b></b></i></h1>
     <p class="hero-tagline">Chạm địa điểm – lắng nghe ký ức – hiểu thêm về Cửa Việt</p>
-    <p class="hero-desc">Có những câu chuyện chỉ chờ bạn lắng nghe. Cùng khám phá lịch sử, con người và nhịp sống Cửa Việt — qua từng điểm chạm.</p>
+    <p class="hero-desc">Có những câu chuyện chỉ chờ bạn lắng&nbsp;nghe. Cùng khám phá lịch sử, con&nbsp;người và nhịp&nbsp;sống Cửa&nbsp;Việt — qua từng điểm&nbsp;chạm.</p>
     <div class="hero-actions">
       <a class="btn btn-gold hero-cta" href="#memory-map">Khám phá 5 điểm chạm <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <button class="hero-play" type="button" data-mo="phim"><span class="hero-play-icon"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span><span>Xem phim một phút</span></button>
@@ -122,12 +124,12 @@
   <aside class="hero-side" aria-label="Gợi ý điểm chạm">
     <a class="hero-card" href="#cham-2" data-id="2" data-label="Thẻ Chạm 02">
       <span class="hero-card-img"><img src="assets/cham-2-tran-cua-viet-1973.jpg" srcset="assets/thumbs/cham-2-tran-cua-viet-1973.webp 627w" sizes="(max-width: 900px) 46vw, 342px" alt="" width="627" height="352" decoding="async"></span>
-      <span class="hero-card-text"><small>Chạm 02 · Lịch sử</small><strong>Dấu ấn lịch sử Cửa Việt</strong></span>
+      <span class="hero-card-text"><small>Chạm 02 · Lịch sử</small><strong>Dấu ấn lịch sử Cửa&nbsp;Việt</strong></span>
       <span class="hero-card-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
     </a>
     <a class="hero-card" href="#cham-4" data-id="4" data-label="Thẻ Chạm 04">
       <span class="hero-card-img"><img src="assets/nhip-song-ben-ca.webp" srcset="assets/thumbs/nhip-song-ben-ca-720.webp 720w, assets/nhip-song-ben-ca.webp 1200w" sizes="(max-width: 900px) 46vw, 342px" alt="" width="1200" height="800" decoding="async"></span>
-      <span class="hero-card-text"><small>Chạm 04 · Ký ức sống</small><strong>Nhịp sống làng biển</strong></span>
+      <span class="hero-card-text"><small>Chạm 04 · Ký ức sống</small><strong>Nhịp sống làng&nbsp;biển</strong></span>
       <span class="hero-card-go" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
     </a>
     <a class="hero-compass" href="#memory-map" aria-label="Bản đồ ký ức" title="Bản đồ ký ức"></a>
@@ -144,6 +146,13 @@
   const trees = hero && hero.querySelector('.hero-fg');
   const title = document.getElementById('hero-heading');
   if (!hero || !photo || !trees || !title) { document.documentElement.classList.remove('hero-js'); return; }
+  // Ảnh có sẵn thì hiện luôn, chưa có thì hiện dần khi tải xong. Rặng cây không hiện trước nền biển.
+  let before = null;
+  for (const el of [photo, trees]) {
+    if (el.complete) { el.classList.add('da-tai'); continue; }
+    before = Promise.allSettled([before, el.decode()]);
+    before.then(() => el.classList.add('da-tai', 'anh-len'));
+  }
   const CW = 4000, CH = 1800, TREE_X = 2206; // mép trái rặng cây trong ảnh gốc (px)
   let base = null; // vị trí đã đặt bằng bố cục (left/width/height)
   const place = relayout => {
@@ -189,7 +198,7 @@
 </script>
 
 <section class="map-section" id="memory-map" aria-labelledby="map-heading"><div class="container">
-  <div class="section-heading"><div><h2 id="map-heading">Bản đồ ký ức Cửa Việt</h2></div><p class="section-intro">Chọn chủ đề hoặc một điểm chạm để mở câu chuyện.</p></div>
+  <div class="section-heading"><div><h2 id="map-heading">Bản đồ ký&nbsp;ức Cửa&nbsp;Việt</h2></div><p class="section-intro">Chọn chủ đề hoặc một điểm&nbsp;chạm để mở câu&nbsp;chuyện.</p></div>
   <div class="map-toolbar"><div class="filters" aria-label="Lọc theo chủ đề"><button class="filter active" data-action="filter" data-route="0" aria-pressed="true">Tất cả <b>05</b></button><button class="filter" data-action="filter" data-route="1" aria-pressed="false"><span class="dot history"></span> Lịch sử</button><button class="filter" data-action="filter" data-route="2" aria-pressed="false"><span class="dot living"></span> Ký ức sống</button><button class="filter" data-action="filter" data-route="3" aria-pressed="false"><span class="dot today"></span> Hôm nay</button></div><label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="point-search" type="search" placeholder="Tìm điểm chạm…" aria-label="Tìm điểm chạm" autocomplete="off"></label></div>
   <p class="map-search-status" id="map-search-status" role="status" aria-live="polite"></p>
   <div class="map-layout">
@@ -197,12 +206,12 @@
 <div class="map-scene" id="map-scene"><div id="map-pins" hidden aria-hidden="true"></div></div>
 <p class="map-fallback-note" hidden>Ảnh nền: <a href="assets/anh-chup-ban-do.webp">Google Maps · KTSMAP Bùi Hải Giang</a></p>
 </div>
-<aside class="journey-editorial"><div class="editorial-image"><img src="assets/toan-canh-cua-viet.webp" srcset="assets/thumbs/toan-canh-cua-viet-800.webp 800w, assets/thumbs/toan-canh-cua-viet-1100.webp 1100w, assets/toan-canh-cua-viet.webp 1588w" sizes="(max-width: 600px) 90vw, 330px" alt="Toàn cảnh vùng cửa biển Cửa Việt" loading="lazy" decoding="async"></div><div class="editorial-copy"><h3>Đi qua cảnh sắc. <br>Ở lại với <em>câu chuyện.</em></h3><p>Từ cửa biển đến ký ức con người, mỗi chạm mở ra một cách hiểu và yêu Cửa Việt.</p><div class="editorial-stats"><div><b>05</b><span>chạm khám phá</span></div><div><b>08</b><span>bước mỗi chạm</span></div></div><div class="editorial-note">Quan sát · Lắng nghe · Suy ngẫm <br>Ghi lại điều bạn muốn giữ.</div></div></aside>
+<aside class="journey-editorial"><div class="editorial-image"><img src="assets/toan-canh-cua-viet.webp" srcset="assets/thumbs/toan-canh-cua-viet-800.webp 800w, assets/thumbs/toan-canh-cua-viet-1100.webp 1100w, assets/toan-canh-cua-viet.webp 1588w" sizes="(max-width: 600px) 90vw, 330px" alt="Toàn cảnh vùng cửa biển Cửa Việt" loading="lazy" decoding="async"></div><div class="editorial-copy"><h3>Đi qua cảnh sắc. <br>Ở lại với <em>câu chuyện.</em></h3><p>Từ cửa biển đến ký&nbsp;ức con&nbsp;người, mỗi&nbsp;chạm mở ra một cách hiểu và yêu Cửa&nbsp;Việt.</p><div class="editorial-stats"><div><b>05</b><span>chạm khám phá</span></div><div><b>08</b><span>bước mỗi chạm</span></div></div><div class="editorial-note">Quan sát · Lắng nghe · Suy ngẫm <br>Ghi lại điều bạn muốn giữ.</div></div></aside>
 </div>
   <div class="map-footnote"><span><svg class="icon"><use href="#i-compass"/></svg> Sơ đồ kết nối chủ đề, vị trí mang tính minh họa; không dùng để chỉ đường.</span><a href="https://www.google.com/maps/search/?api=1&query=C%E1%BB%ADa+Vi%E1%BB%87t+Qu%E1%BA%A3ng+Tr%E1%BB%8B" target="_blank" rel="noopener noreferrer">Xem khu vực trên Google Maps <svg class="icon"><use href="#i-external"/></svg></a></div>
 </div></section>
 
-<section class="section container point-section is-collapsed" id="points" aria-labelledby="points-heading"><div class="section-heading compact"><div><h2 id="points-heading">Những điều chờ bạn <em>khám phá.</em></h2></div><p id="results-count" class="result-count" aria-live="polite">Hiển thị 5 điểm chạm</p></div><div class="points-collapse"><p>Cả 5 chạm đều có trên bản đồ ký ức. Muốn xem dạng danh sách có ảnh thì mở ở đây.</p><button class="btn btn-outline points-toggle" type="button" aria-expanded="false" aria-controls="point-grid"><span class="points-toggle-label">Xem danh sách 5 chạm</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div id="point-grid" class="point-grid"></div><div id="empty-results" class="empty-state" hidden><svg class="icon"><use href="#i-search"/></svg><h3>Chưa tìm thấy điểm chạm</h3><p>Thử một từ khóa khác hoặc xem lại tất cả điểm chạm.</p><button class="btn btn-primary" data-action="reset-filter">Xem tất cả điểm chạm</button></div></section>
+<section class="section container point-section is-collapsed" id="points" aria-labelledby="points-heading"><div class="section-heading compact"><div><h2 id="points-heading">Những điều chờ bạn <em>khám phá.</em></h2></div><p id="results-count" class="result-count" aria-live="polite">Hiển thị 5 điểm chạm</p></div><div class="points-collapse"><p>Cả 5 chạm đều có trên bản đồ ký&nbsp;ức. Muốn xem dạng danh&nbsp;sách có ảnh thì mở ở đây.</p><button class="btn btn-outline points-toggle" type="button" aria-expanded="false" aria-controls="point-grid"><span class="points-toggle-label">Xem danh sách 5 chạm</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div id="point-grid" class="point-grid"></div><div id="empty-results" class="empty-state" hidden><svg class="icon"><use href="#i-search"/></svg><h3>Chưa tìm thấy điểm chạm</h3><p>Thử một từ khóa khác hoặc xem lại tất cả điểm chạm.</p><button class="btn btn-primary" data-action="reset-filter">Xem tất cả điểm chạm</button></div></section>
 
 <!-- Dòng sông ký ức (dong-song.css, dong-song.js): tám mốc kể qua những gì dòng sông đã chở.
      Chỉ dùng dữ kiện và ảnh đã có nguồn trên trang. Khi không có JavaScript, phần này vẫn là một bài viết kèm ảnh. -->
@@ -210,7 +219,7 @@
   <div class="ds-noi">
     <div class="ds-mo">
       <h2 id="dong-song-heading">Dòng sông này đã chở những gì?</h2>
-      <p>Tám mốc trên khúc cuối sông Thạch Hãn, từ năm 1558 đến sáng nay. Mốc nào cũng ghi nguồn để bạn đọc tiếp.</p>
+      <p>Tám mốc trên khúc cuối sông Thạch&nbsp;Hãn, từ năm 1558 đến sáng nay. Mốc&nbsp;nào cũng ghi nguồn để bạn đọc tiếp.</p>
       <div class="ds-nut"><button class="ds-tieng" type="button" data-mo="tieng-song" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-4 6 4 9 0s5-1 9 0M3 15c3-4 6 4 9 0s5-1 9 0"/></svg><span>Bật tiếng sóng</span></button><a href="#stories">Bỏ qua phần này</a></div>
     </div>
     <ol class="ds-moc">
@@ -218,8 +227,8 @@
         <div class="ds-chu">
           <p class="ds-nam">1558</p>
           <h3>Một đoàn thuyền từ biển vào</h3>
-          <p>Đoàn thuyền của Nguyễn Hoàng đi qua Cửa Việt trước khi ông lập dinh ở Ái Tử. Từ cửa biển này, thuyền bè có thể theo sông Thạch Hãn vào sâu trong đất liền.</p>
-          <figure data-original-caption><img src="assets/hero/dong-song-mo.webp?v=2" alt="Cửa sông và cảng Cửa Việt ngày nay nhìn từ trên cao" width="1920" height="1079" loading="lazy" decoding="async"><figcaption>Ảnh ngày nay, để bạn hình dung cửa sông. Google Earth, nhóm dự án chụp màn hình.</figcaption></figure>
+          <p>Đoàn thuyền của Nguyễn Hoàng đi qua Cửa&nbsp;Việt trước khi ông lập dinh ở Ái&nbsp;Tử. Từ cửa&nbsp;biển này, thuyền bè có thể theo sông Thạch&nbsp;Hãn vào sâu trong đất liền.</p>
+          <figure data-original-caption><img src="assets/hero/dong-song-mo.webp?v=2" alt="Cửa sông và cảng Cửa Việt ngày nay nhìn từ trên cao" width="1920" height="1079" loading="lazy" decoding="async"><figcaption>Ảnh ngày nay, để bạn hình dung cửa&nbsp;sông. Google Earth, nhóm dự án chụp màn&nbsp;hình.</figcaption></figure>
           <p class="ds-nguon"><a href="https://baoquangtri.vn/dat-va-nguoi-quang-tri/202509/chua-nguyen-hoang-hanh-trinh-van-dai-8682141/" target="_blank" rel="noopener noreferrer">Đọc bài của Ngô Thanh Long, Báo Quảng Trị</a></p>
         </div>
       </li>
@@ -263,7 +272,7 @@
         <div class="ds-chu">
           <p class="ds-nam">1973</p>
           <h3>Hiệp định đã ký, súng chưa ngừng</h3>
-          <p>Hiệp định Paris được ký ngày 27/1/1973. Ở Cửa Việt, trận đánh bắt đầu từ ngày 25 vẫn tiếp diễn. Ngày 31/1, cuộc hành quân “Tango City” của quân đội Việt Nam Cộng hòa bị đánh bại.</p>
+          <p>Hiệp định Paris được ký ngày 27/1/1973. Ở Cửa&nbsp;Việt, trận đánh bắt đầu từ ngày 25 vẫn tiếp diễn. Ngày 31/1, cuộc hành quân “Tango City” của quân đội Việt&nbsp;Nam Cộng&nbsp;hòa bị đánh&nbsp;bại.</p>
           <figure data-original-caption><img src="assets/cham-2-tran-cua-viet-1973.jpg" alt="Các chiến sĩ Quân Giải phóng tiến lên trên bãi cát trong trận Cửa Việt năm 1973" width="627" height="352" loading="lazy" decoding="async"><figcaption>Quân Giải phóng truy kích trong trận Cửa Việt. <a href="https://nvsk.vnanet.vn/tran-cua-viet-31-1-1973-1-33439.vna" target="_blank" rel="noopener noreferrer">Thông tấn xã Việt Nam</a></figcaption></figure>
           <p class="ds-nguon"><a href="#cham-2">Mở Chạm 02, Dấu ấn lịch sử Cửa Việt</a></p>
         </div>
@@ -272,7 +281,7 @@
         <div class="ds-chu">
           <p class="ds-nam">2010</p>
           <h3>Một cây cầu thay những chuyến đò</h3>
-          <p>Trước đây, người dân hai bên bờ chủ yếu qua sông bằng thuyền. Ngày 17/7/2010, cầu Cửa Việt khánh thành: 12 nhịp, dài 806 mét.</p>
+          <p>Trước đây, người dân hai bên bờ chủ yếu qua sông bằng thuyền. Ngày 17/7/2010, cầu Cửa&nbsp;Việt khánh thành: 12&nbsp;nhịp, dài 806&nbsp;mét.</p>
           <label class="ds-keo"><span>Kéo để so hai cách qua sông</span><input type="range" min="8" max="92" value="42" aria-describedby="ds-keo-ghi-chu"></label>
           <figure data-original-caption><img src="assets/tu-lieu-doan-126/30.webp" alt="Qua sông bằng thuyền: người phụ nữ Gio Linh chèo đò đưa bộ đội" width="1779" height="1132" loading="lazy" decoding="async"><img src="assets/cham-3-cau-cua-viet.webp" alt="Qua sông bằng cầu: cầu Cửa Việt bắc qua sông Thạch Hãn" width="1600" height="1200" loading="lazy" decoding="async"><figcaption id="ds-keo-ghi-chu">Hai ảnh chụp ở hai thời điểm và hai chỗ khác nhau. Ảnh cầu do nhóm dự án cung cấp.</figcaption></figure>
           <p class="ds-nguon"><a href="#cham-3">Mở Chạm 03, Người kể chuyện Cửa Việt</a></p>
@@ -290,7 +299,7 @@
     </ol>
     <div class="ds-canh ds-cuoi" data-khung="toan">
       <div class="ds-chu">
-        <h3>Ngày mai, dòng sông chở gì?</h3>
+        <h3>Ngày mai, dòng&nbsp;sông chở gì?</h3>
         <p>Viết lại một điều bạn không muốn Cửa Việt quên. Mỗi ký ức được gửi lên là một chuyến thuyền nữa trên khúc sông này.</p>
         <div class="ds-nut"><a class="btn btn-gold" href="#community-board">Viết ký ức của bạn</a><a href="#stories">Nghe kể về Cửa Việt</a></div>
         <figure data-original-caption><img src="assets/bao-chi/xanhx-ruoc-bien.webp" alt="Những chiếc thuyền nhỏ đánh ruốc trên mặt biển xanh gần bờ Cửa Việt" width="1280" height="720" loading="lazy" decoding="async"><figcaption>Thuyền đánh ruốc gần bờ. <a href="https://xanhx.vn/du-lich-az/phong-su-anh-duoc-mua-ruoc-bien-21268.html" target="_blank" rel="noopener noreferrer">Lê Trường, XANH EWEC</a></figcaption></figure>
@@ -299,7 +308,7 @@
   </div>
 </section>
 
-<section class="story-section" id="stories" aria-labelledby="story-heading"><div class="container story-layout"><div class="story-visual"><img src="assets/cang-ca.webp" srcset="assets/thumbs/cang-ca-800.webp 800w, assets/thumbs/cang-ca-1000.webp 1000w, assets/cang-ca.webp 1300w" sizes="(max-width: 900px) 88vw, 585px" alt="Tàu cá và người dân tấp nập ở bến" loading="lazy" decoding="async" width="1200" height="800"><span class="image-note">NHỮNG ĐIỀU BÌNH DỊ LÀM NÊN MỘT VÙNG ĐẤT</span><div class="story-label"><svg class="icon"><use href="#i-wave"/></svg><span>Biển có sóng. <br>Người có chuyện.</span></div></div><div class="story-copy"><h2 id="story-heading">Ký ức không chỉ <br>nằm trong <em>trang sách.</em></h2><p>Đó còn là nhịp thuyền về bến, một buổi chợ sớm và những câu chuyện được truyền từ thế hệ này sang thế hệ khác.</p><p>Hãy bắt đầu bằng một phút lắng nghe. Rồi tự hỏi: điều gì khiến bạn muốn tìm hiểu thêm về miền biển này?</p><div class="audio-card"><button class="audio-play" data-action="narrate" data-context="intro" aria-label="Nghe thuyết minh giới thiệu Cửa Việt"><svg class="icon"><use href="#i-play"/></svg></button><div class="audio-copy"><strong>Một phút chạm Cửa Việt</strong><small>Thuyết minh · Giọng đọc tiếng Việt</small><div class="waveform" aria-hidden="true"></div></div><span class="audio-indicator" aria-live="polite">Sẵn sàng</span></div><button class="text-btn" data-action="transcript">Đọc nội dung thuyết minh <svg class="icon"><use href="#i-arrow"/></svg></button><div class="story-shortcuts" id="story-shortcuts" aria-label="Mở video lời kể theo điểm chạm"></div><p class="source-note">Hình ảnh về nhịp sống Cửa Việt ở Chạm 04.</p></div></div></section>
+<section class="story-section" id="stories" aria-labelledby="story-heading"><div class="container story-layout"><div class="story-visual"><img src="assets/cang-ca.webp" srcset="assets/thumbs/cang-ca-800.webp 800w, assets/thumbs/cang-ca-1000.webp 1000w, assets/cang-ca.webp 1300w" sizes="(max-width: 900px) 88vw, 585px" alt="Tàu cá và người dân tấp nập ở bến" loading="lazy" decoding="async" width="1200" height="800"><span class="image-note">NHỮNG ĐIỀU BÌNH DỊ LÀM NÊN MỘT VÙNG ĐẤT</span><div class="story-label"><svg class="icon"><use href="#i-wave"/></svg><span>Biển có sóng. <br>Người có chuyện.</span></div></div><div class="story-copy"><h2 id="story-heading">Ký ức không chỉ <br>nằm trong <em>trang sách.</em></h2><p>Đó còn là nhịp thuyền về bến, một buổi chợ sớm và những câu&nbsp;chuyện được truyền từ thế&nbsp;hệ này sang thế&nbsp;hệ khác.</p><p>Hãy bắt đầu bằng một phút lắng nghe. Rồi tự hỏi: điều gì khiến bạn muốn tìm&nbsp;hiểu thêm về miền&nbsp;biển này?</p><div class="audio-card"><button class="audio-play" data-action="narrate" data-context="intro" aria-label="Nghe thuyết minh giới thiệu Cửa Việt"><svg class="icon"><use href="#i-play"/></svg></button><div class="audio-copy"><strong>Một phút chạm Cửa&nbsp;Việt</strong><small>Thuyết minh · Giọng đọc tiếng Việt</small><div class="waveform" aria-hidden="true"></div></div><span class="audio-indicator" aria-live="polite">Sẵn sàng</span></div><button class="text-btn" data-action="transcript">Đọc nội dung thuyết minh <svg class="icon"><use href="#i-arrow"/></svg></button><div class="story-shortcuts" id="story-shortcuts" aria-label="Mở video lời kể theo điểm chạm"></div><p class="source-note">Hình ảnh về nhịp sống Cửa Việt ở Chạm 04.</p></div></div></section>
 
 <section class="section container" id="gallery" aria-labelledby="gallery-heading">
   <div class="section-heading">
@@ -336,15 +345,15 @@
 <section class="container creation creative-launch" aria-labelledby="creative-launch-title">
     <div><h2 id="creative-launch-title">Kể Cửa Việt <em>bằng cách của bạn</em></h2><p>Chọn một mẫu để bắt đầu viết.</p></div>
     <div class="creation-options">
-      <button type="button" data-creative-template="0"><b>Bưu thiếp quê hương</b><span>Viết lời nhắn 50–80 chữ gửi một người bạn.</span><span class="creative-open">Mở mẫu →</span><img class="ve-vat" src="assets/vat/buu-thiep-kinh.webp" alt="" width="500" height="500" loading="lazy" decoding="async"></button>
-      <button type="button" data-creative-template="1"><b>Phóng viên làng biển</b><span>Soạn 3 câu hỏi để nghe người dân kể chuyện.</span><span class="creative-open">Mở mẫu →</span><img class="ve-vat" src="assets/vat/micro-kinh.webp" alt="" width="500" height="500" loading="lazy" decoding="async"></button>
+      <button type="button" data-creative-template="0"><b>Bưu thiếp quê hương</b><span>Viết lời nhắn 50–80 chữ gửi một người&nbsp;bạn.</span><span class="creative-open">Mở mẫu →</span><img class="ve-vat" src="assets/vat/buu-thiep-kinh.webp" alt="" width="500" height="500" loading="lazy" decoding="async"></button>
+      <button type="button" data-creative-template="1"><b>Phóng viên làng biển</b><span>Soạn 3 câu hỏi để nghe người&nbsp;dân kể&nbsp;chuyện.</span><span class="creative-open">Mở mẫu →</span><img class="ve-vat" src="assets/vat/micro-kinh.webp" alt="" width="500" height="500" loading="lazy" decoding="async"></button>
       <button type="button" data-creative-template="2"><b>Một phút giới thiệu Cửa Việt</b><span>Viết lời dẫn có một điều bạn đã học và một lời mời.</span><span class="creative-open">Mở mẫu →</span><img class="ve-vat" src="assets/vat/dong-ho-kinh.webp" alt="" width="500" height="500" loading="lazy" decoding="async"></button>
     </div>
   </section>
 <section class="section container community-section" id="community-board" aria-labelledby="community-heading" hidden>
   <div class="community-heading">
     <h2 id="community-heading">Gửi một lời.<br><em>Giữ một ký ức.</em></h2>
-    <p>Viết điều bạn yêu mến, một câu chuyện đáng nhớ hay lời nhắn gửi đến quê hương Cửa Việt. Mỗi chia sẻ đều trở thành một phần trong bức tranh ký ức chung.</p>
+    <p>Viết điều bạn yêu mến, một câu&nbsp;chuyện đáng nhớ hay lời nhắn gửi đến quê&nbsp;hương Cửa&nbsp;Việt. Mỗi chia sẻ đều trở thành một phần trong bức tranh ký&nbsp;ức&nbsp;chung.</p>
   </div>
   <div class="community-layout">
     <form id="community-form" class="community-form">
@@ -354,7 +363,7 @@
       <label for="community-message">Câu chuyện hoặc cảm nhận</label>
       <textarea id="community-message" name="message" minlength="10" maxlength="600" rows="5" required placeholder="Điều khiến tôi nhớ nhất về Cửa Việt là…"></textarea>
       <label class="community-accept" for="community-consent"><input type="checkbox" id="community-consent" required><span>Tôi đồng ý công khai bài viết và tên hiển thị nếu tôi đã điền.</span></label>
-      <p class="community-note">Bạn có thể dùng biệt danh. Trong nội dung bài, đừng ghi họ tên, lớp, mã học sinh, số điện thoại hay địa chỉ.</p>
+      <p class="community-note">Bạn có thể dùng biệt danh. Trong nội&nbsp;dung bài, đừng ghi họ&nbsp;tên, lớp, mã học&nbsp;sinh, số điện&nbsp;thoại hay địa&nbsp;chỉ.</p>
       <div class="community-honeypot" aria-hidden="true"><label for="community-website">Trang cá nhân</label><input id="community-website" type="text" autocomplete="off" tabindex="-1"></div>
       <button class="btn btn-primary" id="community-submit" type="submit" disabled>Đăng công khai</button>
       <p class="community-status" id="community-status" role="status">Đang chuẩn bị chức năng lưu trực tuyến…</p>
@@ -366,14 +375,14 @@
     </div>
   </div>
 </section>
-<section class="section container" id="passport" aria-labelledby="passport-heading"><div class="passport-banner"><div class="passport-art" aria-hidden="true"><div class="passport-book"><p>HÀNH TRÌNH CỦA RIÊNG BẠN</p><svg><use href="#i-compass"/></svg><h3>HỘ CHIẾU <br>KÝ ỨC</h3><span>CỬA VIỆT</span><small>EXPLORE · LEARN · REMEMBER</small></div><span class="paper-stamp">MỖI ĐIỂM ĐẾN<br><b>MỘT ĐIỀU NHỚ</b></span></div><div class="passport-copy"><h2 id="passport-heading">Một chút Cửa Việt.<br><em>Dành riêng cho bạn.</em></h2><p>Hoàn thành 8 bước của một Chạm để nhận một huy hiệu. Đi đủ 5 Chạm để sưu tập trọn bộ 5 huy hiệu. Từng điều bạn học sẽ trở thành một phần hành trình.</p><div class="mini-stamps" id="mini-stamps" aria-label="Tiến trình hộ chiếu"></div><div class="passport-cta"><button class="btn btn-primary" data-action="passport">Mở hộ chiếu của tôi <svg class="icon"><use href="#i-arrow"/></svg></button><span><b id="passport-progress">0 / 5</b> huy hiệu đã sưu tập</span></div><small class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg> Tiến trình và cảm nhận lưu riêng nằm trên trình duyệt này. Chỉ bài bạn chọn đăng và đồng ý mới hiển thị công khai.</small></div></div></section>
+<section class="section container" id="passport" aria-labelledby="passport-heading"><div class="passport-banner"><div class="passport-art" aria-hidden="true"><div class="passport-book"><p>HÀNH TRÌNH CỦA RIÊNG BẠN</p><svg><use href="#i-compass"/></svg><h3>HỘ CHIẾU <br>KÝ ỨC</h3><span>CỬA VIỆT</span><small>EXPLORE · LEARN · REMEMBER</small></div><span class="paper-stamp">MỖI ĐIỂM ĐẾN<br><b>MỘT ĐIỀU NHỚ</b></span></div><div class="passport-copy"><h2 id="passport-heading">Một chút Cửa Việt.<br><em>Dành riêng cho&nbsp;bạn.</em></h2><p>Hoàn thành 8 bước của một Chạm để nhận một huy hiệu. Đi đủ 5 Chạm để sưu tập trọn bộ 5 huy hiệu. Từng điều bạn học sẽ trở thành một phần hành trình.</p><div class="mini-stamps" id="mini-stamps" aria-label="Tiến trình hộ chiếu"></div><div class="passport-cta"><button class="btn btn-primary" data-action="passport">Mở hộ chiếu của tôi <svg class="icon"><use href="#i-arrow"/></svg></button><span><b id="passport-progress">0 / 5</b> huy hiệu đã sưu tập</span></div><small class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg> Tiến trình và cảm nhận lưu riêng nằm trên trình duyệt này. Chỉ bài bạn chọn đăng và đồng ý mới hiển thị công khai.</small></div></div></section>
 
 <section class="lop-hoc" id="lop-hoc" aria-labelledby="lop-hoc-heading" data-che-nen>
   <div class="container lop-hoc-khung">
     <div class="lop-hoc-chu">
       <h2 id="lop-hoc-heading">Mang Cửa Việt <br>vào lớp học</h2>
       <div>
-        <p>Mỗi Chạm là một bài chiếu sẵn: ảnh lớn, câu hỏi, lời kể của người dân và phần thảo luận có đồng hồ. Mở bằng trình duyệt là dùng được, không cần cài thêm gì.</p>
+        <p>Mỗi Chạm là một bài chiếu sẵn: ảnh lớn, câu&nbsp;hỏi, lời kể của người&nbsp;dân và phần thảo luận có đồng&nbsp;hồ. Mở bằng trình duyệt là dùng được, không cần cài thêm gì.</p>
         <button type="button" class="lop-hoc-mo" data-mo="trinh-chieu">Chọn bài để chiếu</button>
         <p class="lop-hoc-phu">Mỗi bài có phiếu học tập A4 để in.</p>
       </div>
@@ -425,7 +434,7 @@
 <script defer src="mo-man.js?v=7"></script>
 <script defer src="bien-dong.js?v=1"></script>
 <script defer src="dong-song.js?v=5"></script>
-<script type="module" src="nang-tam.js?v=8"></script>
+<script type="module" src="nang-tam.js?v=9"></script>
 <script type="module" src="hieu-ung.js?v=7"></script>
 <script defer src="home-ui.js?v=20270102-tinh-chinh"></script>
   <!-- Thống kê riêng tư: không chạy nếu chưa cấu hình Umami -->
@@ -439,7 +448,7 @@
   <script defer src="community-photos.js?v=20261202-motion"></script>
   <script defer src="photo-credits.js?v=20270101-mot-ngay"></script>
   <!-- Thế giới 3D: tự động tải mặc định khi máy hỗ trợ WebGL2 -->
-  <script type="module" src="world3d.js?v=20270102-hoan-thien"></script>
+  <script type="module" src="world3d.js?v=20270102-thuyen-khoi"></script>
   <!-- Bản đồ thật (Google 3D) trong khung Bản đồ ký ức: chỉ chạy khi có khoá Google Maps -->
   <script defer src="ban-do-config.js?v=3"></script>
   <script type="module" src="ban-do-thuc.js?v=20270102-tinh-chinh"></script>
