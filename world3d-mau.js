@@ -20,10 +20,10 @@ const col = hex => new THREE.Color(hex);
    dir: hướng nắng [x Đông, y cao, z Nam] · bake: ảnh bóng nào đang dùng [sáng, trưa, chiều, trăng] */
 const HOUR = {
   night: {
-    sun: ['#9dbcff', 0.95], sky: ['#3350d8', 0.56], ground: ['#2a2f8c', 0.36], rim: ['#7fa6ff', 0.5],
+    sun: ['#94c6ff', 0.95], sky: ['#2f58d8', 0.56], ground: ['#20399a', 0.36], rim: ['#78b4ff', 0.5],
     top: '#030822', mid: '#08174c', low: '#14307c', edge: '#2d56a8', near: '#06143f', far: '#173a86',
-    w1: '#2f9fae', w2: '#145a96', w3: '#0a2c6c', reflect: '#2a56ab', glint: ['#dbe8ff', 0.9],
-    fog: '#1a3c88', cloud: '#7f97e6', cloudLow: '#22307e', dir: [0.42, 0.78, -0.46], bake: [0, 0, 0, 1], lamp: 1.45, stars: 1,
+    w1: '#2f9fae', w2: '#145a96', w3: '#0a2c6c', reflect: '#2a5eb4', glint: ['#cdeeff', 0.9],
+    fog: '#1a3c88', cloud: '#6fa8ec', cloudLow: '#153c84', dir: [0.42, 0.78, -0.46], bake: [0, 0, 0, 1], lamp: 1.45, stars: 1,
   },
   blue: {
     sun: ['#a79bff', 0.5], sky: ['#5266ff', 0.66], ground: ['#a0479c', 0.34], rim: ['#ff8fb0', 0.5],
@@ -33,19 +33,19 @@ const HOUR = {
   },
   dawn: {
     sun: ['#ffb27a', 1.55], sky: ['#8f93ff', 0.66], ground: ['#ff8f9c', 0.3], rim: ['#ffd0a0', 0.5],
-    top: '#4f7bdb', mid: '#a99be6', low: '#ffab9c', edge: '#ffd9a0', near: '#2b62c4', far: '#b98fe0',
-    w1: '#9be9dc', w2: '#4ea6dc', w3: '#3a62cc', reflect: '#f2a6d2', turn: '#b084ea', glint: ['#ffdcb4', 1.3],
+    top: '#4f7bdb', mid: '#a99be6', low: '#ffab9c', edge: '#ffd9a0', near: '#2465c8', far: '#a597ea',
+    w1: '#9be9dc', w2: '#4ea6dc', w3: '#3366ce', reflect: '#e6b0e2', turn: '#8f8ef0', glint: ['#ffdcb4', 1.3],
     fog: '#dca6d0', cloud: '#fff0e6', cloudLow: '#c79ad8', dir: [0.84, 0.42, 0.34], bake: [1, 0, 0, 0], lamp: 0.25, stars: 0,
   },
   morning: {
     sun: ['#ffeaba', 1.95], sky: ['#6f9dff', 0.66], ground: ['#ffc98a', 0.3], rim: ['#ffffff', 0.18],
-    top: '#1479d6', mid: '#3fb2ee', low: '#a6e6f2', edge: '#fff0c4', near: '#0676a4', far: '#2fb6cf',
+    top: '#1479d6', mid: '#3fb2ee', low: '#a6e6f2', edge: '#fff0c4', near: '#0468bc', far: '#2fb0e0',
     w1: '#a2f5d8', w2: '#22c0c8', w3: '#0b86c4', reflect: '#bff1ff', glint: ['#fffbe6', 1.15],
     fog: '#8fdde6', cloud: '#ffffff', cloudLow: '#9ec3ff', dir: [0.72, 0.62, 0.42], bake: [1, 0, 0, 0], lamp: 0, stars: 0,
   },
   noon: {
     sun: ['#fff3d2', 2.05], sky: ['#6aa6ff', 0.72], ground: ['#ffd79a', 0.32], rim: ['#ffffff', 0.12],
-    top: '#0f72d4', mid: '#38aef0', low: '#9fe6f4', edge: '#f2fbe6', near: '#0373ab', far: '#2cb4d4',
+    top: '#0f72d4', mid: '#38aef0', low: '#9fe6f4', edge: '#f2fbe6', near: '#0362c2', far: '#25a8e6',
     w1: '#9af6dc', w2: '#1abfd0', w3: '#0780c8', reflect: '#c6f4ff', glint: ['#ffffff', 1],
     fog: '#90e0ea', cloud: '#ffffff', cloudLow: '#a3caff', dir: [0.3, 0.88, 0.42], bake: [0, 1, 0, 0], lamp: 0, stars: 0,
   },
@@ -69,9 +69,43 @@ const HOUR = {
   },
   dusk: {
     sun: ['#ff7fa0', 1.2], sky: ['#6a5cff', 0.72], ground: ['#d0488a', 0.38], rim: ['#ff9f86', 0.75],
-    top: '#1c1f78', mid: '#5f3aa6', low: '#e0567e', edge: '#ffa77e', near: '#262a86', far: '#a8509e',
-    w1: '#c88fd0', w2: '#6a56bc', w3: '#2f3396', reflect: '#d070a6', turn: '#8a49b4', glint: ['#ffcfa6', 1.3],
-    fog: '#8e4c94', cloud: '#f0a5c4', cloudLow: '#6a3a9c', dir: [-0.68, 0.46, 0.12], bake: [0, 0, 0.7, 0.3], lamp: 0.98, stars: 0.12,
+    top: '#1c1f78', mid: '#5f3aa6', low: '#e0567e', edge: '#ffa77e', near: '#1b2f94', far: '#7757b6',
+    w1: '#a79ade', w2: '#5163c8', w3: '#24399e', reflect: '#a877cc', turn: '#5650c4', glint: ['#ffcfa6', 1.3],
+    fog: '#73509e', cloud: '#f0a9cc', cloudLow: '#5c409f', dir: [-0.68, 0.46, 0.12], bake: [0, 0, 0.7, 0.3], lamp: 0.98, stars: 0.12,
+  },
+};
+/* Chiều và chạng vạng trong các tông xanh: dùng khi cuộn trang, để cả trang giữ một màu biển từ sáng tới đêm.
+   Bảng màu cam tím của hoàng hôn thật vẫn còn ở trên, dành cho nút "Hoàng hôn" và giờ thật. */
+const XANH = {
+  golden: {
+    sun: ['#fff4d6', 2], sky: ['#6b9cff', 0.7], ground: ['#a8dcff', 0.3], rim: ['#ffffff', 0.3],
+    top: '#0c62cf', mid: '#37a2f2', low: '#94e0fb', edge: '#e6fcff', near: '#035cb6', far: '#279fe2',
+    w1: '#98f4e4', w2: '#1cb6d6', w3: '#0871c6', reflect: '#b8efff', glint: ['#ffffff', 1.25],
+    fog: '#88d6f0', cloud: '#ffffff', cloudLow: '#84c8fb',
+  },
+  amber: {
+    sun: ['#dcf2ff', 1.8], sky: ['#5c8cff', 0.74], ground: ['#5fb4f0', 0.34], rim: ['#d8f7ff', 0.5],
+    top: '#0a4ab8', mid: '#2687e8', low: '#68c8f8', edge: '#c8f5ff', near: '#08559f', far: '#2a90da',
+    w1: '#86ebe8', w2: '#1a9bd4', w3: '#0a57b4', reflect: '#8fd8fc', glint: ['#eaffff', 1.25],
+    fog: '#64b8e8', cloud: '#ecfaff', cloudLow: '#62b0ee',
+  },
+  sunset: {
+    sun: ['#a8d6ff', 1.4], sky: ['#4b78ff', 0.76], ground: ['#3c90de', 0.36], rim: ['#9fe9ff', 0.7],
+    top: '#082c8c', mid: '#175dcc', low: '#3fa6ef', edge: '#a4eeff', near: '#083c86', far: '#2072c6',
+    w1: '#6cdae4', w2: '#187cc6', w3: '#083c9c', reflect: '#60b7f4', glint: ['#dcf8ff', 1.15],
+    fog: '#3b8ed6', cloud: '#c6ecff', cloudLow: '#3a88d4',
+  },
+  dusk: {
+    sun: ['#8fbdff', 0.95], sky: ['#4268ff', 0.72], ground: ['#2f70d2', 0.36], rim: ['#7fdeff', 0.65],
+    top: '#071d6a', mid: '#1244a6', low: '#2b86d8', edge: '#7adff8', near: '#062c6e', far: '#1a5aae',
+    w1: '#5ac6de', w2: '#1666b4', w3: '#08338a', reflect: '#4298e2', glint: ['#cff1ff', 1.05],
+    fog: '#2870ba', cloud: '#9dd4fa', cloudLow: '#2466b0',
+  },
+  blue: {
+    sun: ['#86aeff', 0.62], sky: ['#3d5cf6', 0.64], ground: ['#2a57ba', 0.35], rim: ['#6fcaff', 0.55],
+    top: '#051454', mid: '#0d3288', low: '#2068be', edge: '#54c2e8', near: '#06225c', far: '#164a94',
+    w1: '#48b6d1', w2: '#1558a6', w3: '#082b7a', reflect: '#327eca', glint: ['#d2ecff', 0.95],
+    fog: '#1c5aa6', cloud: '#84c0f4', cloudLow: '#1c5098',
   },
 };
 // Mốc giờ: số càng lớn càng về đêm (0 = bình minh, 1 = mặt trời lặn). Số âm là trước lúc rạng đông.
@@ -92,8 +126,8 @@ function fromLab([L, a, b], gain, out) {
     Math.max(0, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s) * gain,
     Math.max(0, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s) * gain, THREE.LinearSRGBColorSpace);
 }
-const KEYS = TIMELINE.map(([t, name]) => {
-  const h = HOUR[name], key = { t, lab: {}, gain: {}, dir: h.dir, bake: h.bake, lamp: h.lamp, stars: h.stars };
+const keysOf = hours => TIMELINE.map(([t, name]) => {
+  const h = hours[name], key = { t, lab: {}, gain: {}, dir: h.dir, bake: h.bake, lamp: h.lamp, stars: h.stars };
   for (const name2 of COLORS) {
     const [hex, gain] = Array.isArray(h[name2]) ? h[name2] : [h[name2], 1];
     // Buổi nào nước và trời cùng tông thì quãng giữa là trung bình của hai màu
@@ -102,19 +136,26 @@ const KEYS = TIMELINE.map(([t, name]) => {
   }
   return key;
 });
+const KEYS = keysOf(HOUR);
+const KEYS_XANH = keysOf(Object.fromEntries(Object.entries(HOUR).map(([name, h]) => [name, XANH[name] ? { ...h, turn: null, ...XANH[name] } : h])));
 // Bốn hướng nắng được tính sẵn bóng đổ: sáng, trưa, chiều, trăng
 export const SUNS = [HOUR.morning.dir, HOUR.noon.dir, [-0.76, 0.4, 0.4], HOUR.night.dir];
 
 const mixLab = [0, 0, 0];
-/* Đặt mọi màu theo giờ. look: bộ số dùng chung của mọi vật liệu (createLook). Trả về độ sáng đèn và sao. */
-export function applyHour(look, tod) {
+/* Đặt mọi màu theo giờ. look: bộ số dùng chung của mọi vật liệu (createLook). xanh: 0 là màu thật của buổi đó,
+   1 là buổi chiều giữ tông xanh. Trả về độ sáng đèn và sao. */
+export function applyHour(look, tod, xanh = 0) {
   let i = 0;
   while (i < KEYS.length - 2 && tod > KEYS[i + 1].t) i++;
-  const a = KEYS[i], b = KEYS[i + 1], t = smooth(a.t, b.t, tod);
+  const a = KEYS[i], b = KEYS[i + 1], a2 = KEYS_XANH[i], b2 = KEYS_XANH[i + 1], t = smooth(a.t, b.t, tod);
   for (const name of COLORS) {
-    const p = a.lab[name], q = b.lab[name];
-    for (let k = 0; k < 3; k++) mixLab[k] = p[k] + (q[k] - p[k]) * t;
-    fromLab(mixLab, a.gain[name] + (b.gain[name] - a.gain[name]) * t, look[name].value);
+    const p = a.lab[name], q = b.lab[name], p2 = a2.lab[name], q2 = b2.lab[name];
+    for (let k = 0; k < 3; k++) {
+      const real = p[k] + (q[k] - p[k]) * t;
+      mixLab[k] = real + (p2[k] + (q2[k] - p2[k]) * t - real) * xanh;
+    }
+    const gain = a.gain[name] + (b.gain[name] - a.gain[name]) * t;
+    fromLab(mixLab, gain + (a2.gain[name] + (b2.gain[name] - a2.gain[name]) * t - gain) * xanh, look[name].value);
   }
   look.sunDir.value.set(a.dir[0] + (b.dir[0] - a.dir[0]) * t, a.dir[1] + (b.dir[1] - a.dir[1]) * t, a.dir[2] + (b.dir[2] - a.dir[2]) * t).normalize();
   look.bake.value.set(...a.bake.map((v, k) => v + (b.bake[k] - v) * t));
@@ -330,6 +371,53 @@ void main() {
   });
 }
 
+/* Đế sa bàn: một khối kính biển đúc đặc. Mép trên trong vắt, càng xuống càng xanh thẫm; ánh nước lay trong lòng khối,
+   cạnh nào xiên với mắt nhìn thì soi bầu trời. Tối đến thì khối kính tự hắt sáng nhè nhẹ. */
+export function resinMaterial(look) {
+  return new THREE.ShaderMaterial({
+    uniforms: link(look, { uTop: look.top, uEdge: look.edge, uLow: look.low }),
+    vertexShader: `
+attribute vec2 aCho;                       // dọc quanh khối, và từ mép trên (0) xuống đáy (1)
+uniform vec3 uAir;
+varying vec3 vN, vEye; varying vec2 vCho; varying float vAir;
+void main() {
+  vN = normal; vCho = aCho;
+  vEye = cameraPosition - position;
+  vAir = smoothstep(uAir.x, uAir.y, length(vEye)) * uAir.z;
+  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+}`,
+    fragmentShader: `
+uniform sampler2D uNoise;
+uniform vec3 uSun, uSky, uSunDir, uTop, uEdge, uLow, uFog;
+uniform float uTime, uLamp;
+varying vec3 vN, vEye; varying vec2 vCho; varying float vAir;
+void main() {
+  vec3 N = normalize(vN), E = normalize(vEye);
+  float v = vCho.y, flatTop = smoothstep(0.5, 0.9, N.y), up = 1.0 - v;
+  float look = clamp(dot(N, E), 0.0, 1.0), fresnel = pow(1.0 - look, 3.0);
+  // Khối kính dày nên ánh trong lòng xê dịch theo chỗ đứng của người xem
+  float shift = dot(E, vec3(N.z, 0.0, -N.x)) * 2.2;
+  vec3 c = mix(mix(vec3(0.34, 0.86, 1.0), vec3(0.012, 0.36, 0.78), smoothstep(0.0, 0.34, v)), vec3(0.002, 0.07, 0.34), smoothstep(0.24, 1.0, v));
+  float shaft = texture2D(uNoise, vec2((vCho.x + shift) * 0.055, v * 0.06 + uTime * 0.003)).b;
+  float net = texture2D(uNoise, vec2((vCho.x + shift * 0.6) * 0.17 + uTime * 0.006, v * 0.5 - uTime * 0.012)).a;
+  c += vec3(0.1, 0.62, 0.95) * smoothstep(0.46, 0.74, shaft) * up * up * 0.9;
+  c += vec3(0.3, 0.9, 1.0) * net * net * up * 0.55;
+  c *= uSun * 0.34 + uSky * 0.72 + 0.06;
+  c = mix(c, vec3(0.5, 0.93, 1.0) * (uSun * 0.3 + uSky * 0.5 + 0.05), flatTop * 0.6);
+  // Soi trời, soi nắng
+  vec3 sky = mix(uEdge * vec3(0.72, 0.96, 1.0), uTop, clamp(0.5 - reflect(-E, N).y * -0.9, 0.0, 1.0));
+  c = mix(c, sky, 0.1 + 0.62 * fresnel);
+  c += uSun * pow(max(dot(N, normalize(uSunDir + E)), 0.0), 70.0) * 0.9;
+  // Gờ vát mép trên và vệt nước dưới chân bắt sáng thành một đường mảnh
+  float gleam = smoothstep(0.075, 0.03, abs(v - 0.05)) * (1.0 - flatTop);
+  c += (uEdge * vec3(0.4, 0.5, 0.56) + 0.35) * gleam * 0.75;
+  c += vec3(0.05, 0.5, 0.85) * uLamp * (0.1 + 0.5 * up * up) * 0.55;
+  gl_FragColor = vec4(mix(c, uFog, vAir), 1.0);
+  ${TAIL_F}
+}`,
+  });
+}
+
 /* Mặt đất: màu và độ thoáng nằm chung một ảnh (bakeLight in sẵn), nắng và bóng ở ảnh thứ hai; mây trôi che nắng từng mảng */
 export function groundMaterial(look, base) {
   return new THREE.ShaderMaterial({
@@ -410,16 +498,19 @@ void main() {
   vec2 flow = mix(vec2(t * 0.05, 0.0), vec2(-t * 0.035, t * 0.012), vSea);
   vec4 n1 = texture2D(uNoise, vP.xz * 0.085 + flow * 0.55);
   vec4 n2 = texture2D(uNoise, vP.zx * 0.21 - flow * 0.8);
-  vec2 slope = (n1.rg + n2.rg - 1.0) * (0.26 + 0.34 * vSea);
-  vec3 N = normalize(vec3(slope.x, 1.0, slope.y));
   vec3 toEye = cameraPosition - vP; float far = length(toEye); vec3 eye = toEye / far;
   float near = 1.0 - smoothstep(20.0, 38.0, far);
+  // Máy quay xuống sát mặt nước: thêm gợn nhỏ và bỏ dần kiểu tô mảng, kẻo mặt nước loang như vải rằn ri
+  float close = 1.0 - smoothstep(13.0, 25.0, far);
+  vec4 n3 = texture2D(uNoise, vP.xz * 0.66 + vec2(t * 0.045, -t * 0.03));
+  vec2 slope = (n1.rg + n2.rg - 1.0 + (n3.rg - 0.5) * 0.9 * close) * (0.26 + 0.34 * vSea);
+  vec3 N = normalize(vec3(slope.x, 1.0, slope.y));
   float depth = vDepth + (n1.b - 0.5) * 0.08;
   // Nông thì ngọc, sâu thì lam đậm
   vec3 body = mix(uW1, uW2, smoothstep(0.03, 0.3, depth));
   body = mix(body, uW3, smoothstep(0.28, 0.66, depth) * (0.45 + 0.55 * vSea));
   float lit = mix(1.0, dot(texture2D(uLight, vAt), uBake), uShade * 0.8);
-  float foam = cut(n2.b * 0.62 + n1.b * 0.38, 0.7) * vSea * smoothstep(0.3, 0.7, vDepth) * 0.85;
+  float foam = cut(n2.b * 0.62 + n1.b * 0.38 + (n3.b - 0.62) * 0.4 * close, 0.7) * vSea * smoothstep(0.3, 0.7, vDepth) * (0.85 - 0.4 * close);
   #ifndef DEEP
     // Lưới nắng dưới đáy, chỉ ở chỗ nông
     float net1 = texture2D(uNoise, vP.xz * 0.3 + slope * 0.06 + t * 0.012).a, net2 = texture2D(uNoise, vP.zx * 0.24 - t * 0.014).a;
@@ -437,13 +528,14 @@ void main() {
   vec3 c = body * light;
   float sheen = clamp(fres * 0.85 + 0.05, 0.0, 0.8);
   float shine = 0.55 + 0.45 * lit;
-  c = soi(c, uTurn * shine, uReflect * shine, mix(sheen, bands(sheen, 5.0), 0.85 * near));
+  c = soi(c, uTurn * shine, uReflect * shine, mix(sheen, bands(sheen, 5.0), 0.85 * near * (1.0 - 0.9 * close)));
+  c *= 1.0 + (n3.b - 0.5) * 0.26 * close;
   vec3 H = normalize(uSunDir + eye);
   vec3 flat3 = normalize(vec3(slope.x * 0.55, 1.0, slope.y * 0.55));
   float spark = cut(pow(max(dot(flat3, H), 0.0), 220.0), 0.42) * 0.8 * lit;
   vec3 D = normalize(uDisk + eye);
   float gold = pow(max(dot(flat3, D), 0.0), 60.0);
-  spark += mix(gold, bands(gold, 3.0), 0.85 * near) * 0.35;
+  spark += mix(gold, bands(gold, 3.0), 0.85 * near * (1.0 - 0.85 * close)) * 0.35;
   c += uGlint * spark * (0.35 + 0.9 * vSea);
   c = mix(c, light * 1.15 + 0.06, foam * 0.92);
   #ifdef DEEP
@@ -477,15 +569,17 @@ void main() {
   vec3 toEye = cameraPosition - vP; float far = length(toEye); vec3 eye = toEye / far;
   vec4 n1 = texture2D(uNoise, vP.xz * 0.055 + vec2(-t * 0.011, t * 0.004));
   vec4 n2 = texture2D(uNoise, vP.zx * 0.15 + vec2(t * 0.013, t * 0.017));
-  float calm = 1.0 - smoothstep(60.0, 190.0, far);
-  vec2 slope = (n1.rg + n2.rg - 1.0) * 0.75 * (0.25 + 0.75 * calm);
+  vec4 n3 = texture2D(uNoise, vP.xz * 0.47 + vec2(t * 0.032, -t * 0.021));
+  float calm = 1.0 - smoothstep(60.0, 190.0, far), close = 1.0 - smoothstep(22.0, 46.0, far);
+  vec2 slope = (n1.rg + n2.rg - 1.0 + (n3.rg - 0.5) * 0.8 * close) * 0.75 * (0.25 + 0.75 * calm);
   vec3 N = normalize(vec3(slope.x, 1.0, slope.y));
   float graze = pow(1.0 - clamp(eye.y, 0.0, 1.0), 2.0);
   float swell = smoothstep(0.3, 0.72, n1.b * 0.6 + n2.b * 0.4);
   vec3 c = mix(uNear, uFar, clamp(graze * 0.95 + swell * 0.2 - 0.06, 0.0, 1.0));
   c *= 0.86 + 0.28 * swell;
   float sheen = clamp(pow(1.0 - clamp(dot(N, eye), 0.0, 1.0), 4.0) * 0.9, 0.0, 0.7);
-  c = soi(c, uTurn, uReflect, mix(sheen, bands(sheen, 5.0), 0.85 * (1.0 - smoothstep(24.0, 46.0, far))));
+  c = soi(c, uTurn, uReflect, mix(sheen, bands(sheen, 5.0), 0.3 * close));
+  c *= 1.0 + (n3.b - 0.5) * 0.2 * close;
   // Đầu sóng bạc, thưa và ngắn
   float crest = cut(n2.b * 0.5 + n1.b * 0.5, 0.69) * calm * (1.0 - 0.7 * smoothstep(34.0, 76.0, far));
   c = mix(c, uSun * 0.3 + uReflect * 0.36, crest * 0.42);
@@ -503,7 +597,7 @@ void main() {
   // Ngay dưới chân người xem thì vệt sáng thưa và dịu đi, càng ra xa càng lấp lánh
   vec3 flat3 = normalize(vec3(slope.x * 0.5, 1.0, slope.y * 0.5));   // mặt nước lặng hơn để vệt sáng gom thành một dải
   float path = pow(max(dot(flat3, D), 0.0), 90.0);
-  path = mix(path, bands(path, 4.0), 0.85) * uDiskOn * (0.16 + 0.84 * smoothstep(16.0, 64.0, far)) * (1.0 - 0.8 * smoothstep(0.42, 0.74, eye.y));
+  path = mix(path, bands(path, 4.0), 0.85 - 0.75 * close) * uDiskOn * (0.16 + 0.84 * smoothstep(16.0, 64.0, far)) * (1.0 - 0.8 * smoothstep(0.42, 0.74, eye.y));
   vec3 H = normalize(uSunDir + eye);
   c += uGlint * (path * 1.6 + pow(max(dot(flat3, H), 0.0), 260.0) * 0.8 * calm);
   // Xa dần thì ngả sang màu chân trời, nhưng vẫn sẫm hơn trời một chút để thấy rõ đường chân trời

@@ -2,7 +2,6 @@
   'use strict';
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const reduceTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const properties = ['x', 'y', 'width', 'height'];
   const navigations = [];
   let frame = 0;
@@ -11,7 +10,6 @@
     frame = 0;
     const focus = document.activeElement;
     const boxes = navigations.map(({ nav, links, hovered }) => {
-      if (reduceTransparency.matches) return null;
       const focused = focus?.parentElement === nav && focus.matches(':focus-visible') ? focus : null;
       const control = focused || (!reduceMotion.matches && hovered)
         || nav.querySelector('a.is-current') || links.find(link => link.hash === location.hash);
@@ -66,7 +64,6 @@
   window.addEventListener('hashchange', schedule);
   document.addEventListener('cv:navchange', schedule);
   reduceMotion.addEventListener('change', schedule);
-  reduceTransparency.addEventListener('change', schedule);
   document.fonts?.ready.then(schedule);
   updateIndicators();
 })();

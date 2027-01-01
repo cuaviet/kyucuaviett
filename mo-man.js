@@ -223,6 +223,7 @@
   function watch() {
     const now = root.classList.contains('co-mo-man') && scrollY > from + 2 && scrollY < to;
     stage.classList.toggle('da-roi', scrollY > mix(from, to, .16));
+    stage.classList.toggle('the-da-bay', root.classList.contains('co-mo-man') && scrollY > mix(from, to, .46));
     // Đi xa rồi thì cất hẳn các lớp ảnh: để đó, trình duyệt cứ vẽ lại chúng mỗi lần trang nhích dù không ai nhìn thấy
     stage.classList.toggle('da-xa', root.classList.contains('co-mo-man') && scrollY > to + innerHeight * 1.5);
     if (now === moving) return;

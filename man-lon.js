@@ -120,7 +120,7 @@ export function printPage({ title, body, css, sheets = [], wide = false }) {
     frame.style.cssText = 'position:fixed;left:-300vw;top:0;border:0;width:1123px;height:1123px;opacity:0;pointer-events:none';
     frame.srcdoc = `<!doctype html><html lang="${root.lang || 'vi'}"><head><meta charset="utf-8"><base href="${escapeHTML(document.baseURI.replace(/#.*$/, ''))}">
       <title>${escapeHTML(title)}</title><style>@page{size:A4 ${wide ? 'landscape' : 'portrait'};margin:0}</style>
-      ${['in-an.css?v=2', ...sheets].map(href => `<link rel="stylesheet" href="${href}">`).join('')}${css ? `<style>${css}</style>` : ''}</head><body class="${wide ? 'ngang' : 'doc'}">${body}</body></html>`;
+      ${['in-an.css?v=3', ...sheets].map(href => `<link rel="stylesheet" href="${href}">`).join('')}${css ? `<style>${css}</style>` : ''}</head><body class="${wide ? 'ngang' : 'doc'}">${body}</body></html>`;
     frame.addEventListener('load', async () => {
       const page = frame.contentWindow;
       window.dichTrang?.(page.document.body); // bản in theo đúng ngôn ngữ đang xem (language.js)

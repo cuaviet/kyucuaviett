@@ -1,5 +1,5 @@
 /* CHẠM CỬA VIỆT · Hiệu ứng toàn trang (xem hieu-ung.css)
- * Cả trang là một cuốn sách nổi bên biển: phần nào hiện ra cũng có thứ gập, mở hay dựng lên trong không gian 3D.
+ * Cả trang là những tấm kính nổi trên biển: cuộn tới đâu, một giọt kính bung thành tấm tới đó, rồi nội dung nổi lên trong lòng kính.
  *
  * Nguyên tắc:
  *   - Hiệu ứng lúc hiện ra chạy một lần rồi tự dọn sạch. Dừng cuộn ở đâu cũng không còn gì dang dở.
@@ -29,6 +29,8 @@
 
   root.classList.toggle('co-hieu-ung', !calm.matches);
 
+  const GLASS = '#points, .story-layout, #gallery, .creative-launch, #community-board, .passport-banner, #about, .footer, .journey-editorial, .map-section .filters, .map-section .search';
+
   /* ================================================================ Hiện ra một lần
      enter(phần tử, kiểu, thứ tự): tạm ẩn, chờ cuộn tới thì chạy hoạt ảnh "vao-<kiểu>" rồi trả phần tử về nguyên trạng. */
   const waiting = new Map(), gated = new WeakSet(); // gated: chờ lệnh riêng (khung bản đồ chờ ảnh đầu trang hạ xuống)
@@ -41,11 +43,11 @@
     el.style.removeProperty('--thu-tu');
   };
   // Báo cho sa bàn nền đi chậm lại trong lúc một cảnh lớn phía trước đang diễn
-  const quiet = ms => document.dispatchEvent(new CustomEvent('cv:dang-dien', { detail: ms }));
+  const quiet = ms => ms && document.dispatchEvent(new CustomEvent('cv:dang-dien', { detail: ms }));
   const play = el => {
     const then = waiting.get(el);
     if (!waiting.has(el)) return;
-    quiet(el.matches('.story-layout, .passport-art, .lop-hoc-man') ? 1900 : 1100);
+    quiet(el.matches('.passport-art, .lop-hoc-man') ? 1900 : el.matches(GLASS) ? 0 : 1100);
     waiting.delete(el);
     watcher.unobserve(el);
     if (typeof then === 'function') {
@@ -99,12 +101,39 @@
   });
   addEventListener('beforeprint', showAll);
 
+  /* ================================================================ Giọt kính bung thành tấm
+     Tấm kính do cảnh 3D vẽ (world3d-kinh.js nghe "cv:kinh-bung"): giọt nở ngang, dài ra, hơi quá đà rồi lắng lại.
+     Máy dùng kính của trình duyệt thì chính khung nở ra. Nội dung bên trong nổi lên ngay sau đó. */
+  const born = new WeakMap();
+  const afterGlass = el => { const pane = el.closest(GLASS); return pane && born.has(pane) ? Math.max(0, 430 - (performance.now() - born.get(pane))) : 0; };
+  function burst(pane) {
+    born.set(pane, performance.now());
+    pane.dispatchEvent(new Event('cv:kinh-bung', { bubbles: true }));
+    if (root.classList.contains('kinh-that')) return;
+    pane.animate(finePointer.matches
+      ? [{ opacity: 0, transform: 'scale(.3, .14)' }, { opacity: 1, offset: .22 }, { transform: 'scale(1.014, .985)', offset: .66 }, { transform: 'none' }]
+      : [{ opacity: 0, transform: 'translate3d(0, 70px, 0) scale(.93)' }, { opacity: 1, offset: .5 }, { transform: 'none' }],
+    { duration: 900, easing: 'cubic-bezier(.2, .8, .24, 1)' });
+  }
+  const rise = (parts, { delay = 360, step = 85, time = 860 } = {}) => [...parts].filter(part => part && !waiting.has(part)).forEach((part, i) => part.animate([
+    { opacity: 0, transform: 'perspective(1100px) translate3d(0, 58px, -180px) rotateX(18deg)' }, { opacity: 1, transform: 'none' },
+  ], { duration: time, delay: delay + i * step, easing: soft, fill: 'backwards' }));
+  // Khung chỉ có chữ và nút: kính bung, rồi từng phần nổi lên
+  for (const [pane, parts] of [
+    ['#points', '.points-collapse > *, .result-count'],
+    ['#gallery', '.section-intro'],
+    ['#community-board', '.community-heading > p, .community-list-header'],
+    ['.passport-banner', '.passport-copy > *'],
+    ['#about', '.about-intro > p, .project-tag'],
+    ['.footer', '.footer-top > *, .footer-bottom > *'],
+  ]) enter($(pane), 'cho', 0, el => { burst(el); rise($$(parts, el)); });
+
   /* ================================================================ Tiêu đề đứng dậy như trang sách nổi
      Bản tách từng chữ chỉ là bản sao trong lúc diễn. Chữ gốc vẫn nằm trong tiêu đề (tạm giấu), nên đổi ngôn ngữ
      đúng lúc đang diễn thì language.js vẫn dịch được; diễn xong thì bỏ bản sao. */
   function standUp(heading, { step = 75, time = 980 } = {}) {
     if (!on()) return;
-    const copy = heading.cloneNode(true), words = [];
+    const copy = heading.cloneNode(true), words = [], wait = afterGlass(heading);
     const walk = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT), texts = [];
     while (walk.nextNode()) texts.push(walk.currentNode);
     for (const text of texts) {
@@ -135,7 +164,7 @@
         { transform: 'perspective(620px) rotateX(-17deg)', offset: .62 },
         { transform: 'perspective(620px) rotateX(6deg)', offset: .82 },
         { transform: 'none', opacity: 1 },
-      ], { duration: time, delay: 50 + i * step, easing: 'ease-out', fill: 'backwards' });
+      ], { duration: time, delay: 50 + wait + i * step, easing: 'ease-out', fill: 'backwards' });
     });
     const back = () => { if (wrap.isConnected) heading.replaceChildren(...keep.childNodes); };
     last.finished.then(back, back);
@@ -170,7 +199,7 @@
   }, { passive: true });
 
   /* ================================================================ Thẻ nghiêng theo chuột, ánh sáng lướt trên mặt thẻ */
-  const TILT = '.gallery-card, .creation-options button, .point-card, .journey-editorial, .station-monument, .community-entry, .lop-hoc-man, .about-accordions details, .story-visual, .passport-art';
+  const TILT = '.gallery-card, .creation-options button, .point-card, .editorial-image, .station-monument, .community-entry, .lop-hoc-man, .about-accordions details, .story-visual, .passport-art';
   let tilted = null, tiltFrame = 0, tiltEvent = null;
   const untilt = () => {
     if (!tilted) return;
@@ -211,7 +240,7 @@
   }, { passive: true });
 
   /* ================================================================ Thuyền chạy trên vạch tiến trình ở thanh đầu trang */
-  const BOAT = '<svg viewBox="0 0 44 30"><path d="M22 2v17" stroke="#7a4a22" stroke-width="1.6"/><path d="M23.4 3.2c7 3.6 9.6 9 9.9 14.6h-9.9z" fill="#fffbef" stroke="#c9b48c" stroke-width=".7"/><path d="M20.6 6.4c-5 2.9-7 7-7.3 11.4h7.3z" fill="#ffdc9c" stroke="#c9a564" stroke-width=".7"/><path d="M4 20h36c-2.6 5.4-6.4 8-11 8H15c-5 0-8.800-2.600-11-8z" fill="#b4572f"/><path d="M4 20h36l-.9 1.900H5z" fill="#ffdc9c"/></svg>';
+  const BOAT = '<svg viewBox="0 0 44 30"><path d="M22 2v17" stroke="#0a4196" stroke-width="1.6"/><path d="M23.4 3.2c7 3.6 9.6 9 9.9 14.6h-9.9z" fill="#ffffff" stroke="#8fd3f8" stroke-width=".7"/><path d="M20.6 6.4c-5 2.9-7 7-7.3 11.4h7.3z" fill="#7de8ff" stroke="#2aa4f4" stroke-width=".7"/><path d="M4 20h36c-2.6 5.4-6.4 8-11 8H15c-5 0-8.8-2.6-11-8z" fill="#f4fdff" stroke="none"/><path d="M6.7 23.8h30.6c-2.3 2.8-5 4.2-8.3 4.2H15c-3.4 0-6.2-1.4-8.3-4.2z" fill="#2f8ff0" stroke="none"/><path d="M4 20h36l-.9 1.9H5z" fill="#0b5fd6" stroke="none"/></svg>';
   const bar = $('.site-header');
   if (bar) {
     const track = make('tt-thuyen', document.body, `<b><i>${BOAT}</i></b>`);
@@ -242,7 +271,7 @@
   waveBand($('#lop-hoc'), 'after', 'mep-noi nguoc');
 
   /* ================================================================ Hoa đăng: thả trên dòng sông từ mốc 1972, và bay lên ở phần kết */
-  const LANTERN = '<svg viewBox="0 0 64 46"><path d="M4 20c0 12 12 20 27 18C28 27 17 20 4 20z" fill="#f48ba0"/><path d="M60 20c0 12-12 20-27 18 3-11 14-18 27-18z" fill="#ef7f97"/><path d="M15 8c-4 13 2 26 16 30 2-13-4-24-16-30z" fill="#ffa9b0"/><path d="M49 8c4 13-2 26-16 30-2-13 4-24 16-30z" fill="#fb9ba6"/><path d="M32 2c-9 11-10 25 0 36 10-11 9-25 0-36z" fill="#ffd0c4"/><path d="M32 15c4.500 5.500 5 10.500 0 15-5-4.500-4.500-9.500 0-15z" fill="#fff6cf"/><path d="M9 35c6 7 40 7 46 0-3 8-12 10-23 10S12 43 9 35z" fill="#3f8f6e"/></svg>';
+  const LANTERN = '<svg viewBox="0 0 64 46"><path d="M4 20c0 12 12 20 27 18C28 27 17 20 4 20z" fill="#5cc8f6"/><path d="M60 20c0 12-12 20-27 18 3-11 14-18 27-18z" fill="#4cbcf0"/><path d="M15 8c-4 13 2 26 16 30 2-13-4-24-16-30z" fill="#8fe2ff"/><path d="M49 8c4 13-2 26-16 30-2-13 4-24 16-30z" fill="#7fd8fb"/><path d="M32 2c-9 11-10 25 0 36 10-11 9-25 0-36z" fill="#e9fcff"/><path d="M32 15c4.5 5.5 5 10.5 0 15-5-4.5-4.5-9.5 0-15z" fill="#ffffff"/><path d="M9 35c6 7 40 7 46 0-3 8-12 10-23 10S12 43 9 35z" fill="#0f7fbf"/></svg>';
   const random = (from, to) => from + Math.random() * (to - from);
   function lanterns(host, count, kind) {
     if (!host) return null;
@@ -268,7 +297,7 @@
     const sky = document.createElement('div');
     sky.className = 'hai-au';
     sky.setAttribute('aria-hidden', 'true');
-    const gull = '<i><svg viewBox="0 0 44 18"><path d="M2 14C8 3 16 3 22 12 28 3 36 3 42 14" fill="none" stroke="#fff" stroke-width="2.900" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
+    const gull = '<i><svg viewBox="0 0 44 18"><path d="M2 14C8 3 16 3 22 12 28 3 36 3 42 14" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
     for (let i = 0; i < 7; i++) {
       const far = [1, .72, .58, .86, .5, .66, .44][i];
       make('chim', sky, gull).style.cssText = `--y:${[17, 12, 20, 27, 9, 33, 15][i]}%;--to:${far};--lau:${(20 + (1 - far) * 26).toFixed(0)}s;--tre:${(-i * 5.3).toFixed(1)}s;--vo:${(.42 + (1 - far) * .25).toFixed(2)}s`;
@@ -339,13 +368,14 @@
   if (mapSection) {
     const parts = [
       [$('#map-heading'), 'cho', 0, standUp],
+      [$('.filters', mapSection), 'cho', 0, burst],
       ...$$('.filter', mapSection).map((chip, i) => [chip, 'thia-lia', i]),
-      [$('.search', mapSection), 'truot-vao', 1],
-      [$('.journey-editorial', mapSection), 'mo-cua', 2, card => {
-        card.animate([
-          { opacity: 0, transform: 'perspective(1500px) rotateY(-94deg)' }, { opacity: 1, offset: .2 },
-          { transform: 'perspective(1500px) rotateY(13deg)', offset: .62 }, { transform: 'perspective(1500px) rotateY(-4deg)', offset: .82 }, { transform: 'none' },
-        ], { duration: 1250, easing: 'ease-out' });
+      [$('.search', mapSection), 'cho', 1, bar => { burst(bar); rise(bar.children, { delay: 300 }); }],
+      [$('.journey-editorial', mapSection), 'cho', 2, card => {
+        burst(card);
+        $('.editorial-image', card)?.animate([{ opacity: 0, transform: 'perspective(1300px) translate3d(0, 40px, -300px) rotateX(-40deg)' }, { opacity: 1, transform: 'none' }],
+          { duration: 1000, delay: 340, easing: soft, fill: 'backwards' });
+        rise($$('.image-source-under, .editorial-copy > p, .editorial-stats > *', card), { delay: 560 });
         $$('.editorial-stats b, .editorial-stats strong', card).forEach(countUp);
         const title = $('h3', card);
         if (title) standUp(title, { step: 90 });
@@ -358,6 +388,7 @@
       shown = true;
       removeEventListener('scroll', check);
       for (const [el] of parts) play(el);
+      for (const bar of $$('.map-mode-switch, .world-map-tod, .world-map-tools', mapSection)) { burst(bar); rise(bar.children, { delay: 320, step: 45, time: 560 }); }
     };
     const check = () => {
       const box = mapSection.getBoundingClientRect();
@@ -393,22 +424,16 @@
     ], { duration: 860, delay: i * 85, easing: spring, fill: 'backwards' }));
   }).observe(points, { attributes: true, attributeFilter: ['class'] });
 
-  /* ================================================================ Lắng nghe: hai tấm bìa sách mở ra, bên trong là câu chuyện */
-  const story = $('.story-layout');
-  enter(story, 'cho', 0, () => {
-    const book = make('bia-sach', story, '<span class="bia-trai"><i></i></span><span class="bia-phai"><i><b>Ký ức</b><em>Cửa Việt</em></i></span>');
-    const open = (panel, angle) => panel.animate([
-      { transform: 'perspective(1900px) rotateY(0deg)' }, { transform: 'perspective(1900px) rotateY(0deg)', offset: .16 },
-      { transform: `perspective(1900px) rotateY(${angle}deg)`, opacity: 1, offset: .9 }, { transform: `perspective(1900px) rotateY(${angle * 1.06}deg)`, opacity: 0 },
-    ], { duration: 1750, easing: 'cubic-bezier(.5, .05, .2, 1)', fill: 'both' });
-    story.animate([{ opacity: 0, transform: 'perspective(1900px) translate3d(0, 130px, -500px) rotateX(38deg)' }, { opacity: 1, transform: 'none' }], { duration: 760, easing: soft });
-    const clear = () => book.remove();
-    open($('.bia-trai', book), -116);
-    open($('.bia-phai', book), 116).finished.then(clear, clear);
+  /* ================================================================ Lắng nghe: kính bung ra, tấm ảnh xoay vào như cánh cửa, lời kể nổi lên */
+  enter($('.story-layout'), 'cho', 0, story => {
+    burst(story);
+    $('.story-visual', story)?.animate([{ opacity: 0, transform: 'perspective(1900px) translate3d(-5%, 0, -380px) rotateY(58deg)' }, { opacity: 1, offset: .35 }, { transform: 'none' }],
+      { duration: 1250, delay: 260, easing: soft, fill: 'backwards' });
+    rise($$('.story-copy > *', story), { delay: 470 });
     // Vạch sóng âm nhấp nhô mấy nhịp như đang thử tiếng
-    $$('.waveform i', story).forEach((bar, i) => bar.animate([{ transform: 'scaleY(.5)' }, { transform: 'scaleY(2.800)' }, { transform: 'scaleY(.5)' }], { duration: 760, delay: 1300 + i * 46, iterations: 4, easing: 'ease-in-out' }));
+    $$('.waveform i', story).forEach((bar, i) => bar.animate([{ transform: 'scaleY(.5)' }, { transform: 'scaleY(2.800)' }, { transform: 'scaleY(.5)' }], { duration: 760, delay: 1100 + i * 46, iterations: 4, easing: 'ease-in-out' }));
     $$('.story-shortcuts li, .story-shortcuts a', story).slice(0, 5).forEach((chip, i) => chip.animate(
-      [{ opacity: 0, transform: 'perspective(500px) rotateX(-90deg)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 1150 + i * 90, easing: spring, fill: 'backwards' }));
+      [{ opacity: 0, transform: 'perspective(500px) rotateX(-90deg)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 1050 + i * 90, easing: spring, fill: 'backwards' }));
   });
 
   /* ================================================================ Những góc nhìn: bốn tấm ảnh rơi xuống bàn */
@@ -417,19 +442,21 @@
     enter(card, 'roi-xuong', i);
   });
 
-  /* ================================================================ Góc sáng tạo: mặt sau bưu thiếp lật ra mặt trước */
-  $$('.creation-options button').forEach((card, i) => enter(card, 'cho', 0, () => {
-    const delay = i * 170, back = make('mat-sau', card.parentElement, '<i></i>');
-    back.style.cssText = `left:${card.offsetLeft}px;top:${card.offsetTop}px;width:${card.offsetWidth}px;height:${card.offsetHeight}px`;
-    back.animate([
-      { opacity: 0, transform: 'perspective(1000px) translate3d(0, 70px, -220px) rotateY(-30deg)' }, { opacity: 1, transform: 'perspective(1000px) rotateY(0deg)', offset: .46 },
-      { opacity: 1, transform: 'perspective(1000px) rotateY(90deg)', offset: .999 }, { opacity: 0, transform: 'perspective(1000px) rotateY(90deg)' },
-    ], { duration: 760, delay, easing: 'ease-in', fill: 'both' });
-    const turn = card.animate([{ transform: 'perspective(1000px) rotateY(-90deg)' }, { transform: 'perspective(1000px) rotateY(14deg)', offset: .6 }, { transform: 'none' }],
-      { duration: 620, delay: delay + 760, easing: 'ease-out', fill: 'backwards' });
-    const clear = () => back.remove();
-    turn.finished.then(clear, clear);
-  }));
+  /* ================================================================ Góc sáng tạo: ba phiến kính màu lần lượt dựng lên, đồ vật 3D nảy ra */
+  enter($('.creative-launch'), 'cho', 0, tray => {
+    burst(tray);
+    rise($$(':scope > div:first-child > p', tray));
+    $$('.creation-options button', tray).forEach((card, i) => {
+      card.animate([
+        { opacity: 0, transform: 'perspective(1300px) translate3d(0, 130px, -420px) rotateX(-58deg)' }, { opacity: 1, offset: .3 },
+        { transform: 'perspective(1300px) rotateX(9deg)', offset: .68 }, { transform: 'none' },
+      ], { duration: 1050, delay: 380 + i * 150, easing: 'ease-out', fill: 'backwards' });
+      $('.ve-vat', card)?.animate([
+        { opacity: 0, transform: 'translate3d(0, 46%, 0) rotate(38deg) scale(.3)' }, { opacity: 1, offset: .3 },
+        { transform: 'translate3d(0, -7%, 0) rotate(-9deg) scale(1.1)', offset: .62 }, { transform: 'rotate(3deg) scale(.98)', offset: .82 }, { transform: 'none' },
+      ], { duration: 1150, delay: 880 + i * 150, easing: 'ease-out', fill: 'backwards' });
+    });
+  });
 
   /* ================================================================ Bảng ký ức: tờ giấy viết thư và các mẩu giấy treo đung đưa */
   enter($('.community-form'), 'treo', 0);
@@ -483,13 +510,18 @@
   if (room) {
     const beam = make('den-chieu', room);
     enter($('.lop-hoc-man', room), 'cho', 0, screen => {
-      screen.animate([
+      screen.classList.add('dang-ha');
+      const drop = screen.animate([
         { opacity: 0, transform: 'perspective(1500px) rotateX(-96deg)' }, { opacity: 1, offset: .14 },
         { transform: 'perspective(1500px) rotateX(17deg)', offset: .58 }, { transform: 'perspective(1500px) rotateX(-6deg)', offset: .8 }, { transform: 'none' },
       ], { duration: 1350, easing: 'ease-out' });
       beam.classList.add('bat');
-      $$('.lop-hoc-dap-an button', screen).forEach((answer, i) => answer.animate(
-        [{ opacity: 0, transform: 'perspective(600px) rotateX(90deg) translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 820 + i * 110, easing: spring, fill: 'backwards' }));
+      const answers = () => {
+        screen.classList.remove('dang-ha');
+        $$('.lop-hoc-dap-an button', screen).forEach((answer, i) => answer.animate(
+          [{ opacity: 0, transform: 'perspective(600px) rotateX(90deg) translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: i * 90, easing: spring, fill: 'backwards' }));
+      };
+      drop.finished.then(answers, answers);
     });
     enter($('.lop-hoc-bong', room), 'cho', 0, () => $$('.hang-xa, .hang-gan', room).forEach((row, i) => row.animate(
       [{ transform: 'translateY(112%)' }, { transform: 'translateY(-5%)', offset: .68 }, { transform: 'none' }],
@@ -504,7 +536,6 @@
   $$('.about-accordions details').forEach((drawer, i) => enter(drawer, 'ngan-keo', i));
   enter($('.station-monument'), 'treo', 1);
   enter($('.closing .btn'), 'bat-len', 3);
-  enter($('.footer'), 'dung-day', 0);
 
   /* ================================================================ Giấy màu: trả lời đúng, nhận huy hiệu */
   function confetti(x, y, count = 100) {
@@ -515,7 +546,7 @@
     canvas.width = innerWidth;
     canvas.height = innerHeight;
     host.append(canvas);
-    const colours = ['#ffdc9c', '#f2836f', '#2f8f95', '#fffbef', '#7fc6c2', '#e3b04b'];
+    const colours = ['#ffffff', '#7de8ff', '#2aa4f4', '#0b5fd6', '#12cfc4', '#c9f6ff'];
     const bits = Array.from({ length: count }, () => {
       const angle = -Math.PI / 2 + (Math.random() - .5) * 2.1, speed = 420 + Math.random() * 720;
       return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, w: 6 + Math.random() * 8, h: 9 + Math.random() * 9, turn: Math.random() * 6, spin: 4 + Math.random() * 9, tip: Math.random() * 6, colour: colours[Math.floor(Math.random() * colours.length)] };

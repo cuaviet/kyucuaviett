@@ -121,7 +121,9 @@
 
 /* 7. Dòng báo kết quả tìm điểm chạm (ngay dưới ô tìm) -------------------------------- */
 .map-search-status {
-  margin: 12px 0 0;
+  height: 0;                 /* chữ nằm trong khe sẵn có: gõ tìm không đẩy bản đồ xuống */
+  margin: 0;
+  line-height: 30px;
   font-size: 14px;
   color: var(--ink, #173f4a);
 }
@@ -319,7 +321,7 @@
   border: 0;
   border-radius: 14px;
   overflow: hidden;
-  background: #102526;
+  background: #06286e;
   box-shadow: 0 10px 28px rgba(18, 54, 48, .16);
 }
 
@@ -422,7 +424,7 @@
   bottom: 0;
   height: 2.5px;
   pointer-events: none;
-  background: linear-gradient(90deg, #1ea8ad 0%, #63d8d6 55%, #f3cf82 100%);
+  background: linear-gradient(90deg, #1e8ef0 0%, #4fc4f8 55%, #b8f3ff 100%);
   transform-origin: 0 50%;
   transform: scaleX(var(--scroll-progress, 0));
   opacity: .92;
@@ -548,7 +550,7 @@ body.on-hero .site-header .btn-passport .passport-count {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(125deg, transparent 25%, rgb(255 245 210 / .24) 48%, transparent 72%);
+  background: linear-gradient(125deg, transparent 25%, rgb(220 246 255 / .3) 48%, transparent 72%);
   transform: translateX(-110%);
   transition: transform .8s cubic-bezier(.2, .8, .2, 1);
 }
@@ -673,7 +675,7 @@ body.on-hero .site-header .btn-passport .passport-count {
 }
 
 .audio-card.playing .waveform i {
-  background: linear-gradient(180deg, #0d8f86, #c69237);
+  background: linear-gradient(180deg, #2f8ff0, #7de8ff);
 }
 
 @keyframes audio-pulse-ring {
@@ -1279,7 +1281,7 @@ html.w3d-off .map-scene::before {
   border-radius: 14px;
   background: url('assets/thumbs/toan-canh-cua-viet-1100.webp') center 52% / cover;
   transform: rotateX(23deg);
-  box-shadow: 0 9px #ffc02e, 0 18px #d92d20, 0 27px #0a55a5, 0 54px 46px -18px rgb(3 14 44 / .75);
+  box-shadow: 0 9px #c4efff, 0 18px #4db4f5, 0 27px #0a55a5, 0 54px 46px -18px rgb(3 14 44 / .75);
   pointer-events: none;
 }
 

@@ -10,7 +10,7 @@
 /* ---------- Bố cục chữ ---------- */
 .hero.hero-v2 .hero-place {
   margin: 0;
-  color: #ffe9c2;
+  color: #e3f9ff;
   font-size: clamp(14px, 1.1vw, 17px);
   font-weight: 500;
   line-height: 1.5;
@@ -66,7 +66,7 @@
   opacity: 0;
   pointer-events: none;
   background: radial-gradient(closest-side,
-    transparent 80%, rgb(255 255 255 / .05) 88%, rgb(255 244 214 / .5) 95.4%, rgb(255 255 255 / .16) 96.4%,
+    transparent 80%, rgb(255 255 255 / .05) 88%, rgb(214 247 255 / .5) 95.4%, rgb(255 255 255 / .16) 96.4%,
     rgb(3 34 58 / .3) 98%, transparent 100%);
 }
 @keyframes gon-lan {
@@ -79,7 +79,8 @@
   30% { opacity: 1; }
   86% { transform: translateY(0) scale(.86, 1.2); }
   93% { transform: translateY(0) scale(1.5, .6); }
-  100% { opacity: 1; transform: none; }
+  97% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(0) scale(2.2, .3); }
 }
 @keyframes chu-hien {
   from { clip-path: circle(0 at var(--gon-x) var(--gon-y)); }
@@ -116,17 +117,18 @@
     animation: gon-lan 2s cubic-bezier(.16, .56, .42, 1) forwards;
   }
 }
-/* Giọt nắng: một chấm vàng riêng, chỉ có lúc mở trang rồi nằm đúng trên dấu nặng */
+/* Giọt nước: chỉ có lúc mở trang, rơi đúng vào dấu nặng rồi tan thành vòng gợn */
 .giot > b {
   position: absolute;
   width: .128em;
   height: .118em;
   margin: -.059em 0 0 -.064em;
   border-radius: 50%;
-  background: var(--sand, #ffdc9c);
+  background: radial-gradient(circle at 36% 30%, #fff, #bdf3ff 34%, #4cc6f6 76%, #1e8fe0);
+  opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .giot > b { animation: giot-roi .62s cubic-bezier(.5, 0, .85, .6) .14s backwards; }
+  .giot > b { animation: giot-roi .62s cubic-bezier(.5, 0, .85, .6) .14s; }
 }
 
 /* ---------- Ghim ảnh, rồi ngả ảnh xuống thành mặt sa bàn ----------
@@ -143,6 +145,9 @@ html.co-mo-man .mo-man > .hero {
   pointer-events: auto;
 }
 html.co-mo-man .mo-man.da-roi > .hero, html.co-mo-man .mo-man.da-roi > .hero * { pointer-events: none; }
+/* Hai thẻ ảnh đã bay khỏi màn hình thì cất hẳn. Màn hình hẹp: thẻ nằm giữa nên phải bay xa hơn mới khuất */
+html.co-mo-man .mo-man.the-da-bay .hero.hero-v2 .hero-side { visibility: hidden; }
+@media (max-width: 1100px) { .mo-man .hero-side { --bay-the: 116vw; } }
 html.co-mo-man body.on-hero .world3d-ui { opacity: 0; visibility: hidden; }
 html.co-mo-man .world3d-ui { transition: opacity .3s ease, visibility .3s; }
 
@@ -184,18 +189,18 @@ html.co-mo-man #memory-map { scroll-margin-top: var(--mo-neo, 0px); }
   html.co-mo-man .hero.hero-v2 .hero-content h1 { --di: mo-ten; --mo: mo-tan-ten; transform-origin: 0 0; will-change: transform; }
 
   .mo-bong { --di: mo-bong; --mo: mo-hien-bong; z-index: -9; border-radius: 4px; box-shadow: 0 0 9px 6px rgb(20 59 73 / .5); background: rgb(20 59 73 / .5); }
-  .mo-chan { --di: mo-chan; --mo: mo-tan-khoi; z-index: -8; background: #0a323e; }
-  .mo-be { --di: mo-be; --mo: mo-tan-khoi; z-index: -7; background: #1c5a64; }
-  .mo-be-ben { --di: mo-beben; --mo: mo-tan-khoi; z-index: -6; background: linear-gradient(90deg, #11404a 0 52%, #c8923f 54% 63%, #08262f 65%); }
-  .mo-be-truoc { --di: mo-betruoc; --mo: mo-tan-khoi; z-index: -6; background: linear-gradient(180deg, #154a53 0 52%, #e5ad56 54% 63%, #0a323e 65%); }
-  .mo-dat-ben { --di: mo-ben; --mo: mo-tan-khoi; z-index: -5; background: linear-gradient(90deg, #b9a477 0 26%, #98795a 28% 56%, #765c48 58%); }
-  .mo-dat-truoc { --di: mo-truoc; --mo: mo-tan-khoi; z-index: -4; background: linear-gradient(180deg, #e2cb9b 0 26%, #bf9b70 28% 56%, #97765c 58%); }
+  .mo-chan { --di: mo-chan; --mo: mo-tan-khoi; z-index: -8; background: #06307f; }
+  .mo-be { --di: mo-be; --mo: mo-tan-khoi; z-index: -7; background: #1566c8; }
+  .mo-be-ben { --di: mo-beben; --mo: mo-tan-khoi; z-index: -6; background: linear-gradient(90deg, #1463c4 0 50%, #a8ecff 53% 60%, #06307f 63%); }
+  .mo-be-truoc { --di: mo-betruoc; --mo: mo-tan-khoi; z-index: -6; background: linear-gradient(180deg, #1b74d8 0 50%, #c6f5ff 53% 60%, #083a92 63%); }
+  .mo-dat-ben { --di: mo-ben; --mo: mo-tan-khoi; z-index: -5; background: linear-gradient(90deg, #c2f2ff 0 7%, #5cc0e8 12% 40%, #2383c8 64%, #1362b4); }
+  .mo-dat-truoc { --di: mo-truoc; --mo: mo-tan-khoi; z-index: -4; background: linear-gradient(180deg, #e2fbff 0 7%, #78d4f2 12% 40%, #3098dc 64%, #1b72c6); }
 
   .mo-cay { --di: mo-cay; --mo: mo-tan-cay; z-index: 2; background: center / 100% 100% no-repeat; }
   .mo-cay-bong { --di: mo-bongcay; --mo: mo-tan-bongcay; z-index: -1; }
   .mo-tam-sach { --di: mo-tam; --mo: mo-tan-tam; width: 100%; height: 100%; z-index: -1; background: #4f8fd8 no-repeat; }
   /* Vệt nắng lướt qua mặt ảnh: một dải riêng luôn nằm gọn trong mép ảnh nên không cần cắt (cắt mép trong không gian 3D rất nặng máy) */
-  .mo-nang { --di: mo-nang; --mo: mo-lia-nang; z-index: -1; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .12) 25%, rgb(255 250 230 / .42) 50%, rgb(255 255 255 / .12) 75%, transparent); }
+  .mo-nang { --di: mo-nang; --mo: mo-lia-nang; z-index: -1; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .12) 25%, rgb(226 250 255 / .5) 50%, rgb(255 255 255 / .12) 75%, transparent); }
 
   html.co-mo-man .hero.hero-v2 .hero-side { --di: mo-bay-the; will-change: transform; }
   html.co-mo-man .hero.hero-v2 :is(.hero-place, .hero-credit-toggle, figcaption, .mo-goi) {
@@ -225,9 +230,8 @@ html.co-mo-man .mo-man.da-xa .hero.hero-v2 :is(h1, .hero-side, .hero-place, .her
 @keyframes mo-tan-tam { 0%, .4% { opacity: .01; } 1.5%, 90% { opacity: 1; } to { opacity: 0; } }
 @keyframes mo-lia-nang { 0%, 12% { opacity: 0; } 34%, 58% { opacity: 1; } 80%, to { opacity: 0; } }
 @keyframes mo-bay-the {
-  0% { transform: perspective(1300px); opacity: 1; }
-  34% { opacity: 1; }
-  44%, to { transform: perspective(1300px) translate3d(46vw, -14vh, 460px) rotateY(-62deg) rotateZ(16deg); opacity: 0; }
+  0% { transform: perspective(1300px); }
+  44%, to { transform: perspective(1300px) translate3d(var(--bay-the, 52vw), -14vh, 460px) rotateY(-62deg) rotateZ(16deg); }   /* bay hẳn ra ngoài màn hình. Không làm mờ dần: có độ mờ ở khung này thì kính của hai thẻ hết nhoè nền */
 }
 
 @media (min-width: 901px) {
@@ -255,7 +259,7 @@ html.co-mo-man .mo-man.da-xa .hero.hero-v2 :is(h1, .hero-side, .hero-place, .her
     height: 26px;
     margin-left: -.75px;
     border-radius: 2px;
-    background: linear-gradient(180deg, transparent, #ffdc9c 40%);
+    background: linear-gradient(180deg, transparent, #7de8ff 40%);
   }
 }
 @media (max-width: 900px) {

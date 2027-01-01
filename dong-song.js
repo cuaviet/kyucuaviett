@@ -43,7 +43,73 @@
   });
   const panel = document.createElement('div');
   panel.className = 'ds-nen';
-  const shore = panel.appendChild(document.createElement('i'));
+  const shore = document.createElement('i');
+
+  /* Nền chữ là tấm kính mờ: sau nó thấy chính tấm ảnh bên cạnh, nhoè và ngả xanh. Mỗi ảnh chỉ làm một lần, ở cỡ rất nhỏ
+     rồi kéo giãn cho mịn. Ảnh được lật gương để màu ở bờ kính khớp với màu ở mép ảnh. */
+  const mix = (a, b, t) => a + (b - a) * t;
+  async function glaze(scene) {
+    if (scene.glazing) return;
+    scene.glazing = true;
+    const img = scene.images[0], W = 36, H = 46;
+    try {
+      await img.decode();
+      const { naturalWidth: w, naturalHeight: h } = img, cut = Math.min(w, h * W / H);
+      const tiny = await createImageBitmap(img, 0, 0, cut, h, { resizeWidth: W, resizeHeight: H, resizeQuality: 'medium' });
+      const small = document.createElement('canvas'), pen = small.getContext('2d', { willReadFrequently: true });
+      small.width = W; small.height = H;
+      pen.translate(W, 0); pen.scale(-1, 1);
+      pen.drawImage(tiny, 0, 0);
+      const data = pen.getImageData(0, 0, W, H), px = data.data;
+      let light = Float32Array.from({ length: W * H }, (_, i) => (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255);
+      for (let pass = 0; pass < 2; pass++) for (const [step, span, lines, jump] of [[1, W, H, W], [W, H, W, 1]]) {
+        const out = new Float32Array(light.length);
+        for (let line = 0; line < lines; line++) for (let i = 0; i < span; i++) {
+          let sum = 0, n = 0;
+          for (let k = Math.max(0, i - 3); k <= Math.min(span - 1, i + 3); k++) { sum += light[line * jump + k * step]; n++; }
+          out[line * jump + i * step] = sum / n;
+        }
+        light = out;
+      }
+      light.forEach((v, i) => {
+        const t = Math.min(1, Math.max(0, (v - .08) / .72)), s = t * t * (3 - 2 * t);
+        px[i * 4] = mix(4, 20, s); px[i * 4 + 1] = mix(31, 96, s); px[i * 4 + 2] = mix(108, 196, s); px[i * 4 + 3] = 255;
+      });
+      pen.putImageData(data, 0, 0);
+      const pane = document.createElement('canvas'), brush = pane.getContext('2d');
+      pane.width = W * 6; pane.height = H * 6;
+      brush.imageSmoothingQuality = 'high';
+      brush.drawImage(small, 0, 0, pane.width, pane.height);
+      scene.glass = pane;
+      pane.classList.toggle('dang-hien', frames.indexOf(scene) === active);
+      shore.before(pane);
+      if (scene.frame.classList.contains('ds-nho-anh')) scene.frame.querySelector('.ds-trong').prepend(backdrop(img));
+    } catch { /* không đọc được ảnh: nền chữ giữ dải màu xanh trong dong-song.css */ }
+  }
+  /* Ảnh in nhỏ: sau nó là chính tấm ảnh ấy phóng lớn, nhoè và ngả xanh. Vẽ ở cỡ nhỏ rồi kéo giãn nên tự nhoè, không cần bộ lọc. */
+  function backdrop(img) {
+    const W = 104, H = 82, w = img.naturalWidth, h = img.naturalHeight * .84;      // bỏ dòng chú thích in dưới ảnh báo
+    const cut = Math.min(w, h * W / H), tall = Math.min(h, w * H / W);
+    const tiny = document.createElement('canvas'), pen = tiny.getContext('2d', { willReadFrequently: true });
+    tiny.width = W; tiny.height = H;
+    pen.imageSmoothingQuality = 'high';
+    pen.drawImage(img, (w - cut) * .3, (h - tall) * .5, cut, tall, 0, 0, W, H);
+    const data = pen.getImageData(0, 0, W, H), px = data.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const v = (px[i] * .2126 + px[i + 1] * .7152 + px[i + 2] * .0722) / 255, s = Math.min(1, Math.max(0, (v - .1) / .8)) ** 1.15;
+      px[i] = mix(3, 38, s); px[i + 1] = mix(26, 138, s); px[i + 2] = mix(92, 236, s);
+    }
+    pen.putImageData(data, 0, 0);
+    const wash = (fill, ...stops) => { stops.forEach((color, i) => fill.addColorStop(i / (stops.length - 1), color)); pen.fillStyle = fill; pen.fillRect(0, 0, W, H); };
+    wash(pen.createLinearGradient(0, 0, 0, H), 'rgb(4 44 128 / .5)', 'rgb(4 44 128 / .06)', 'rgb(3 26 88 / .78)');
+    wash(pen.createRadialGradient(W * .7, H * .16, 0, W * .7, H * .16, W * .62), 'rgb(150 226 255 / .5)', 'rgb(90 190 255 / .12)', 'rgb(90 190 255 / 0)');
+    const big = document.createElement('canvas'), brush = big.getContext('2d');
+    big.width = W * 7; big.height = H * 7;
+    brush.imageSmoothingQuality = 'high';
+    brush.drawImage(tiny, 0, 0, big.width, big.height);
+    return big;
+  }
+  panel.append(shore);
   const canvas = document.createElement('canvas');
   stage.append(panel, canvas);
   section.prepend(stage);
@@ -54,14 +120,15 @@
   function show(index) {
     if (index === active) return;
     active = index;
-    frames.forEach(({ frame }, i) => {
+    frames.forEach(({ frame, glass }, i) => {
+      glass?.classList.toggle('dang-hien', i === index);
       frame.classList.toggle('dang-hien', i === index);
       frame.classList.toggle('da-qua', i < index);
       frame.classList.toggle('cho-san', Math.abs(i - index) === 1);
     });
     stage.classList.toggle('co-hoa-dang', since1972 >= 0 && index >= since1972);   // hoa đăng (hieu-ung.js) chỉ thả từ mốc 1972
     // Tải trước ảnh của mốc này và mốc kế tiếp để lúc chuyển không bị trống.
-    for (const next of frames.slice(index, index + 2)) for (const img of next.images) img.loading = 'eager';
+    for (const next of frames.slice(index, index + 2)) { for (const img of next.images) img.loading = 'eager'; glaze(next); }
   }
   const line = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) show(scenes.indexOf(entry.target));
@@ -134,13 +201,13 @@
     const boat = Math.min(end - 30, Math.max(start + 8, view + height * .54));
 
     shape(from, to);
-    pen.fillStyle = 'rgb(140 172 255 / .36)';
+    pen.fillStyle = 'rgb(190 232 255 / .34)';
     pen.fill();
     if (boat > from) {
       shape(from, Math.min(to, boat));
       const water = pen.createLinearGradient(0, boat - height * .5, 0, boat);
-      water.addColorStop(0, '#0f7fc4');
-      water.addColorStop(1, '#35ddd2');
+      water.addColorStop(0, '#2aa4f4');
+      water.addColorStop(1, '#8df3ff');
       pen.fillStyle = water;
       pen.fill();
     }
@@ -148,7 +215,7 @@
     for (const { y, bridge } of nodes) {
       if (y < view - 40 || y > view + height + 40) continue;
       const x = bankX(y), passed = y <= boat + 4, half = riverWidth(y) / 2;
-      pen.strokeStyle = passed ? '#ffc02e' : '#7f95d6';
+      pen.strokeStyle = passed ? '#e9fcff' : '#9cc8f2';
       pen.lineWidth = 2;
       if (bridge) {
         // Mốc 2010: một nhịp cầu bắc ngang sông, thuyền chui qua phía dưới
@@ -161,7 +228,7 @@
       }
       pen.beginPath(); pen.moveTo(x, y); pen.lineTo(width, y); pen.stroke();
       pen.beginPath(); pen.arc(x, y, width > 60 ? 8 : 5.5, 0, 7);
-      pen.fillStyle = passed ? '#ffc02e' : '#0b1a44';
+      pen.fillStyle = passed ? '#e9fcff' : '#0c4ba8';
       pen.fill(); pen.stroke();
     }
 
@@ -176,8 +243,8 @@
     for (const side of [-1, 1]) { pen.beginPath(); pen.moveTo(side * 3, -8); pen.quadraticCurveTo(side * 9, -26, side * 15, -40); pen.stroke(); }
     pen.beginPath();
     pen.moveTo(0, 24); pen.quadraticCurveTo(11, 4, 6, -17); pen.lineTo(-6, -17); pen.quadraticCurveTo(-11, 4, 0, 24);
-    pen.fillStyle = '#ffc02e'; pen.fill();
-    pen.lineWidth = 2; pen.strokeStyle = '#d92d20'; pen.stroke();
+    pen.fillStyle = '#ffffff'; pen.fill();
+    pen.lineWidth = 2; pen.strokeStyle = '#0b5fd6'; pen.stroke();
     pen.beginPath(); pen.moveTo(-6.5, -4); pen.lineTo(6.5, -4); pen.moveTo(-5.6, 6); pen.lineTo(5.6, 6); pen.stroke();
     pen.restore();
   }

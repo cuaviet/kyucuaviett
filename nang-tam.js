@@ -7,17 +7,17 @@
  *   openPassport()            ho-chieu.js        Hộ chiếu ký ức (thay cho bản chữ trong app.js; lỗi tải thì vẫn mở bản cũ)
  * Mở thẳng bài chiếu bằng địa chỉ: chamcuaviet.site/?trinh-chieu=2
  */
-import { icon, passportBook, style } from './man-lon.js?v=2';
+import { icon, passportBook, style } from './man-lon.js?v=3';
 
 const doors = {
   async 'trinh-chieu'(button) {
-    const [show] = await Promise.all([import('./trinh-chieu.js?v=3'), style('man-lon.css?v=2'), style('trinh-chieu.css?v=2')]);
+    const [show] = await Promise.all([import('./trinh-chieu.js?v=4'), style('man-lon.css?v=3'), style('trinh-chieu.css?v=3')]);
     if (typeof stopNarration === 'function') stopNarration();
     if (typeof pauseStationVideos === 'function') pauseStationVideos();
     show.open({ opener: button, cham: button?.dataset.cham });
   },
   async 'bien-den'(button) {
-    const [sea] = await Promise.all([import('./bien-den.js?v=2'), style('man-lon.css?v=2'), style('bien-den.css?v=2')]);
+    const [sea] = await Promise.all([import('./bien-den.js?v=3'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]);
     sea.open({ opener: button, cham: button?.dataset.cham });
   },
   async phim(button) {
@@ -25,7 +25,7 @@ const doors = {
     // Đoạn đầu tệp lời dẫn là khoảng lặng nên không nghe thấy gì.
     const voice = new Audio('media/loi-dan-giong-nam.mp3');
     voice.play().then(() => { voice.pause(); voice.currentTime = 0; }, () => {});
-    const [film] = await Promise.all([import('./phim-mot-phut.js?v=2'), style('phim-mot-phut.css?v=3')]);
+    const [film] = await Promise.all([import('./phim-mot-phut.js?v=2'), style('phim-mot-phut.css?v=4')]);
     film.open({ opener: button, voice });
   },
   async 'tieng-song'(button) {
@@ -45,7 +45,7 @@ document.querySelectorAll('[data-mo="phim"]').forEach(button => {
   for (const type of ['pointerenter', 'focus', 'touchstart']) {
     button.addEventListener(type, () => {
       import('./phim-mot-phut.js?v=2').catch(() => {});
-      style('phim-mot-phut.css?v=3').catch(() => {});
+      style('phim-mot-phut.css?v=4').catch(() => {});
       if (document.querySelector('link[data-three]')) return;
       const preload = document.createElement('link');
       preload.rel = 'modulepreload';
@@ -103,10 +103,19 @@ station?.addEventListener('station-rendered', () => {
 
 // Dải đèn trên Bảng ký ức chung: chỉ tải khi người xem cuộn gần tới
 const board = document.getElementById('community-board');
+// Riêng kiểu dáng của nó thì tải lúc trang đang yên: thêm kiểu dáng giữa lúc đang cuộn là cả trang phải tính lại, khựng một nhịp
+if (board) {
+  const early = () => {
+    if (performance.now() - lastScroll < 900) setTimeout(early, 700);
+    else Promise.all([style('man-lon.css?v=3'), style('bien-den.css?v=3')]).catch(() => {});
+  };
+  const settle = () => setTimeout(early, 1500);
+  document.readyState === 'complete' ? settle() : addEventListener('load', settle, { once: true });
+}
 if (board) new IntersectionObserver((entries, watcher) => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   watcher.disconnect();
-  Promise.all([import('./bien-den.js?v=2'), style('man-lon.css?v=2'), style('bien-den.css?v=2')]).then(([sea]) => sea.band(board)).catch(() => {});
+  Promise.all([import('./bien-den.js?v=3'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]).then(([sea]) => sea.band(board)).catch(() => {});
 }, { rootMargin: '700px 0px' }).observe(board);
 
 // Bấm tới một phần, hoặc mở thẳng địa chỉ có #: bảng ký ức tải xong giữa chừng sẽ dài ra và đẩy phần đó đi.
@@ -149,7 +158,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') aim(loca
 new ResizeObserver(() => { keepAim(); requestAnimationFrame(keepAim); }).observe(document.body);
 
 // Hộ chiếu: cuốn sổ mới thay cho hộp chữ cũ, ngày đóng dấu ghi ngay lúc nhận huy hiệu
-const loadPassport = () => Promise.all([import('./ho-chieu.js?v=2'), style('man-lon.css?v=2'), style('ho-chieu.css?v=2')]).then(([book]) => book);
+const loadPassport = () => Promise.all([import('./ho-chieu.js?v=3'), style('man-lon.css?v=3'), style('ho-chieu.css?v=3')]).then(([book]) => book);
 const { openPassport: plainPassport, awardStamp: giveStamp, showStampAward: plainAward } = window;
 window.openPassport = async () => {
   const opener = document.activeElement;

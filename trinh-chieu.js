@@ -8,7 +8,7 @@
  * Bàn phím (dùng được với bút trình chiếu): phím cách, mũi tên, PageUp/PageDown · A–E chọn đáp án · B tắt sáng màn
  * · F toàn màn hình · Esc thoát.
  */
-import { escapeHTML as esc, glue, icon, openStage, printPage } from './man-lon.js?v=2';
+import { escapeHTML as esc, glue, icon, openStage, printPage } from './man-lon.js?v=3';
 
 const A = 'assets/';
 const LESSONS = {
@@ -265,6 +265,10 @@ class Projector {
     this.page.querySelector('video')?.pause();
     this.page.className = `chieu-trang trang-${slide.kind}`;
     this.page.innerHTML = DRAW[slide.kind](slide, this.id) + this.backdrop(slide);
+    for (const img of this.page.querySelectorAll('.chieu-anh:not(.la-ban-in) img')) {       // khung ôm vừa ảnh (trinh-chieu.css)
+      const fit = () => img.naturalHeight && img.style.setProperty('--tl', (img.naturalWidth / img.naturalHeight).toFixed(4));
+      if (img.complete) fit(); else img.addEventListener('load', fit, { once: true });
+    }
     // Hiện dần từng ý: trang mốc và danh sách bắt đầu với ý đầu tiên
     this.parts = [...this.page.querySelectorAll('[data-hien]')];
     this.steps = slide.kind === 'hoi' ? 1 : Math.max(0, this.parts.length - 1);
@@ -323,7 +327,12 @@ class Projector {
   reveal(moving = true) {
     this.parts.forEach((part, i) => part.classList.toggle('da-hien', i <= this.step));
     this.page.classList.toggle('co-buoc', this.steps > 0 && this.step < this.steps);
-    const slide = this.slides[this.index];
+    const slide = this.slides[this.index], newest = this.parts[this.step];
+    if (moving && newest && this.page.scrollHeight > this.page.clientHeight + 4) {
+      // Màn hình dọc: mốc vừa hiện trôi vào giữa màn hình, không nằm khuất sau thanh điều khiển
+      const a = newest.getBoundingClientRect(), b = this.page.getBoundingClientRect();
+      this.page.scrollBy({ top: a.top + a.height / 2 - b.top - b.height * .46, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
     if (slide.kind !== 'hoi') return;
     const open = this.step > 0, q = questionOf(this.id, slide.from), pick = this.picked[this.index];
     this.page.classList.toggle('da-mo', open);

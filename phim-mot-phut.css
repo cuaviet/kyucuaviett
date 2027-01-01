@@ -20,13 +20,13 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
 }
 .phim:focus { outline: none; }
 .phim.an-nut { cursor: none; }
-.phim.bang-anh { background: #071235; }
+.phim.bang-anh { background: #06266a; }
 .phim::after {                     /* tối dần khi đóng phim */
   content: '';
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: #050d29;
+  background: #041c58;
   opacity: 0;
   pointer-events: none;
   transition: opacity .25s ease;
@@ -36,16 +36,16 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
 /* ---------- Ảnh ---------- */
 /* Khung ảnh nằm gọn giữa hai viền, để điện thoại thấy được nhiều phần ảnh nhất */
 .phim-anh-chieu { position: absolute; inset: var(--tren, var(--vien)) 0 var(--duoi, var(--vien)); }
-.phim-anh { position: absolute; inset: 0; margin: 0; visibility: hidden; overflow: hidden; background: #071235; }
+.phim-anh { position: absolute; inset: 0; margin: 0; visibility: hidden; overflow: hidden; background: #06266a; }
 .phim-anh::after {                  /* nền tối nhẹ cho dòng ghi nguồn */
   content: '';
   position: absolute;
   inset: auto 0 0;
   height: min(130px, 34%);
-  background: linear-gradient(0deg, rgb(7 18 53 / .78), rgb(7 18 53 / .4) 45%, transparent);
+  background: linear-gradient(0deg, rgb(6 38 106 / .78), rgb(6 38 106 / .4) 45%, transparent);
 }
 .phim-anh img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
-.phim-anh.la-ban-in { display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #163c8c, #071235 72%); }
+.phim-anh.la-ban-in { display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #1c6fdc, #06266a 72%); }
 .phim-anh.la-ban-in img {
   width: auto;
   height: auto;
@@ -55,7 +55,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   object-fit: contain;
   padding: clamp(8px, 1vw, 14px);
   background: #ffffff;
-  box-shadow: 0 30px 70px rgb(3 8 30 / .55);
+  box-shadow: 0 30px 70px rgb(2 12 56 / .55);
   rotate: -1.6deg;
 }
 /* Mép nước chạy theo vòng ảnh đang mở hoặc khép */
@@ -67,7 +67,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   height: 1000px;
   border-radius: 50%;
   visibility: hidden;
-  background: radial-gradient(closest-side, transparent 90%, rgb(3 34 58 / .2) 94%, rgb(255 255 255 / .14) 97%, rgb(255 240 206 / .7) 99.4%, #fff3d6 100%);
+  background: radial-gradient(closest-side, transparent 90%, rgb(3 34 58 / .2) 94%, rgb(255 255 255 / .14) 97%, rgb(206 246 255 / .7) 99.4%, #eefcff 100%);
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -79,8 +79,8 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   width: 12px;
   height: 18px;
   border-radius: 50% 50% 50% 50% / 68% 68% 40% 40%;
-  background: radial-gradient(circle at 50% 72%, #fff5d8, #ffc02e 55%, #f0ad4e);
-  box-shadow: 0 0 22px 4px rgb(255 205 130 / .5);
+  background: radial-gradient(circle at 50% 72%, #f2fdff, #7de8ff 55%, #1f9be6);
+  box-shadow: 0 0 22px 4px rgb(130 226 255 / .5);
   visibility: hidden;
   pointer-events: none;
 }
@@ -90,7 +90,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   position: absolute;
   inset: 0;
   z-index: 4;
-  background: radial-gradient(90% 70% at 50% 36%, #163c8c, #071235 60%, #050d29);
+  background: radial-gradient(90% 70% at 50% 36%, #1c6fdc, #06266a 60%, #041c58);
 }
 .phim-gon {
   position: absolute;
@@ -98,7 +98,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   top: 36%;
   width: min(150vw, 1500px);
   aspect-ratio: 1 / .42;
-  border: 2px solid rgb(255 226 170 / .5);
+  border: 2px solid rgb(170 238 255 / .5);
   border-radius: 50%;
   visibility: hidden;
 }
@@ -111,10 +111,10 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   max-width: 92vw;
   margin: 0;
   padding: .3em .5em;
-  color: #ffd25f;
+  color: #b9f5ff;
   font: 600 clamp(38px, 6.6vw, 92px)/1.12 'Playfair Display', Georgia, serif;
   text-align: center;
-  text-shadow: 0 3px 30px rgb(3 8 30 / .55);
+  text-shadow: 0 3px 30px rgb(2 12 56 / .55);
   translate: -50% -50%;
 }
 .phim-cho {
@@ -124,7 +124,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   bottom: calc(var(--vien) + 22px);
   z-index: 5;
   margin: 0;
-  color: #d3ddfb;
+  color: #dff1ff;
   font-size: 14px;
   text-align: center;
 }
@@ -136,7 +136,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   right: 0;
   z-index: 8;
   min-height: var(--vien);
-  background: #050d29;
+  background: #041c58;
 }
 .phim-vien-tren { top: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 clamp(14px, 2.4vw, 32px); }
 .phim-vien-duoi {
@@ -168,7 +168,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   font-size: 13px;
   font-weight: 400;
   line-height: 1.45;
-  text-shadow: 0 1px 2px rgb(3 8 30 / .95), 0 0 14px rgb(3 8 30 / .85);
+  text-shadow: 0 1px 2px rgb(2 12 56 / .95), 0 0 14px rgb(2 12 56 / .85);
 }
 .phim-dieu-khien {
   grid-area: 1 / 1;
@@ -187,20 +187,21 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   min-width: 46px;
   min-height: 46px;
   padding: 0 14px;
-  border: 1px solid rgb(255 255 255 / .3);
+  border: 0;
   border-radius: 999px;
-  background: rgb(7 18 53 / .5);
+  background: linear-gradient(160deg, rgb(226 250 255 / .3), rgb(190 235 255 / .1) 46%, rgb(150 230 255 / .2)), rgb(8 56 150 / .44);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .7), inset 0 0 0 1px rgb(214 244 255 / .26);
   color: #ffffff;
   font: 600 14.5px/1 'Be Vietnam Pro', system-ui, sans-serif;
   cursor: pointer;
   transition: opacity .35s ease, background .2s ease, border-color .2s ease;
 }
 .phim-dieu-khien .phim-nut { padding: 0; }
-.phim-nut:hover { background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .6); }
-.phim-nut:focus-visible, .phim-nhan:focus-visible, .phim-tua:focus-visible { outline: 3px solid #ffc02e; outline-offset: 3px; }
+.phim-nut:hover { background: linear-gradient(160deg, rgb(240 253 255 / .5), rgb(190 235 255 / .28)), rgb(8 56 150 / .44); }
+.phim-nut:focus-visible, .phim-nhan:focus-visible, .phim-tua:focus-visible { outline: 3px solid #7de8ff; outline-offset: 3px; }
 .phim-nut svg { width: 19px; height: 19px; flex: none; }
-.phim-nut-chinh { border-color: transparent; background: #ffc02e; color: #0b2238; }
-.phim-nut-chinh:hover { background: #ffd25f; border-color: transparent; }
+.phim-nut-chinh { background: linear-gradient(180deg, #e9fcff, #a9f0ff 26%, #5cd6fb 62%, #8cebff); box-shadow: inset 0 1.5px 0 #fff, inset 0 -4px 9px rgb(8 104 196 / .42), 0 14px 26px -12px rgb(10 130 226 / .95); color: #052b6b; font-weight: 700; }
+.phim-nut-chinh:hover { background: linear-gradient(180deg, #fff, #c9f7ff 26%, #7fe2ff 62%, #b2f3ff); }
 .phim.an-nut :is(.phim-nut, .phim-tua) { opacity: 0; }
 .phim.an-nut :is(.phim-nut, .phim-tua):focus-visible { opacity: 1; }
 
@@ -214,7 +215,7 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   margin: 0;
   appearance: none;
   -webkit-appearance: none;
-  background: linear-gradient(90deg, #ffc02e var(--da-xem, 0%), rgb(255 255 255 / .22) var(--da-xem, 0%)) center / 100% 2px no-repeat;
+  background: linear-gradient(90deg, #7de8ff var(--da-xem, 0%), rgb(255 255 255 / .22) var(--da-xem, 0%)) center / 100% 2px no-repeat;
   cursor: pointer;
   transition: opacity .35s ease;
 }
@@ -224,10 +225,10 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   height: 13px;
   border: 0;
   border-radius: 50%;
-  background: #ffc02e;
-  box-shadow: 0 0 14px rgb(255 214 150 / .7);
+  background: #7de8ff;
+  box-shadow: 0 0 14px rgb(130 226 255 / .7);
 }
-.phim-tua::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #ffc02e; }
+.phim-tua::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #7de8ff; }
 
 /* ---------- Hết phim: năm điểm chạm trên sa bàn đêm ---------- */
 .phim-nhan-diem { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
@@ -243,7 +244,8 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   padding: 5px 16px 5px 6px;
   border: 0;
   border-radius: 999px;
-  background: rgb(7 18 53 / .82);
+  background: linear-gradient(160deg, rgb(226 250 255 / .3), rgb(190 235 255 / .1) 46%, rgb(150 230 255 / .2)), rgb(8 54 152 / .8);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .7), inset 0 0 0 1px rgb(214 244 255 / .26), 0 14px 24px -14px rgb(2 12 56 / .9);
   color: #ffffff;
   font: 600 15px/1.25 'Be Vietnam Pro', system-ui, sans-serif;
   text-align: left;
@@ -259,12 +261,12 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #ffc02e;
-  color: #0b2238;
+  background: linear-gradient(180deg, #e9fcff, #a9f0ff 26%, #5cd6fb 62%, #8cebff);
+  color: #052b6b;
   font: 700 17px/1 'Playfair Display', Georgia, serif;
 }
 .phim-nhan.hien { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s ease, visibility 0s, background .2s ease; }
-.phim-nhan:hover { background: #1b4aa0; }
+.phim-nhan:hover { background: #1f78e6; }
 .phim-ket { grid-area: 1 / 1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .phim-ket[hidden] { display: none; }
 .phim.da-het .phim-dieu-khien :is([data-phim="play"], .phim-tua) { display: none; }
@@ -281,10 +283,10 @@ html.dang-chieu-phim #world3d { opacity: 1; visibility: visible; }
 }
 .phim-dai { position: relative; margin: 0; overflow: hidden; visibility: hidden; }
 .phim-dai img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.phim-dai::after { content: ''; position: absolute; inset: auto 0 0; height: min(110px, 56%); background: linear-gradient(0deg, rgb(7 18 53 / .9), rgb(7 18 53 / .5) 48%, rgb(7 18 53 / 0)); }
+.phim-dai::after { content: ''; position: absolute; inset: auto 0 0; height: min(110px, 56%); background: linear-gradient(0deg, rgb(6 38 106 / .9), rgb(6 38 106 / .5) 48%, rgb(6 38 106 / 0)); }
 .phim-dai :is(.phim-nhan, figcaption) { z-index: 1; }
 .phim-dai figcaption { position: absolute; inset: auto 14px 12px; max-width: none; margin: 0; color: #fff; font-size: 13px; line-height: 1.4; text-align: left; }
-.phim.bang-anh .phim-nhan { left: 14px; top: 16px; max-width: calc(100% - 28px); background: #0b1a44; font-size: clamp(14px, .9vw, 19px); }
+.phim.bang-anh .phim-nhan { left: 14px; top: 16px; max-width: calc(100% - 28px); background: #0a3385; font-size: clamp(14px, .9vw, 19px); }
 
 @media (max-width: 700px), (max-aspect-ratio: 4/5) {
   .phim { --vien: 12svh; }
