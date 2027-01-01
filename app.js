@@ -15,7 +15,7 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const two = n => String(n).padStart(2, '0');
-const routes = {1:{title:'Dấu ấn lịch sử',short:'LỊCH SỬ',color:'#a65b43'},2:{title:'Ký ức sống',short:'KÝ ỨC SỐNG',color:'#55754c'},3:{title:'Cửa Việt hôm nay',short:'CỬA VIỆT HÔM NAY',color:'#287e87'}};
+const routes = {1:{title:'Dấu ấn lịch sử',short:'LỊCH SỬ',color:'#d92d20'},2:{title:'Ký ức sống',short:'KÝ ỨC SỐNG',color:'#178243'},3:{title:'Cửa Việt hôm nay',short:'CỬA VIỆT HÔM NAY',color:'#0a55a5'}};
 const intro = 'Chào bạn đến với Chạm Cửa Việt. Có những vùng đất ta nhớ bằng một tấm ảnh. Có những vùng đất ta hiểu hơn qua một câu chuyện. Cửa Việt trong hành trình này là cửa biển, là ký ức lịch sử, là nhịp sống của những con người gắn bó với biển. Bạn có thể bắt đầu từ một bức ảnh, thử trả lời một câu hỏi, rồi viết lại điều khiến mình suy nghĩ. Năm điểm chạm không chỉ là năm lần dừng lại. Đó là năm cơ hội để quan sát kỹ hơn, hỏi nhiều hơn và trân trọng những điều bình dị quanh mình. Hãy chọn một điểm chạm. Câu chuyện tiếp theo đang chờ bạn.';
 const sourceUrls = {
  coast:'https://nongnghiepmoitruong.vn/ve-cua-viet-giup-cac-runner-trai-nghiem-bien-xanh-cat-trang-nang-vang-i383664.html',

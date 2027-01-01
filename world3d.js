@@ -132,7 +132,7 @@ async function startWorld() {
     preload.rel = 'modulepreload';
     preload.href = new URL('./vendor/three/three.module.min.js', import.meta.url);
     document.head.append(preload);
-    const mod = await import('./world3d-scene.js?v=20270101-hieu-ung');
+    const mod = await import('./world3d-scene.js?v=20270101-mot-ngay');
     await whenPageAvailable();
     world = await mod.createWorld({
       onFail: giveUp,
@@ -140,6 +140,7 @@ async function startWorld() {
       whenAvailable: whenPageAvailable,
       allowSoftware: forced === '1',
       gpu,
+      debug: params.has('xem-loi'),   // báo lỗi shader lúc dò lỗi trên máy mình
     });
     await whenPageAvailable();
     if (wanted) world.enable();

@@ -3,9 +3,9 @@
  * Tên, ngày mở sổ và ngày đóng dấu chỉ lưu trên trình duyệt này. Dấu nhận trước khi có sổ thì không ghi ngày.
  * Bản in: một tờ A4 ngang in hai mặt, gấp đôi là thành cuốn sổ nhỏ; đủ năm dấu thì kèm giấy ghi nhận.
  */
-import { escapeHTML as esc, icon, openStage, passportBook, printPage, style } from './man-lon.js?v=1';
+import { escapeHTML as esc, icon, openStage, passportBook, printPage, style } from './man-lon.js?v=2';
 
-const INK = { 1: '#086f82', 2: '#85492f', 3: '#65498f', 4: '#1f7550', 5: '#1f5aa0', 6: '#9c6b10' };
+const INK = { 1: '#0a55a5', 2: '#c2261a', 3: '#6a35a8', 4: '#12783c', 5: '#0b7f86', 6: '#a86400' };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const earned = () => points.filter(point => state.stamps[point.id]).map(point => point.id);
 const day = (value, mark = '/') => {
@@ -103,7 +103,7 @@ function waterRings(name) {
   const rings = points.map((point, i) => {
     const middle = 27 + i * 16, lobes = 6 + i * 4 + Math.floor(random() * 5);
     const swing = 5.6 + random() * 2, twist = .12 + random() * .4, turn = random() * Math.PI * 2;
-    if (!state.stamps[point.id]) return `<circle r="${middle}" fill="none" stroke="#5f7f83" stroke-width=".7" stroke-dasharray="2.5 3.5"/>`;
+    if (!state.stamps[point.id]) return `<circle r="${middle}" fill="none" stroke="#4a6d9c" stroke-width=".7" stroke-dasharray="2.5 3.5"/>`;
     let d = '';
     for (let strand = 0; strand < 6; strand++) {
       for (let k = 0, count = lobes * 12; k < count; k++) {
@@ -115,7 +115,7 @@ function waterRings(name) {
     }
     return `<path data-vong="${point.id}" d="${d}" fill="none" stroke="${INK[point.id]}" stroke-width=".62"/>`;
   });
-  return `<svg viewBox="-104 -104 208 208" aria-hidden="true">${rings.reverse().join('')}<path fill="#dd9d33" stroke="none" d="M0-14C5-7 9.5-2.5 9.5 3.5a9.5 9.5 0 0 1-19 0C-9.5-2.5-5-7 0-14z"/></svg>`;
+  return `<svg viewBox="-104 -104 208 208" aria-hidden="true">${rings.reverse().join('')}<path fill="#ffb000" stroke="none" d="M0-14C5-7 9.5-2.5 9.5 3.5a9.5 9.5 0 0 1-19 0C-9.5-2.5-5-7 0-14z"/></svg>`;
 }
 
 /* ---------- Giấy in chìm và dòng mã ở chân trang ---------- */
@@ -129,7 +129,7 @@ function paper() {
       d += `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
     }
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 142" preserveAspectRatio="none"><linearGradient id="g" x2="1" y2="1"><stop stop-color="#2b8d92"/><stop offset=".55" stop-color="#c79a4b"/><stop offset="1" stop-color="#2b8d92"/></linearGradient><path d="${d}" fill="none" stroke="url(#g)" stroke-width=".2" opacity=".34"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 142" preserveAspectRatio="none"><linearGradient id="g" x2="1" y2="1"><stop stop-color="#0a7fc4"/><stop offset=".55" stop-color="#f0a000"/><stop offset="1" stop-color="#0a7fc4"/></linearGradient><path d="${d}" fill="none" stroke="url(#g)" stroke-width=".2" opacity=".46"/></svg>`;
   return paperURL = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function machineLines(book) {
@@ -248,13 +248,13 @@ function homeQR() {
     const row = parseInt(HOME_QR.slice(r * 5, r * 5 + 5), 36).toString(2).padStart(25, '0');
     for (const bar of row.matchAll(/1+/g)) d += `M${bar.index} ${r}h${bar[0].length}v1h-${bar[0].length}z`;
   }
-  return `<svg class="hc-qr" viewBox="0 0 25 25"><path d="${d}" fill="#0b2c36" shape-rendering="crispEdges"/></svg>`;
+  return `<svg class="hc-qr" viewBox="0 0 25 25"><path d="${d}" fill="#0b2238" shape-rendering="crispEdges"/></svg>`;
 }
 function print(book) {
   const name = esc(book.name.trim()), complete = earned().length === 5;
   const last = points.map(point => book.dates[point.id]).filter(Boolean).sort().at(-1);
   printPage({
-    title: 'Hộ chiếu ký ức Cửa Việt', wide: true, sheets: ['ho-chieu.css?v=1'], css: `:root{--giay-chim:${paper()}}`,
+    title: 'Hộ chiếu ký ức Cửa Việt', wide: true, sheets: ['ho-chieu.css?v=2'], css: `:root{--giay-chim:${paper()}}`,
     body: `<section class="trang hc-in-ngoai">
         <div class="hc-in-lung">${homeQR()}<p>chamcuaviet.site</p><p>Quét mã để đi tiếp năm Chạm. Đi hết 8 bước của một Chạm thì được đóng một dấu.</p></div>
         <div class="hc-in-bia"><svg viewBox="0 0 48 48"><g ${drawn} stroke-width="1.4"><circle cx="24" cy="24" r="20"/><path d="M31 15l-4.5 11.5L17 33l4.5-11.5z"/></g></svg><h1>Hộ chiếu ký ức</h1><p>Cửa Việt, Quảng Trị</p><p class="hc-in-ten">${name}</p></div>
@@ -273,7 +273,7 @@ function print(book) {
 export async function award(id, justNow) {
   const host = document.getElementById('stamp-award');
   if (!host || !state.stamps[id]) return;
-  await style('ho-chieu.css?v=1');
+  await style('ho-chieu.css?v=2');
   if (!host.isConnected) return;
   const count = earned().length;
   host.innerHTML = `<div class="hc-nhan ${justNow && !calm() ? 'hc-nhan-moi' : ''}"><div class="hc-nhan-giay">${seal(id, passportBook().dates[id])}</div>

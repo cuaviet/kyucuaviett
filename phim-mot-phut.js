@@ -63,6 +63,15 @@ const SCENERY = [
   { src: 'assets/toan-canh-cua-viet.webp', in: 18.2, out: 27.0, open: 'duoi', origin: '44% 60%', move: [1.02, 1.16], note: 'Cửa sông, cầu và khu dân cư ven biển. KTSMAP Bùi Hải Giang, Google Maps.' },
 ];
 
+/* ...và lúc sa bàn đáng lẽ thắp năm cột mốc thì năm dải ảnh, mỗi Chạm một dải, mở ra lần lượt. */
+const STRIPS = [
+  ['assets/cham-1-toan-canh-cua-viet.webp', '62% 40%', 'Ảnh: Google Earth'],
+  ['assets/tu-lieu-doan-126/211.webp', '46% 50%', 'Ảnh: tư liệu Đoàn 126'],
+  ['assets/toan-canh-cua-viet.webp', '52% 60%', 'Ảnh: KTSMAP Bùi Hải Giang, Google Maps'],
+  ['assets/cang-ca.webp', '64% 60%', 'Ảnh: Thiên Sơn, XANH EWEC'],
+  ['assets/bien-cua-viet.webp', '60% 50%', 'Ảnh: Tùng Đinh và Xuân Hào'],
+];
+
 /* Góc máy trên sa bàn. Mỗi mốc: giây, điểm nhìn x-y-z, hướng az, độ cao el, bề ngang khung hình span, giờ trong ngày tod.
    Khung dọc (điện thoại) dùng thêm phần v. */
 const SHOTS = [
@@ -275,6 +284,16 @@ class Film {
       .sort((a, b) => a.in - b.in);
     this.makePhotos();
     this.makeLabels((typeof points === 'undefined' ? [] : points).map(p => ({ id: p.id, title: p.title, short: p.title })));
+    this.strips = this.labels.slice(0, STRIPS.length).map(({ button }, i) => {
+      const strip = document.createElement('figure'), img = new Image(), credit = document.createElement('figcaption');
+      strip.className = 'phim-dai';
+      strip.dataset.originalCaption = '';
+      img.alt = '';
+      [img.src, img.style.objectPosition, credit.textContent] = STRIPS[i];
+      button.before(strip);
+      strip.append(img, button, credit);
+      return { strip, img };
+    });
   }
 
   makeLabels(marks) {
@@ -444,6 +463,15 @@ class Film {
       if (t > photo.in + (photo.open === 'cat' ? 0.08 : 0.7) && t < photo.out - (photo.close ? 0.8 : 0.02)) note = photo.note;
     }
     this.covered = covered;
+    this.strips?.forEach(({ strip, img }, i) => {
+      const at = LIGHT_UP[i], open = outCubic(ramp(at, at + 0.9, t));
+      this.show(strip, open > 0);
+      if (this.calm) this.style(strip, 'opacity', open.toFixed(3));
+      else {
+        this.style(strip, 'clipPath', open < 1 ? `inset(${((1 - open) * 100).toFixed(2)}% 0 0)` : '');
+        this.style(img, 'transform', `scale(${lerp(1.04, 1.16, ramp(at, END, t)).toFixed(4)})`);
+      }
+    });
     this.text(this.ui.note, note);
 
     const { ring, drop } = this.ui;
@@ -536,11 +564,14 @@ class Film {
     }
   }
 
+  // Bản chiếu bằng ảnh: tên điểm chạm hiện khi dải ảnh của nó vừa mở xong
   listLabels(t) {
-    const visible = t > 37.1;
-    if (visible === this.labelsShown || !this.labels) return;
-    this.labelsShown = visible;
-    for (const label of this.labels) label.button.classList.toggle('hien', visible);
+    this.labels?.forEach((label, i) => {
+      const visible = t > LIGHT_UP[i] + 0.7;
+      if (label.shown === visible) return;
+      label.shown = visible;
+      label.button.classList.toggle('hien', visible);
+    });
   }
 
   ring(key, at, pitch) {

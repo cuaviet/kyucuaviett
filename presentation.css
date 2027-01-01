@@ -185,7 +185,6 @@ body { background: var(--exhibit-paper); }
 .closing .btn { background: #087973; border-color: #087973; color: #fff; }
 dialog::backdrop {
   background: #eefaffdb;
-  backdrop-filter: blur(7px);
 }
 .experience-dialog, .utility-dialog {
   border: 1px solid #b9dfe3;

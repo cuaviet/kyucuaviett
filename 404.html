@@ -4,37 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#e9f5fa">
+<meta name="theme-color" content="#0a55a5">
 <title>Không tìm thấy trang — CHẠM CỬA VIỆT</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23103e40'/%3E%3Cpath d='M12 27Q22 15 32 27T52 27M12 39Q22 27 32 39T52 39' fill='none' stroke='%23ecd8ab' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230a55a5'/%3E%3Cpath d='M12 27Q22 15 32 27T52 27M12 39Q22 27 32 39T52 39' fill='none' stroke='%23ffc02e' stroke-width='5'/%3E%3C/svg%3E">
 <style>
 /* Trang 404 có thể mở ở bất kỳ đường dẫn nào, nên phông chữ dùng đường dẫn tuyệt đối */
 @font-face{font-family:'Be Vietnam Pro';font-weight:400;font-display:swap;src:url(/assets/be-vietnam-400.woff2) format("woff2")}
 @font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:swap;src:url(/assets/be-vietnam-700.woff2) format("woff2")}
+@font-face{font-family:'Playfair Display';font-weight:600;font-display:swap;src:url(/assets/playfair-600.woff2) format("woff2")}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;text-align:center;color:#103e40;font-family:'Be Vietnam Pro',system-ui,sans-serif;
-  background:radial-gradient(60vmax 40vmax at 15% 20%,rgb(52 190 210 / .28),transparent 70%),radial-gradient(50vmax 40vmax at 85% 85%,rgb(255 196 128 / .3),transparent 70%),#e9f5fa}
-main{max-width:440px}
-.mark{display:inline-grid;place-items:center;width:64px;height:64px;margin-bottom:22px;border-radius:20px;background:#103e40;box-shadow:0 14px 30px -12px rgb(16 62 64 / .55)}
-.mark svg{width:40px;height:40px}
-.code{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.24em;color:#3d6a6c}
-h1{margin:0 0 10px;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.2;text-wrap:balance}
-p{margin:0 0 26px;line-height:1.7;color:#35595b;text-wrap:pretty}
-a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;background:#103e40;color:#ecd8ab;text-decoration:none;font-weight:700;box-shadow:0 10px 24px -12px rgb(16 62 64 / .7)}
-a:hover{background:#17575a}
-a:focus-visible{outline:3px solid rgb(8 121 115);outline-offset:3px}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto;overflow-x:hidden;color:#fff;font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#0a55a5}
+main{align-self:center;width:min(1180px,100%);margin:0 auto;padding:28px clamp(20px,5vw,64px)}
+.code{margin:0 0 10px;font-size:clamp(16px,1.3vw,22px);font-weight:700;color:#ffc02e}
+h1{max-width:11ch;margin:0 0 20px;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(46px,9vw,136px);line-height:1.04;letter-spacing:-.026em;text-wrap:balance}
+p{max-width:42ch;margin:0 0 30px;font-size:clamp(16px,1.1vw,20px);line-height:1.7;text-wrap:pretty}
+a{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:12px 28px;border-radius:999px;background:#ffc02e;color:#0b2238;text-decoration:none;font-weight:700;box-shadow:0 4px 0 #c88300}
+a:hover{background:#ffd25f}
+a:active{transform:translateY(3px);box-shadow:0 1px 0 #c88300}
+a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.bien{position:relative;height:clamp(170px,31vh,330px);overflow-x:clip}
+.bien i{position:absolute;left:0;right:-720px;bottom:0;clip-path:inset(3px 0 0);background:var(--song) 0 0/720px 80px repeat-x;animation:troi 16s linear infinite}
+.bien i::after{content:"";position:absolute;inset:78px 0 0;background:var(--mau)}
+.bien i:nth-of-type(1){height:100%;--mau:#fff;--song:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12L360 40L0 40Z' fill='%23ffffff'/%3E%3C/svg%3E")}
+.bien i:nth-of-type(2){height:88%;--mau:#10b3ae;--song:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2L360 40L0 40Z' fill='%2310b3ae'/%3E%3C/svg%3E");animation-duration:22s;animation-direction:reverse}
+.bien i:nth-of-type(3){height:72%;--mau:#0b1a44;--song:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29L360 40L0 40Z' fill='%230b1a44'/%3E%3C/svg%3E");animation-duration:30s}
+.bien b{position:absolute;right:14%;bottom:calc(100% - 46px);width:clamp(110px,13vw,230px);transform-origin:50% 92%;animation:lac 3.6s ease-in-out infinite}
+.bien svg{display:block;width:100%;height:auto}
+@keyframes troi{to{transform:translateX(-720px)}}
+@keyframes lac{0%,100%{transform:rotate(-5deg) translateY(3px)}50%{transform:rotate(5deg) translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.bien *{animation:none}}
 </style>
-  <link rel="stylesheet" href="/language.css?v=1">
-  <script defer src="/language.js?v=2"></script>
+  <link rel="stylesheet" href="/language.css?v=20270101-mot-ngay">
+  <script defer src="/language.js?v=3"></script>
 </head>
 <body>
 <main>
   <div id="language-picker" class="language-side"></div>
-  <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#ecd8ab" stroke-width="2.2" stroke-linecap="round"><path d="M3 13c5-8 10 8 15 0s8-2 11 0M3 22c5-8 10 8 15 0s8-2 11 0"/></svg></span>
   <p class="code">LỖI 404</p>
   <h1>Không tìm thấy trang</h1>
   <p>Đường dẫn này không tồn tại hoặc đã được di chuyển. Hành trình Cửa Việt vẫn đang chờ bạn ở trang chính.</p>
   <a href="/">Về trang Chạm Cửa Việt <span aria-hidden="true">→</span></a>
 </main>
+<div class="bien" aria-hidden="true"><i></i><b><svg viewBox="0 0 44 30"><path d="M22 2v17" stroke="#7a4a22" stroke-width="1.6"/><path d="M23.4 3.2c7 3.6 9.6 9 9.9 14.6h-9.9z" fill="#fffbef" stroke="#c9b48c" stroke-width=".7"/><path d="M20.6 6.4c-5 2.9-7 7-7.3 11.4h7.3z" fill="#ffdc9c" stroke="#c9a564" stroke-width=".7"/><path d="M4 20h36c-2.6 5.4-6.4 8-11 8H15c-5 0-8.800-2.600-11-8z" fill="#b4572f"/><path d="M4 20h36l-.9 1.900H5z" fill="#ffdc9c"/></svg></b><i></i><i></i></div>
 </body>
 </html>

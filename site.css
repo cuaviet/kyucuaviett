@@ -43,7 +43,7 @@ h2, h3 { text-wrap: balance; }
 .hero-itinerary {
   position: relative; inset: auto; justify-self: end; width: min(390px, 100%); margin: 0;
   background: #0d3339d9; border: 1px solid #ebf1d94d; border-radius: 16px;
-  backdrop-filter: blur(12px); padding: 24px 25px 17px;
+  padding: 24px 25px 17px;
   box-shadow: 0 22px 60px #092e375e;
 }
 .hero-itinerary h2 { font-size: clamp(24px, 2.4vw, 34px); margin: 0 0 12px; color: #fff5e1; }
@@ -96,7 +96,6 @@ h2, h3 { text-wrap: balance; }
 .about-accordions summary { min-height: 44px; font-size: 15px; }
 .about-accordions p { font-size: 14px; }
 dialog { padding: 0; }
-dialog::backdrop { backdrop-filter: blur(4px); }
 .utility-dialog { padding: 24px; }
 .experience-head h2 { max-width: calc(100% - 55px); font-size: clamp(24px, 3vw, 39px); }
 .experience-head img { object-fit: cover; }

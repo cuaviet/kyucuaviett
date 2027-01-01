@@ -8,7 +8,7 @@
  * Bàn phím (dùng được với bút trình chiếu): phím cách, mũi tên, PageUp/PageDown · A–E chọn đáp án · B tắt sáng màn
  * · F toàn màn hình · Esc thoát.
  */
-import { escapeHTML as esc, glue, icon, openStage, printPage } from './man-lon.js?v=1';
+import { escapeHTML as esc, glue, icon, openStage, printPage } from './man-lon.js?v=2';
 
 const A = 'assets/';
 const LESSONS = {
@@ -116,7 +116,7 @@ export function qrMarkup(cham, className = 'ma-qr') {
     const row = parseInt(QR[cham].slice(r * 6, r * 6 + 6), 36).toString(2).padStart(29, '0');
     for (const run of row.matchAll(/1+/g)) d += `M${run.index} ${r}h${run[0].length}v1h-${run[0].length}z`;
   }
-  return `<svg class="${className}" viewBox="-3 -3 35 35" role="img" aria-label="Mã QR mở Bước 7 của Chạm ${cham}"><path fill="#fff" stroke="none" d="M-3-3h35v35h-35z"/><path fill="#0b2c36" stroke="none" d="${d}" shape-rendering="crispEdges"/></svg>`;
+  return `<svg class="${className}" viewBox="-3 -3 35 35" role="img" aria-label="Mã QR mở Bước 7 của Chạm ${cham}"><path fill="#fff" stroke="none" d="M-3-3h35v35h-35z"/><path fill="#0b2238" stroke="none" d="${d}" shape-rendering="crispEdges"/></svg>`;
 }
 
 const LETTERS = 'ABCDE';

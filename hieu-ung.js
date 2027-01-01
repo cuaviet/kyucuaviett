@@ -35,8 +35,9 @@
   const finish = el => {
     waiting.delete(el);
     watcher.unobserve(el);
+    nearby.unobserve(el);
     el.removeAttribute('data-vao');
-    el.classList.remove('da-vao');
+    el.classList.remove('da-vao', 'sap-vao');
     el.style.removeProperty('--thu-tu');
   };
   // Báo cho sa bàn nền đi chậm lại trong lúc một cảnh lớn phía trước đang diễn
@@ -49,6 +50,8 @@
     watcher.unobserve(el);
     if (typeof then === 'function') {
       el.removeAttribute('data-vao');
+      nearby.unobserve(el);
+      setTimeout(() => el.classList.remove('sap-vao'), 2600);
       then(el);
       return;
     }
@@ -63,6 +66,9 @@
       else if (box.bottom < 0) finish(target); // đã nằm phía trên màn hình: hiện luôn, khỏi diễn
     }
   }, { rootMargin: '0px 0px -11% 0px', threshold: .01 });
+  const nearby = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) target.classList.toggle('sap-vao', isIntersecting && waiting.has(target));
+  }, { rootMargin: '75% 0px' });
   function enter(target, kind, order = 0, then = null, gate = null) {
     if (!target || !on() || waiting.has(target)) return;
     const box = target.getBoundingClientRect();
@@ -71,6 +77,7 @@
     target.style.setProperty('--thu-tu', order);
     waiting.set(target, then);
     gate ? gated.add(target) : watcher.observe(target);
+    nearby.observe(target);
   }
   // Dừng cuộn rồi mà có phần đã lộ ra nhưng chưa tới ngưỡng: cho hiện luôn, không để chỗ trống trên màn hình
   let settling = 0;
@@ -128,7 +135,7 @@
         { transform: 'perspective(620px) rotateX(-17deg)', offset: .62 },
         { transform: 'perspective(620px) rotateX(6deg)', offset: .82 },
         { transform: 'none', opacity: 1 },
-      ], { duration: time, delay: i * step, easing: 'ease-out', fill: 'backwards' });
+      ], { duration: time, delay: 50 + i * step, easing: 'ease-out', fill: 'backwards' });
     });
     const back = () => { if (wrap.isConnected) heading.replaceChildren(...keep.childNodes); };
     last.finished.then(back, back);
@@ -210,7 +217,7 @@
     const track = make('tt-thuyen', document.body, `<b><i>${BOAT}</i></b>`);
     const place = () => {
       const box = bar.getBoundingClientRect(), curve = Math.min(box.height / 2, 34);
-      track.style.cssText = `left:${(box.left + curve).toFixed(0)}px;width:${(box.width - curve * 2 + 44).toFixed(0)}px;top:${(box.height + 20).toFixed(0)}px`;
+      track.style.cssText = `left:${(box.left + curve).toFixed(0)}px;width:${(box.width - curve * 2 + 44).toFixed(0)}px;top:${(box.height + (parseFloat(getComputedStyle(bar).top) || 0)).toFixed(0)}px`;
     };
     place();
     new ResizeObserver(place).observe(bar);
@@ -282,20 +289,8 @@
   }
 
   /* ================================================================ Dòng sông ký ức */
-  const scenes = $$('.ds-canh'), photos = river ? $$('.ds-anh', river) : [];
-  const from1972 = scenes.findIndex(scene => /1972/.test($('.ds-nam', scene)?.textContent || ''));
-  if (river) {
-    // Ảnh đã đi qua thì gập về bên trái, ảnh sắp tới chờ ở bên phải
-    const order = () => {
-      const now = photos.findIndex(photo => photo.classList.contains('dang-hien'));
-      photos.forEach((photo, i) => photo.classList.toggle('da-qua', now >= 0 && i < now));
-      river.classList.toggle('co-hoa-dang', from1972 >= 0 && now >= from1972);
-    };
-    const classes = new MutationObserver(order);
-    photos.forEach(photo => classes.observe(photo, { attributes: true, attributeFilter: ['class'] }));
-    order();
-  }
-  // Số năm quay như bánh xe: bắt đầu từ năm của mốc trước
+  const scenes = $$('.ds-canh');
+  // Số năm lăn như đồng hồ đếm, bắt đầu từ năm của mốc trước. Chữ số nào không đổi thì đứng yên.
   function rollYear(label, before) {
     const year = label.textContent.trim();
     if (!/^\d{4}$/.test(year)) { standUp(label); return; }
@@ -303,24 +298,23 @@
     wheel.className = 'nam-quay';
     wheel.setAttribute('translate', 'no');
     wheel.setAttribute('aria-hidden', 'true');
-    const moves = [...year].map((digit, i) => {
-      const drum = make('nam-trong', wheel), ring = make('nam-vanh', drum);
-      make('nam-giu', drum).textContent = digit; // giữ đúng bề rộng của chữ số
-      for (let n = 0; n < 10; n++) {
-        const face = make('nam-mat', ring);
-        face.textContent = n;
-        face.style.transform = `rotateX(${n * -36}deg) translateZ(1.5em)`;
-      }
-      const start = +before[i] * 36, turn = ((+digit - +before[i] + 10) % 10) * 36 + 360 * (1 + i % 2);
-      return ring.animate([{ transform: `translateZ(-1.5em) rotateX(${start}deg)` }, { transform: `translateZ(-1.5em) rotateX(${start + turn}deg)` }],
-        { duration: 1250 + i * 190, easing: 'cubic-bezier(.18, .82, .22, 1)', fill: 'both' });
+    const strips = [...year].map((digit, i) => {
+      const slot = make('nam-o', wheel), turns = (+digit - +before[i] + 10) % 10 + (i > 1 ? 10 : 0);
+      make('nam-giu', slot).textContent = digit; // giữ đúng bề rộng của chữ số
+      const strip = make('nam-dai', slot);
+      strip.textContent = Array.from({ length: turns + 1 }, (_, n) => (+before[i] + n) % 10).join('\n');
+      return [strip, turns];
     });
     const says = document.createElement('span');
     says.className = 'ds-doc';
     says.textContent = year;
     label.replaceChildren(wheel, says);
     const back = () => { if (wheel.isConnected) label.replaceChildren(...text); };
-    Promise.all(moves.map(move => move.finished)).then(back, back);
+    requestAnimationFrame(() => requestAnimationFrame(() => {      // chờ dải số vẽ xong rồi mới lăn
+      const moves = strips.map(([strip, turns], i) => strip.animate([{ transform: 'none' }, { transform: `translateY(${-100 * turns / (turns + 1)}%)` }],
+        { duration: 1150 + i * 170, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' }));
+      Promise.all(moves.map(move => move.finished)).then(back, back);
+    }));
   }
   let past = '1470';
   for (const scene of scenes) {

@@ -4,7 +4,7 @@
   const picker = document.getElementById('language-picker');
   if (!picker) return;
   const storageKey = 'cham-cua-viet-language';
-  const dictionaryURL = new URL('english.json?v=2', document.currentScript.src);
+  const dictionaryURL = new URL('english.json?v=3', document.currentScript.src);
   const names = { vi: 'Tiếng Việt', en: 'English' };
   const pageURL = new URL(location.href);
   const query = pageURL.searchParams.get('lang');
