@@ -174,5 +174,20 @@ window.showStampAward = (id, justNow) => {
   if (state.stamps[id]) loadPassport().then(book => book.award(id, justNow)).catch(() => {});
 };
 
+// Thẻ để mở từ lâu, lúc quay lại mà web đã có bản mới thì tự tải lại, để không ai xem nhầm bản cũ.
+// Không làm gì khi đang mở hộp thoại, đang nghe, hoặc còn chữ đang gõ dở.
+let checkedAt = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || Date.now() - checkedAt < 120000) return;
+  checkedAt = Date.now();
+  try {
+    const answer = await fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' });
+    const newer = Date.parse(answer.headers.get('last-modified')) - Date.parse(document.lastModified) > 5000;
+    const busy = document.querySelector('dialog[open], .phim, .audio-card.playing')
+      || [...document.querySelectorAll('textarea, input[type="text"], input[type="search"]')].some(field => field.value.trim());
+    if (answer.ok && newer && !busy) location.reload();
+  } catch { /* mất mạng: cứ để nguyên trang đang xem */ }
+});
+
 const lesson = new URLSearchParams(location.search).get('trinh-chieu');
 if (lesson !== null) doors['trinh-chieu']({ dataset: { cham: lesson } }).catch(error => console.warn('Không mở được trình chiếu:', error));
