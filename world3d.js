@@ -132,7 +132,7 @@ async function startWorld() {
     preload.rel = 'modulepreload';
     preload.href = new URL('./vendor/three/three.module.min.js', import.meta.url);
     document.head.append(preload);
-    const mod = await import('./world3d-scene.js?v=20270102-hoan-thien');
+    const mod = await import('./world3d-scene.js?v=20270102-thuyen-khoi');
     await whenPageAvailable();
     world = await mod.createWorld({
       onFail: giveUp,

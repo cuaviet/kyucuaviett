@@ -82,7 +82,7 @@
 .hc-ban .hc-con-dau, .hc-nhan .hc-con-dau { filter: url(#hc-muc); }
 .hc-cho-dau svg { position: absolute; inset: 0; width: 100%; height: 100%; color: #4a6d9c; opacity: .75; }
 .hc-cho-dau span { position: relative; max-width: 66%; text-align: center; }
-.hc-cho-dau b { display: block; font: 600 max(17px, 5.2cqw)/1.25 'Playfair Display', Georgia, serif; }
+.hc-cho-dau b { display: block; font: 600 max(17px, 5.2cqw)/1.25 'Playfair Display', Georgia, serif; font-variant-numeric: lining-nums; }
 .hc-cho-dau small { display: block; font-size: max(12px, 2.8cqw); line-height: 1.35; font-weight: 500; color: #3c556e; }
 @media (hover: hover) {
   .hc-dau button:hover b { text-decoration: underline; text-underline-offset: .2em; }

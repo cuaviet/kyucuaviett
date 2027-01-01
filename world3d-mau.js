@@ -93,13 +93,13 @@ const XANH = {
     sun: ['#a8d6ff', 1.4], sky: ['#4b78ff', 0.76], ground: ['#3c90de', 0.36], rim: ['#9fe9ff', 0.7],
     top: '#082c8c', mid: '#175dcc', low: '#3fa6ef', edge: '#a4eeff', near: '#083c86', far: '#2072c6',
     w1: '#6cdae4', w2: '#187cc6', w3: '#083c9c', reflect: '#60b7f4', glint: ['#dcf8ff', 1.15],
-    fog: '#3b8ed6', cloud: '#c6ecff', cloudLow: '#3a88d4',
+    fog: '#3b8ed6', cloud: '#d8f3ff', cloudLow: '#5fa8e8',
   },
   dusk: {
     sun: ['#8fbdff', 0.95], sky: ['#4268ff', 0.72], ground: ['#2f70d2', 0.36], rim: ['#7fdeff', 0.65],
     top: '#071d6a', mid: '#1244a6', low: '#2b86d8', edge: '#7adff8', near: '#062c6e', far: '#1a5aae',
     w1: '#5ac6de', w2: '#1666b4', w3: '#08338a', reflect: '#4298e2', glint: ['#cff1ff', 1.05],
-    fog: '#2870ba', cloud: '#9dd4fa', cloudLow: '#2466b0',
+    fog: '#2870ba', cloud: '#addcfc', cloudLow: '#3a7ecb',
   },
   blue: {
     sun: ['#86aeff', 0.62], sky: ['#3d5cf6', 0.64], ground: ['#2a57ba', 0.35], rim: ['#6fcaff', 0.55],
@@ -172,6 +172,8 @@ export function createLook() {
     air: { value: new THREE.Vector3(40, 120, 0.5) },    // không khí: bắt đầu mờ, mờ hẳn, mờ nhiều nhất
     disk: { value: new THREE.Vector3(0, 0, -1) },       // hướng nhìn thấy mặt trời / mặt trăng
     diskOn: { value: 0 },
+    halo: { value: new THREE.Vector4(0, 1, 0, 0) },     // quầng quanh mặt trời / mặt trăng: hướng và độ sáng ở tâm
+    haloTint: { value: new THREE.Color() }, haloFall: { value: 2.6 },
     light: { value: null }, open: { value: null },      // ảnh nắng/bóng, ảnh độ thoáng
     ground2: { value: null },                           // bức vẽ mặt đất, kèm độ thoáng ở kênh alpha
     noise: { value: null },
@@ -569,14 +571,14 @@ void main() {
 /* Biển ngoài: tràn tới chân trời, có vòng bọt và bóng của sa bàn đang nổi trên mặt nước */
 export function seaMaterial(look, half, radius) {
   return new THREE.ShaderMaterial({
-    uniforms: link(look, { uNear: look.near, uFar: look.far, uLow: look.low, uEdge: look.edge, uReflect: look.reflect, uTurn: look.turn, uGlint: look.glint, uDisk: look.disk, uDiskOn: look.diskOn, uScreen: look.screen, uHalf: { value: new THREE.Vector3(half[0], half[1], radius) } }),
+    uniforms: link(look, { uNear: look.near, uFar: look.far, uLow: look.low, uEdge: look.edge, uReflect: look.reflect, uTurn: look.turn, uGlint: look.glint, uDisk: look.disk, uDiskOn: look.diskOn, uHalo: look.halo, uHaloTint: look.haloTint, uHaloFall: look.haloFall, uScreen: look.screen, uHalf: { value: new THREE.Vector3(half[0], half[1], radius) } }),
     vertexShader: `
 varying vec3 vP;
 void main() { vec4 P = modelMatrix * vec4(position, 1.0); vP = P.xyz; gl_Position = projectionMatrix * viewMatrix * P; }`,
     fragmentShader: `
 uniform sampler2D uNoise;
-uniform vec3 uNear, uFar, uLow, uEdge, uReflect, uTurn, uGlint, uSun, uSunDir, uDisk, uHalf;
-uniform vec2 uScreen; uniform float uTime, uShade, uDiskOn;
+uniform vec3 uNear, uFar, uLow, uEdge, uReflect, uTurn, uGlint, uSun, uSunDir, uDisk, uHalf, uHaloTint;
+uniform vec4 uHalo; uniform vec2 uScreen; uniform float uTime, uShade, uDiskOn, uHaloFall;
 varying vec3 vP;
 ${CRISP}${SHEEN}
 float raft(vec2 p) { vec2 q = abs(p) - uHalf.xy + uHalf.z; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uHalf.z; }
@@ -632,7 +634,10 @@ void main() {
   c += uReflect * halo * lane * 0.34 + uGlint * ((pow(path, 64.0) * 0.36 + pow(path, 460.0) * 1.25) * lane + mix(pow(max(dot(flat3, H), 0.0), 340.0) * 1.3, glow, above) * calm);      // nền sáng dịu, trên đó là những hạt bạc thật sáng
   // Xa dần thì ngả sang màu chân trời, nhưng vẫn sẫm hơn trời một chút để thấy rõ đường chân trời
   c = mix(c, mix(uFar, uLow, 0.55), smoothstep(120.0, 480.0, far) * 0.9);
-  c = mix(c, uEdge, (1.0 - exp(-max(far - 170.0, 0.0) * 0.0016)) * 0.9);      // sương biển dày dần về chân trời, nước tan vào trời
+  // Sương biển dày dần về chân trời, nước tan vào trời; phía có mặt trời (trăng) thì sương cũng sáng lên như trời ở đó
+  float toDisk = max(dot(-eye, uDisk), 0.0), ring2 = acos(clamp(dot(-eye, uHalo.xyz), -1.0, 1.0)) * 3.4;
+  vec3 veil = uGlint * uDiskOn * (pow(toDisk, 24.0) * 0.16 + pow(toDisk, 220.0) * 0.4) + uHaloTint * uHalo.w * exp(-uHaloFall * ring2) * (1.0 - smoothstep(0.6, 1.0, ring2));
+  c = mix(c, uEdge + veil, (1.0 - exp(-max(far - 170.0, 0.0) * 0.0016)) * 0.9);
   vec2 s = gl_FragCoord.xy / uScreen - 0.5;
   c *= 1.0 - dot(s, s) * 0.34;
   gl_FragColor = vec4(c, 1.0);
@@ -671,28 +676,55 @@ void main() {
 /* Mây bông: tấm ảnh luôn quay mặt về máy quay. Sáng ở phía nắng, ngả màu trời ở phía khuất, viền mỏng thì rực lên */
 export function cloudMaterial(look, picture) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: link(look, { uCloud: look.cloud, uCloudLow: look.cloudLow, uOpacity: { value: 1 }, uMap: { value: picture } }),
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,      // đám lật gương không bị coi là mặt sau
+    uniforms: link(look, { uCloud: look.cloud, uCloudLow: look.cloudLow, uEdge: look.edge, uOpacity: { value: 1 }, uMap: { value: picture } }),
     vertexShader: `
-uniform vec3 uSunDir; varying vec2 vMapUv; varying vec3 vSun;
+uniform vec3 uSunDir; varying vec2 vMapUv; varying vec3 vSun; varying float vLat, vXa;
 void main() {
-  vMapUv = uv;
+  vLat = modelMatrix[0].x < 0.0 ? -1.0 : 1.0;      // bề ngang âm: lật gương, một dáng thành hai
+  vMapUv = vec2(0.5 + (uv.x - 0.5) * vLat, uv.y);
   vSun = normalize((viewMatrix * vec4(uSunDir, 0.0)).xyz);
   vec4 P = viewMatrix * vec4(modelMatrix[3].xyz, 1.0);
-  P.xy += position.xy * length(modelMatrix[0].xyz);
+  P.xy += position.xy * vec2(abs(modelMatrix[0].x), modelMatrix[1].y);
+  vXa = max(0.0, 0.8 - 0.8 * exp((P.z + 16.0) * 0.0042));      // mây sát chân trời nhạt dần vào sương
   gl_Position = projectionMatrix * P;
 }`,
     fragmentShader: `
-uniform sampler2D uMap; uniform vec3 uCloud, uCloudLow, uRim; uniform float uOpacity;
-varying vec2 vMapUv; varying vec3 vSun;
+uniform sampler2D uMap; uniform vec3 uCloud, uCloudLow, uRim, uEdge; uniform float uOpacity;
+varying vec2 vMapUv; varying vec3 vSun; varying float vLat, vXa;
 void main() {
   vec4 t = texture2D(uMap, vMapUv);
   vec2 tilt = t.rg * 2.0 - 1.0;
+  tilt.x *= vLat;
   vec3 N = vec3(tilt, sqrt(max(0.04, 1.0 - dot(tilt, tilt))));
-  float facing = dot(N, vSun), lit = smoothstep(-0.55, 1.05, facing * 0.7 + N.y * 0.42 + 0.24) * mix(0.44, 1.0, t.b);
+  float facing = dot(N, vSun), lit = smoothstep(-0.5, 1.0, facing * 0.78 + N.y * 0.46 + 0.1) * mix(0.34, 1.0, t.b);
   vec3 c = mix(uCloudLow, uCloud, lit);
-  c += uRim * (1.0 - N.z) * smoothstep(0.0, 0.8, facing) * 0.3 * t.b;
+  c += uRim * (1.0 - N.z) * smoothstep(0.0, 0.8, facing) * 0.34 * t.b;
+  c = mix(c, uEdge + 0.1 * uCloud, vXa);
   gl_FragColor = vec4(c, t.a * uOpacity);
+  ${TAIL_F}
+}`,
+  });
+}
+
+/* Bóng mây trên mặt biển: chính dáng đám mây ấy, nhoè hẳn đi, nằm bẹt trên nước */
+export function cloudShadowMaterial(look, picture) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: link(look, { uDeep: look.far, uMap: { value: picture } }),
+    vertexShader: `
+varying vec2 vMapUv;
+void main() { vMapUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+uniform sampler2D uMap; uniform vec3 uDeep; uniform float uShade;
+varying vec2 vMapUv;
+void main() {
+  vec2 p = (vMapUv - 0.5) * 1.35 + 0.5;
+  float a = textureLod(uMap, p, 4.0).a * 0.36;
+  a += (textureLod(uMap, p + vec2(0.07, 0.03), 4.0).a + textureLod(uMap, p - vec2(0.07, 0.03), 4.0).a) * 0.18;
+  a += (textureLod(uMap, p + vec2(-0.03, 0.1), 4.0).a + textureLod(uMap, p - vec2(-0.03, 0.1), 4.0).a) * 0.14;
+  vec2 q = abs(vMapUv * 2.0 - 1.0);
+  gl_FragColor = vec4(uDeep * vec3(0.1, 0.2, 0.44), a * smoothstep(1.0, 0.7, max(q.x, q.y)) * 0.6 * uShade);
   ${TAIL_F}
 }`,
   });
