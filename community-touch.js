@@ -18,7 +18,7 @@
   <p>Bài xuất hiện trên Bảng ký ức chung. Chỉ viết nội dung bạn muốn chia sẻ với mọi người.</p>
   <form id="community-touch-form" class="note-form community-touch-form" data-touch-id="${touchId}">
     <label for="community-touch-author">Tên hiển thị hoặc biệt danh (không bắt buộc)</label>
-    <input id="community-touch-author" name="author" type="text" maxlength="34" autocomplete="off" placeholder="Nhập tên hiển thị hoặc để trống nếu muốn ẩn danh">
+    <input id="community-touch-author" name="author" type="text" maxlength="34" autocomplete="off" placeholder="Để trống nếu muốn ẩn danh">
     <label for="community-touch-message">Cảm nhận của bạn</label>
     <textarea id="community-touch-message" name="message" rows="4" minlength="10" maxlength="580" required placeholder="Một điều đã học, một cảm nhận, một câu hỏi…"></textarea>
     <label class="community-accept" for="community-touch-consent"><input id="community-touch-consent" type="checkbox" required><span>Tôi đồng ý công khai cảm nhận và tên hiển thị nếu tôi đã điền.</span></label>

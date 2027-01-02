@@ -79,7 +79,7 @@ function showStampAward(id, newlyEarned = false) {
   const total = points.filter(point => state.stamps[point.id]).length;
   const animate = newlyEarned && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const received = Boolean(state.stamps[id]);
-  container.innerHTML = `<div class="stamp-award-dau">${badgeMedal(id, received)}<strong>${received ? 'Đã nhận' : 'Chưa nhận'} huy hiệu Chạm ${two(id)}</strong></div>
+  container.innerHTML = `<div class="stamp-award-dau">${badgeMedal(id, received)}<strong>${received ? 'Đã nhận' : 'Chưa nhận'} huy hiệu Chạm&nbsp;${two(id)}</strong></div>
     ${received ? '' : '<p>Hãy mở đủ 8 bước rồi quay lại bước này để nhận huy hiệu.</p>'}
     <div class="stamp-award-slots">${points.map(point => `<span class="stamp-award-slot ${state.stamps[point.id] ? 'done' : ''}" role="img" aria-label="Chạm ${two(point.id)}${state.stamps[point.id] ? ', đã nhận huy hiệu' : ''}"><span aria-hidden="true" style="font-size:1.6rem;opacity:${state.stamps[point.id] ? 1 : 0.7}">${badgeSymbol(point.id)}</span>${state.stamps[point.id] ? `<b class="${point.id === id && animate ? 'stamp-imprint' : ''}">${icon('check')}</b>` : ''}</span>`).join('')}</div>
     <p>Hộ chiếu ký ức · <b id="stamp-award-count">${animate ? total - 1 : total}/5</b></p>
@@ -198,13 +198,13 @@ function visibleStepMarkup(point) {
   if (!title) return markup;
   const headings = [...content.querySelectorAll('h3, h4')].filter(heading => {
     if (point.id === 2) return heading !== title &&
-      (heading.matches('h3') || /^[a-d]\. /i.test(heading.textContent));
+      (heading.matches('h3') || /^[a-d]\.\s/i.test(heading.textContent));
     return heading.classList.contains('history-section-heading');
   });
   const links = headings.map((heading, index) => {
     heading.id ||= `discovery-${point.id}-${index}`;
     heading.tabIndex = -1;
-    const label = heading.textContent.trim().replace(/^[a-d]\. /i, '');
+    const label = heading.textContent.trim().replace(/^[a-d]\.\s/i, '');
     return `<button type="button" data-station-jump="${heading.id}">${esc(label)}</button>`;
   });
   title.insertAdjacentHTML('afterend', `<nav class="station-reading-index" aria-label="Mục lục Khám phá">${links.join('')}</nav>`);
@@ -218,7 +218,7 @@ experienceContent.addEventListener('click', event => {
   const target = document.getElementById(button.dataset.stationJump);
   if (!target || !experienceContent.contains(target)) return;
   target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: 'start' });
+  target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
 
 function renderExperience(focus = false) {
@@ -231,7 +231,7 @@ function renderExperience(focus = false) {
       <button class="icon-btn station-close" data-action="close" aria-label="Đóng điểm chạm">${icon('close')}</button>
     </div>
     <div class="experience-head" data-point="${point.id}">
-      <img src="${embeddedImages[point.image]}" decoding="async" alt="Ảnh Cửa Việt hiện tại minh họa chủ đề">
+      <img src="${point.cover || embeddedImages[point.image]}" decoding="async" alt="Ảnh Cửa Việt hiện tại minh họa chủ đề">
       <p class="eyebrow">CHẠM ${two(point.id)}</p>
       <h2 id="experience-title">${point.title}</h2>
     </div>
@@ -333,38 +333,14 @@ function masterBadge(count) {
     <div><strong>Người am hiểu Cửa Việt</strong><p>${earned ? 'Đã mở khóa huy hiệu đặc biệt!' : 'Huy hiệu thứ 6 mở khóa khi bạn hoàn thành cả 5 Chạm.'}</p></div>
   </div>`;
 }
-function passportMarkup(){const count=points.filter(p=>state.stamps[p.id]).length;const notes=points.filter(p=>state.notes[p.id]);return `<p>Hộ chiếu hiển thị huy hiệu và các cảm nhận riêng đã lưu trước đây. Để chia sẻ trên Bảng ký ức chung, điền biểu mẫu ở Bước 7 và tích đồng ý. Hãy bỏ thông tin nhận diện trong nội dung trước khi đăng.</p><div class="passport-stats"><div><b>${two(count)}<span> / 05 HUY HIỆU</span></b><div class="progress-track" role="progressbar" aria-label="Số điểm chạm đã hoàn thành" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="5"><div style="width:${count/5*100}%"></div></div></div><span>${count===5?'Hành trình trọn vẹn!':count?'Hành trình đang tiếp nối':'Bắt đầu từ một điểm chạm'}</span></div><div class="passport-stamps">${points.map(p=>`<button class="passport-stamp ${state.stamps[p.id]?'done':''}" data-action="open-point" data-id="${p.id}" aria-label="${p.title}, ${state.stamps[p.id]?'đã nhận huy hiệu':'chưa nhận huy hiệu'}">${badgeMedal(p.id, Boolean(state.stamps[p.id]))}<small>${p.title}</small></button>`).join('')}</div>${masterBadge(count)}<p>Hoàn thành 8 bước của mỗi Chạm để nhận 1 huy hiệu. Tiến trình lưu trên trình duyệt này.</p><button class="btn btn-primary" data-action="continue">${count===5?'Khám phá lại':'Tiếp tục hành trình'} ${icon('arrow')}</button>${count===5?'<button class="btn btn-primary" data-action="certificate">'+icon('download')+' Tải giấy ghi nhận 5 Chạm (.svg)</button>':''}<button class="btn btn-outline" data-action="download">${icon('download')} Tải nhật ký (.txt)</button><h3>Cảm nhận đã lưu <small>(${notes.length})</small></h3>${notes.length?notes.map(p=>`<div class="journal-item"><strong>CHẠM ${two(p.id)} · ${p.title}</strong><p>${esc(state.notes[p.id].text)}</p><small>${dateLabel(state.notes[p.id].at)}</small></div>`).join(''):'<p>Chưa có ghi chép riêng đã lưu trước đây. Bạn có thể chia sẻ cảm nhận ở Bước 7.</p>'}`;}
+function passportMarkup(){const count=points.filter(p=>state.stamps[p.id]).length;const notes=points.filter(p=>state.notes[p.id]);return `<p>Hộ chiếu hiển thị huy hiệu và các cảm nhận riêng đã lưu trước đây. Để chia sẻ trên Bảng ký ức chung, điền biểu mẫu ở Bước 7 và tích đồng ý. Hãy bỏ thông tin nhận diện trong nội dung trước khi đăng.</p><div class="passport-stats"><div><b>${two(count)}<span> / 05 HUY HIỆU</span></b><div class="progress-track" role="progressbar" aria-label="Số điểm chạm đã hoàn thành" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="5"><div style="width:${count/5*100}%"></div></div></div><span>${count===5?'Hành trình trọn vẹn!':count?'Hành trình đang tiếp nối':'Bắt đầu từ một điểm chạm'}</span></div><div class="passport-stamps">${points.map(p=>`<button class="passport-stamp ${state.stamps[p.id]?'done':''}" data-action="open-point" data-id="${p.id}" aria-label="${p.title}, ${state.stamps[p.id]?'đã nhận huy hiệu':'chưa nhận huy hiệu'}">${badgeMedal(p.id, Boolean(state.stamps[p.id]))}<small>${p.title}</small></button>`).join('')}</div>${masterBadge(count)}<p>Hoàn thành 8 bước của mỗi Chạm để nhận 1 huy hiệu. Tiến trình lưu trên trình duyệt này.</p><button class="btn btn-primary" data-action="continue">${count===5?'Khám phá lại':'Tiếp tục hành trình'} ${icon('arrow')}</button>${count===5?'<button class="btn btn-primary" data-action="certificate">'+icon('download')+' Tải giấy ghi nhận (.jpg)</button>':''}<button class="btn btn-outline" data-action="download">${icon('download')} Tải nhật ký (.txt)</button><h3>Cảm nhận đã lưu <small>(${notes.length})</small></h3>${notes.length?notes.map(p=>`<div class="journal-item"><strong>CHẠM ${two(p.id)} · ${p.title}</strong><p>${esc(state.notes[p.id].text)}</p><small>${dateLabel(state.notes[p.id].at)}</small></div>`).join(''):'<p>Chưa có ghi chép riêng đã lưu trước đây. Bạn có thể chia sẻ cảm nhận ở Bước 7.</p>'}`;}
 function dateLabel(date){const d=new Date(date);return Number.isNaN(d.getTime())?'':d.toLocaleString('vi-VN');}
 function openPassport(){if(experience.open)experience.close();showUtility('Hộ chiếu ký ức của bạn',passportMarkup());}
 function downloadJournal(){const count=points.filter(p=>state.stamps[p.id]).length;let text='CHẠM CỬA VIỆT — NHẬT KÝ HÀNH TRÌNH\n'+new Date().toLocaleString('vi-VN')+'\n\nĐã sưu tập '+count+'/5 huy hiệu.\n\n';for(const p of points){text+=`CHẠM ${two(p.id)}: ${p.title}\nTuyến: ${routes[p.route].title}\nTrạng thái: ${state.stamps[p.id]?'Đã nhận huy hiệu':'Chưa nhận huy hiệu'}\n`;if(state.notes[p.id])text+='Cảm nhận: '+state.notes[p.id].text+'\nLưu lúc: '+dateLabel(state.notes[p.id].at)+'\n';text+='\n';}text+='Ghi chép cá nhân lưu trên thiết bị, không phải dữ liệu khảo sát đã gửi cho nhà trường.\n';const url=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Nhat-ky-Cham-Cua-Viet.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Nhật ký đã được chuẩn bị để tải về.');}
-function downloadCertificate(){
-  const completed=points.filter(p=>state.stamps[p.id]).length;
-  if(completed!==5){toast('Hãy hoàn thành đủ 5 Chạm để nhận giấy ghi nhận.');return;}
-  const issued=new Date().toLocaleDateString('vi-VN');
-  const svg=[
-    "<?xml version='1.0' encoding='UTF-8'?>",
-    "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='850' viewBox='0 0 1200 850' role='img' aria-label='Giấy ghi nhận hoàn thành hành trình 5 Chạm Cửa Việt'>",
-    "<rect width='1200' height='850' fill='#f2faff'/>",
-    "<rect x='34' y='34' width='1132' height='782' rx='22' fill='none' stroke='#0a55a5' stroke-width='6'/>",
-    "<rect x='51' y='51' width='1098' height='748' rx='14' fill='none' stroke='#6cc8f7' stroke-width='2'/>",
-    "<path d='M145 135 Q270 83 395 135 T645 135 T895 135 T1145 135' stroke='#2fa4ee' stroke-width='5' fill='none' opacity='.7'/>",
-    "<text x='600' y='202' text-anchor='middle' fill='#0a55a5' font-family='Arial, sans-serif' font-size='28' font-weight='bold' letter-spacing='7'>CHẠM CỬA VIỆT</text>",
-    "<text x='600' y='292' text-anchor='middle' fill='#0b1a44' font-family='Georgia, serif' font-size='66' font-weight='bold'>GIẤY GHI NHẬN</text>",
-    "<text x='600' y='348' text-anchor='middle' fill='#2f5f8c' font-family='Arial, sans-serif' font-size='25'>HOÀN THÀNH HÀNH TRÌNH KHÁM PHÁ</text>",
-    "<text x='600' y='427' text-anchor='middle' fill='#0a55a5' font-family='Georgia, serif' font-size='56' font-weight='bold'>5 ĐIỂM CHẠM CỬA VIỆT</text>",
-    "<text x='600' y='501' text-anchor='middle' fill='#1d3c66' font-family='Arial, sans-serif' font-size='28'>Bạn đã sưu tập đủ 5 huy hiệu</text>",
-    "<text x='600' y='549' text-anchor='middle' fill='#1d3c66' font-family='Arial, sans-serif' font-size='24'>qua các hoạt động tìm hiểu lịch sử, văn hóa và con người Cửa Việt.</text>",
-    "<line x1='280' y1='634' x2='920' y2='634' stroke='#9dbfe0' stroke-width='2'/>",
-    "<text x='600' y='620' text-anchor='middle' fill='#3f648c' font-family='Arial, sans-serif' font-size='23'>Người trải nghiệm (tự ghi tên)</text>",
-    "<text x='600' y='696' text-anchor='middle' fill='#4a6a8c' font-family='Arial, sans-serif' font-size='20'>Ngày tạo: "+issued+"</text>",
-    "<text x='600' y='757' text-anchor='middle' fill='#56749a' font-family='Arial, sans-serif' font-size='17'>Ghi nhận trải nghiệm cá nhân trên thiết bị · Không phải chứng chỉ học tập chính thức</text>",
-    "</svg>"
-  ].join('');
-  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='Ghi-nhan-5-Cham-Cua-Viet.svg';
-  document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast('Đã chuẩn bị giấy ghi nhận hoàn thành 5 Chạm.');
+async function downloadCertificate(){
+  if(points.some(p=>!state.stamps[p.id])){toast('Hãy hoàn thành đủ 5 Chạm để nhận giấy ghi nhận.');return;}
+  try{await (await import('./ho-chieu.js?v=6')).saveCertificate();toast('Đã tải giấy ghi nhận về máy.');}
+  catch{toast('Chưa dựng được giấy ghi nhận. Bạn tải lại trang rồi thử lại.');}
 }
 function showSources(){showUtility('Tư liệu tạo nên hành trình',`<p>CHẠM CỬA VIỆT là không gian trải nghiệm tương tác, kết nối người xem với lịch sử, văn hóa và con người vùng cửa biển qua hình ảnh, câu chuyện cùng các hoạt động khám phá.</p><h3>Năm điểm chạm – năm câu chuyện</h3><p>Hành trình đưa bạn từ không gian cửa biển đến dấu ấn lịch sử, lời kể của người dân, bản sắc làng biển và những sáng tạo của thế hệ trẻ. Hình ảnh được giới thiệu cùng chú thích, thông tin nguồn đã có; chi tiết chưa được xác minh sẽ không tự suy đoán.</p><h3>Nguồn tham khảo và hình ảnh</h3><p><a href="nguon-anh.html" target="_blank" rel="noopener noreferrer">Mở bảng đối chiếu từng ảnh theo điểm chạm</a></p><ul><li><a href="${sourceUrls.coast}" target="_blank" rel="noopener noreferrer">Báo Nông nghiệp và Môi trường — Cửa Việt, biển xanh, cát trắng, nắng vàng</a></li><li><a href="${sourceUrls.fishing}" target="_blank" rel="noopener noreferrer">XANH EWEC — Một sớm mai hối hả ở cảng cá lớn nhất Quảng Trị</a></li><li><a href="${sourceUrls.boats}" target="_blank" rel="noopener noreferrer">VOV — Ngư dân Quảng Trị và cửa biển Cửa Việt</a></li><li><a href="${sourceUrls.harbor}" target="_blank" rel="noopener noreferrer">Báo Đầu tư — Quảng Trị có thêm 3 cảng biển được áp dụng thị thực điện tử (<span style="white-space:nowrap">e&#8209;visa</span>)</a></li><li><a href="https://www.youtube.com/watch?v=dxXMQmYV5es" target="_blank" rel="noopener noreferrer">Báo và Phát thanh, Truyền hình Quảng Trị — Một thoáng quê hương: Biển Cửa Việt (video trên YouTube, 1:52)</a></li></ul><h3>Phạm vi trải nghiệm</h3><p>Mỗi điểm chạm gắn với một địa điểm có thật ở Cửa Việt (toạ độ ghi ở Bước 1 và hiện trên Bản đồ thật); sa bàn 3D chỉ mang tính minh họa. Hình ảnh ngày nay góp phần minh họa bối cảnh, không thay thế tư liệu lịch sử. Chạm 01–02 giới thiệu hình ảnh về Cửa Việt năm 1967 và dấu mốc tháng 1/1973 bên cạnh cảnh quan hiện nay. Những cặp ảnh này không nhất thiết được chụp tại cùng vị trí hoặc góc máy. Chạm 03–05 mở rộng trải nghiệm qua lời kể, đời sống văn hóa và hoạt động sáng tạo.</p><h3>Phỏng vấn do nhóm dự án thực hiện</h3><ul><li>Chạm 01 · Bước 4 — ông Võ Linh Quyền</li><li>Chạm 02 · Bước 4 — mệ Trần Thị Lành (bí danh Trần Thị Quyền)</li><li>Chạm 03 · Bước 4 — ông Võ Văn Dũng</li><li>Chạm 03 · Bước 5, mục a — ông Võ Linh Quyền</li><li>Chạm 03 · Bước 5, mục d (ký ức văn hóa) — hò mái nhì, mái đẩy do ông Vũ Mạnh Thi thể hiện</li><li>Chạm 04 · Bước 4 — bác Bùi Đình Chiến</li><li>Chạm 05 · Bước 4 — bạn Phan Thị Diệu Mơ, học sinh lớp 12A2</li></ul><p>Video phỏng vấn được đặt ở bước Nghe người thật kể của mỗi chạm; Chạm 03 có thêm hai video trong bước Khám phá. Tư liệu video về trận Cửa Việt năm 1973 nằm ở bước Khám phá của Chạm 02. Dấu hộ chiếu là tiến trình học tập cá nhân; website thống kê thao tác ẩn danh và có tùy chọn tắt trong mục Quyền riêng tư; không thu nội dung ghi chép hay câu trả lời tự luận.</p>`);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const id=Number(b.dataset.id);switch(b.dataset.action){
@@ -1188,7 +1164,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='interview-file')return;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;
  if(b.dataset.action==='bank-answer'){const kind=b.dataset.kind,key=currentPoint+'-'+kind;const qs=questionBanks[currentPoint][kind];bankAnswers[key]||={};bankAnswers[key][Number(b.dataset.q)]=Number(b.dataset.value);const pos=experience.scrollTop;renderExperience();experience.scrollTop=pos;}
  if(b.dataset.action==='quiz-reset'){delete bankAnswers[currentPoint+'-'+b.dataset.kind];renderExperience();}
- if(b.dataset.action==='gallery')showUtility('Một khung hình Cửa Việt',`<img class="full-photo" src="${b.dataset.key==='past'?chamOneOriginal:docAssets[b.dataset.key]}" alt="${esc(b.dataset.caption)}"><p>${esc(b.dataset.caption)}</p>`);
+ if(b.dataset.action==='gallery'&&!window.xemAnh?.(b,el=>el.dataset.key==='past'?chamOneOriginal:docAssets[el.dataset.key]))showUtility('Một khung hình Cửa Việt',`<img class="full-photo" src="${b.dataset.key==='past'?chamOneOriginal:docAssets[b.dataset.key]}" alt="${esc(b.dataset.caption)}"><p>${esc(b.dataset.caption)}</p>`);
  if(b.dataset.action==='project'){openPoint(5);currentStep=6;renderExperience();const field=$('#community-touch-message');if(field){if(!field.value)field.value=b.dataset.type+'\n\n';field.focus();}}
 });
 
@@ -1296,6 +1272,7 @@ const chamOneToday='assets/cham-1-toan-canh-cua-viet.webp';
 embeddedImages.chamOneToday=chamOneToday;points.find(p=>p.id===1).image="chamOneToday";
 refresh();
 embeddedImages.station1="assets/cham-1-toan-canh-cua-viet.webp";points.find(p=>p.id===1).image='station1';
+points.find(p=>p.id===1).cover='assets/hero/dong-song-mo.webp?v=2'; // vẫn tấm ảnh ấy, bản đã làm tươi màu nước
 embeddedImages.station2="assets/bao-chi/dai-chien-thang-ton-tao-baolaichau.webp";points.find(p=>p.id===2).image='station2';
 embeddedImages.station3="assets/toan-canh-cua-viet.webp";points.find(p=>p.id===3).image='station3';
 embeddedImages.station4="assets/nhip-song-ben-ca.webp";points.find(p=>p.id===4).image='station4';

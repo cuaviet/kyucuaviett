@@ -798,6 +798,24 @@ html.world-3d .map-canvas.is-touring :is(.world-map-tools, .map-mode) { display:
 /* Cuốn sổ đặt trên một phiến kính sáng, ánh nước loang dưới chân */
 #passport .passport-art { border-radius: calc(var(--bo-to) - var(--le)); background: radial-gradient(70% 62% at 50% 58%, rgb(150 240 255 / .5), rgb(60 170 255 / .16) 58%, transparent 78%), var(--o-mat); box-shadow: var(--o-vien); }
 #passport .orbit { display: none; }
+/* Tấm giấy ghi nhận ló ra sau cuốn sổ: phần thưởng khi đi đủ năm Chạm */
+#passport .giay-mau {
+  position: absolute;
+  z-index: 0;
+  left: 9.5%;
+  top: 50%;
+  width: auto;
+  max-width: none;
+  height: 78%;
+  aspect-ratio: 595 / 840;
+  border-radius: clamp(10px, .95vw, 22px);
+  translate: 0 -50%;
+  rotate: -9deg;
+  box-shadow: 0 0 0 1px rgb(226 248 255 / .5), 0 30px 46px -18px rgb(1 10 54 / .92);
+  transition: translate .6s cubic-bezier(.2, .9, .25, 1), rotate .6s cubic-bezier(.2, .9, .25, 1);
+}
+#passport .passport-art > :is(.so-3d, .passport-book) { translate: 13% 0; }
+@media (hover: hover) { html.co-hieu-ung #passport .passport-banner:hover .giay-mau { translate: -4% -53%; rotate: -12deg; } }
 #passport .passport-book, #passport .so-3d .passport-book {
   color: #c9f6ff;
   border-color: #0a2c72;

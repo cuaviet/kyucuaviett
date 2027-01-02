@@ -2,6 +2,7 @@
  * Một cuốn sổ mở hai trang: trang tên với hoa văn vòng nước vẽ từ tên người đi, và trang đóng dấu của năm Chạm.
  * Tên, ngày mở sổ và ngày đóng dấu chỉ lưu trên trình duyệt này. Dấu nhận trước khi có sổ thì không ghi ngày.
  * Bản in: một tờ A4 ngang in hai mặt, gấp đôi là thành cuốn sổ nhỏ; đủ năm dấu thì kèm giấy ghi nhận.
+ * Đủ năm dấu còn có một tấm giấy ghi nhận dạng ảnh (giay-ghi-nhan.js), dựng ngay trên máy và đổi theo tên đang gõ.
  */
 import { escapeHTML as esc, icon, openStage, passportBook, printPage, style } from './man-lon.js?v=3';
 
@@ -91,7 +92,7 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" aria-hi
   <feDisplacementMap in="muc" in2="lem" scale="1.8"/></filter></svg>`);
 
 /* ---------- Hoa văn vòng nước: mỗi Chạm một vòng, số cánh và độ xoắn tính từ tên ---------- */
-function waterRings(name) {
+function waterRings(name, fine = 1) { // fine: số điểm vẽ nhiều gấp mấy lần, dùng khi phóng to
   let seed = 2166136261;
   for (const letter of name.trim().toLowerCase() || 'cửa việt') seed = Math.imul(seed ^ letter.codePointAt(0), 16777619);
   const random = () => {
@@ -106,10 +107,10 @@ function waterRings(name) {
     if (!state.stamps[point.id]) return `<circle r="${middle}" fill="none" stroke="#4a6d9c" stroke-width=".7" stroke-dasharray="2.5 3.5"/>`;
     let d = '';
     for (let strand = 0; strand < 6; strand++) {
-      for (let k = 0, count = lobes * 12; k < count; k++) {
+      for (let k = 0, count = lobes * 12 * fine; k < count; k++) {
         const angle = k / count * Math.PI * 2, w = lobes * angle + strand / 3 * Math.PI;
         const r = middle + swing * (Math.sin(w) + twist * Math.sin(2 * w + turn));
-        d += `${k ? 'L' : 'M'}${(r * Math.cos(angle)).toFixed(1)} ${(r * Math.sin(angle)).toFixed(1)}`;
+        d += `${k ? 'L' : 'M'}${(r * Math.cos(angle)).toFixed(fine)} ${(r * Math.sin(angle)).toFixed(fine)}`;
       }
       d += 'z';
     }
@@ -162,6 +163,95 @@ function stampPage(book, forPrint) {
     <div class="hc-giap-lai ${complete ? 'hc-co-dau' : 'hc-cho-dau'}" data-dau="6" role="img" aria-label="${complete ? 'Dấu giáp lai: Người am hiểu Cửa Việt' : 'Chỗ cho dấu giáp lai, đóng khi đủ 5 huy hiệu'}">${complete ? seal(6) : `${slot(6)}<svg class="hc-sao" viewBox="0 0 200 200" aria-hidden="true"><path d="${star(100, 101, 34)}" ${drawn} stroke-width="2"/></svg>`}</div>`;
 }
 
+/* ---------- Giấy ghi nhận dạng ảnh: chỉ dựng khi đã đủ năm dấu ---------- */
+const CARD = 'Giay-ghi-nhan-Cham-Cua-Viet.jpg';
+let painter;
+const certificate = () => painter ??= import('./giay-ghi-nhan.js?v=1').then(({ prepare }) => prepare({
+  ink: document.getElementById('hc-muc').outerHTML,
+  seals: Object.keys(SEALS).map(id => ({ color: INK[id], art: `<g ${drawn} stroke-width="4.5">${SEALS[id].edge}</g>${SEALS[id].art(day(passportBook().dates[id], '.'))}` })),
+})).catch(error => { painter = undefined; throw error; });
+const finished = book => points.map(point => book.dates[point.id]).filter(Boolean).sort().at(-1);
+function certificateWords(book) {
+  const last = finished(book), rows = document.createElement('div');
+  rows.innerHTML = ['Giấy ghi nhận', 'Hành trình năm Chạm Cửa Việt của', last ? `Hoàn thành ngày ${day(last)}` : 'Đã hoàn thành cả năm Chạm',
+    'Ghi nhận trải nghiệm cá nhân trên chamcuaviet.site, không phải chứng chỉ học tập chính thức.'].map(text => `<p>${text}</p>`).join('');
+  window.dichTrang?.(rows);
+  const [title, lead, date, note] = [...rows.children].map(row => row.textContent);
+  return { title, lead, date, note, name: book.name, rings: [...waterRings(book.name, 3).matchAll(/data-vong="\d" d="([^"]+)"/g)].map(([, ring]) => ring) };
+}
+async function certificateFile() {
+  const draw = await certificate(), canvas = document.createElement('canvas');
+  draw(canvas, 1, certificateWords(passportBook()), false);
+  const photo = await new Promise(done => canvas.toBlob(done, 'image/jpeg', .93));
+  canvas.width = canvas.height = 0; // trả bộ nhớ ngay cho điện thoại yếu
+  return new File([photo], CARD, { type: 'image/jpeg' });
+}
+export async function saveCertificate() {
+  const url = URL.createObjectURL(await certificateFile()), link = document.createElement('a');
+  link.href = url;
+  link.download = CARD;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+// Nút chia sẻ chỉ hiện trên máy cảm ứng có bảng chia sẻ nhận được ảnh (Zalo, Messenger…)
+const canShare = () => {
+  try { return matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [new File(['0'], CARD, { type: 'image/jpeg' })] }); } catch { return false; }
+};
+const certificateSection = book => `<section class="hc-giay" aria-labelledby="hc-giay-ten">
+    <div class="hc-giay-khung"><div class="hc-giay-to"><canvas width="850" height="1200" role="img" aria-label="Giấy ghi nhận"></canvas></div></div>
+    <div class="hc-giay-chu">
+      <h3 id="hc-giay-ten" tabindex="-1">Giấy ghi nhận của bạn</h3>
+      <p>Bạn đã đi hết năm Chạm. Tấm giấy mang đủ năm con dấu trong hộ chiếu, còn vòng nước trên mặt kính vẽ từ tên bạn.</p>
+      <label for="hc-o-giay">Tên trên giấy</label>
+      <input id="hc-o-giay" type="text" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc(book.name)}" placeholder="Viết tên bạn">
+      <div class="hc-giay-nut">
+        <button type="button" class="nut-chinh" data-hc="save-card">Tải giấy ghi nhận (.jpg)</button>
+        ${canShare() ? '<button type="button" class="nut-phu" data-hc="share-card">Chia sẻ</button>' : ''}
+      </div>
+      <p class="hc-giay-tin" role="status"></p>
+      <p class="hc-giay-rieng">Tấm giấy dựng ngay trên máy bạn, tên không gửi đi đâu.</p>
+    </div>
+  </section>`;
+// Vẽ bản xem trước, đổi theo tên đang gõ, nghiêng nhẹ theo con trỏ. Trả về hàm gọi lại mỗi khi tên đổi.
+function showCertificate(section, frame) {
+  const sheet = section.querySelector('.hc-giay-to'), canvas = section.querySelector('canvas'), news = section.querySelector('.hc-giay-tin');
+  let draw, waiting = 0;
+  const scale = () => Math.min(1, Math.max(.45, Math.ceil(sheet.clientWidth * Math.max(1, devicePixelRatio) * 1.25 / 17) / 100));
+  const paint = () => {
+    cancelAnimationFrame(waiting);
+    waiting = requestAnimationFrame(() => { if (draw && sheet.isConnected) draw(canvas, scale(), certificateWords(passportBook())); });
+  };
+  const near = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    near.disconnect();
+    certificate().then(ready => {
+      draw = ready;
+      paint();
+      const shown = new IntersectionObserver(seen => {
+        if (!seen.some(entry => entry.isIntersecting)) return;
+        shown.disconnect();
+        sheet.classList.add('hc-giay-hien');
+      }, { root: frame, threshold: .35 });
+      shown.observe(sheet);
+    }, () => {
+      section.classList.add('hc-giay-loi');
+      news.textContent = 'Chưa dựng được giấy ghi nhận. Bạn tải lại trang rồi thử lại.';
+    });
+  }, { root: frame, rootMargin: '500px' });
+  near.observe(section);
+  if (!calm() && matchMedia('(hover: hover)').matches) {
+    const tilt = (x, y) => { sheet.style.setProperty('--nx', x.toFixed(3)); sheet.style.setProperty('--ny', y.toFixed(3)); };
+    sheet.parentElement.addEventListener('pointermove', event => {
+      const box = sheet.parentElement.getBoundingClientRect();
+      tilt((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 1);
+    });
+    sheet.parentElement.addEventListener('pointerleave', () => tilt(0, 0));
+  }
+  return paint;
+}
+
 /* ---------- Mở sổ ---------- */
 let openedBefore = false;
 export function open({ opener } = {}) {
@@ -182,32 +272,47 @@ export function open({ opener } = {}) {
       <section class="hc-trang hc-phai" aria-label="Trang đóng dấu">${stampPage(book)}</section>
     </div>
     <div class="hc-viec">
-      <button type="button" class="nut-chinh" data-action="continue">${complete ? 'Khám phá lại' : 'Tiếp tục hành trình'}</button>
+      ${complete ? '<button type="button" class="nut-chinh" data-hc="see-card">Xem giấy ghi nhận</button>' : '<button type="button" class="nut-chinh" data-action="continue">Tiếp tục hành trình</button>'}
       <button type="button" class="nut-phu" data-hc="print">${icon('print')}<span>${complete ? 'In hộ chiếu và giấy ghi nhận' : 'In hộ chiếu'}</span></button>
-      ${complete ? '<button type="button" class="nut-phu" data-action="certificate">Tải giấy ghi nhận 5 Chạm (.svg)</button>' : ''}
       <button type="button" class="nut-phu" data-action="download">Tải nhật ký (.txt)</button>
+      ${complete ? '<button type="button" class="nut-phu" data-action="continue">Khám phá lại</button>' : ''}
       <p class="hc-tin" role="status"></p>
     </div>
+    ${complete ? certificateSection(book) : ''}
     <div class="hc-duoi">
       ${notes.length ? `<section><h3>Cảm nhận đã lưu</h3><ul>${notes.map(({ id, title }) => `<li><strong>Chạm ${id}: ${title}</strong><p translate="no">${esc(state.notes[id].text)}</p><small>${day(state.notes[id].at)}</small></li>`).join('')}</ul></section>` : ''}
       <p>Bản in một tờ A4 hai mặt, lật theo cạnh ngắn rồi gấp đôi là thành cuốn sổ nhỏ.</p>
       <p>Tên, huy hiệu và cảm nhận chỉ lưu trên trình duyệt này. Muốn chia sẻ, bạn viết ở Bước 7 của mỗi Chạm.</p>
     </div>`;
 
-  const field = frame.querySelector('#hc-o-ten'), news = frame.querySelector('.hc-tin');
-  field.addEventListener('input', () => {
-    book = passportBook(saved => { saved.name = field.value.slice(0, 40); });
-    frame.querySelector('.hc-vong').innerHTML = waterRings(book.name);
-    frame.querySelector('.hc-ma').innerHTML = machineLines(book);
-  });
-  field.addEventListener('keydown', event => { if (event.key === 'Enter') field.blur(); });
+  const fields = [...frame.querySelectorAll('#hc-o-ten, #hc-o-giay')], news = frame.querySelector('.hc-tin');
+  const card = frame.querySelector('.hc-giay'), repaint = card && showCertificate(card, frame);
+  for (const field of fields) {
+    field.addEventListener('input', () => {
+      book = passportBook(saved => { saved.name = field.value.slice(0, 40); });
+      for (const other of fields) if (other !== field) other.value = field.value;
+      frame.querySelector('.hc-vong').innerHTML = waterRings(book.name);
+      frame.querySelector('.hc-ma').innerHTML = machineLines(book);
+      repaint?.();
+    });
+    field.addEventListener('keydown', event => { if (event.key === 'Enter') field.blur(); });
+  }
+  const tell = text => { card.querySelector('.hc-giay-tin').textContent = text; };
   frame.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.hc === 'close') stage.close();
     if (button.dataset.hc === 'print') print(book);
+    if (button.dataset.hc === 'see-card') {
+      card.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: card.offsetHeight > frame.clientHeight ? 'start' : 'center' });
+      card.querySelector('h3').focus({ preventScroll: true });
+    }
+    if (button.dataset.hc === 'save-card') saveCertificate().then(() => tell('Đã tải giấy ghi nhận về máy.'), () => tell('Chưa dựng được giấy ghi nhận. Bạn tải lại trang rồi thử lại.'));
+    if (button.dataset.hc === 'share-card') certificateFile().then(file => navigator.share({ files: [file] })).catch(error => {
+      if (error.name !== 'AbortError') tell('Chưa chia sẻ được. Bạn tải ảnh về máy rồi gửi nhé.');
+    });
     // Lời báo của trang nằm dưới cuốn sổ nên không thấy được: nhắc lại ngay dưới các nút
-    if (/^(download|certificate)$/.test(button.dataset.action)) setTimeout(() => { news.textContent = document.getElementById('toast').textContent; }, 60);
+    if (button.dataset.action === 'download') setTimeout(() => { news.textContent = document.getElementById('toast').textContent; }, 60);
   });
 
   passportBook(saved => { saved.seen = [...have, ...(complete ? [6] : [])]; });
@@ -251,10 +356,9 @@ function homeQR() {
   return `<svg class="hc-qr" viewBox="0 0 25 25"><path d="${d}" fill="#0b2238" shape-rendering="crispEdges"/></svg>`;
 }
 function print(book) {
-  const name = esc(book.name.trim()), complete = earned().length === 5;
-  const last = points.map(point => book.dates[point.id]).filter(Boolean).sort().at(-1);
+  const name = esc(book.name.trim()), complete = earned().length === 5, last = finished(book);
   printPage({
-    title: 'Hộ chiếu ký ức Cửa Việt', wide: true, sheets: ['ho-chieu.css?v=5'], css: `:root{--giay-chim:${paper()}}`,
+    title: 'Hộ chiếu ký ức Cửa Việt', wide: true, sheets: ['ho-chieu.css?v=6'], css: `:root{--giay-chim:${paper()}}`,
     body: `<section class="trang hc-in-ngoai">
         <div class="hc-in-lung">${homeQR()}<p>chamcuaviet.site</p><p>Quét mã để đi tiếp năm Chạm. Đi hết 8 bước của một Chạm thì được đóng một dấu.</p></div>
         <div class="hc-in-bia"><svg viewBox="0 0 48 48"><g ${drawn} stroke-width="1.4"><circle cx="24" cy="24" r="20"/><path d="M31 15l-4.5 11.5L17 33l4.5-11.5z"/></g></svg><h1>Hộ chiếu ký ức</h1><p>Cửa Việt, Quảng Trị</p><p class="hc-in-ten">${name}</p></div>
@@ -273,11 +377,11 @@ function print(book) {
 export async function award(id, justNow) {
   const host = document.getElementById('stamp-award');
   if (!host || !state.stamps[id]) return;
-  await style('ho-chieu.css?v=5');
+  await style('ho-chieu.css?v=6');
   if (!host.isConnected) return;
   const count = earned().length;
   host.innerHTML = `<div class="hc-nhan ${justNow && !calm() ? 'hc-nhan-moi' : ''}"><div class="hc-nhan-giay">${seal(id, passportBook().dates[id])}</div>
-    <div><strong>Đã nhận huy hiệu Chạm 0${id}</strong>
-    <p>${count === 5 ? 'Bạn đã có đủ 5 huy hiệu. Mở hộ chiếu để xem dấu giáp lai và in giấy ghi nhận.' : `Dấu đã đóng vào hộ chiếu. Bạn có ${count} trên 5 huy hiệu.`}</p>
+    <div><strong>Đã nhận huy hiệu Chạm&nbsp;0${id}</strong>
+    <p>${count === 5 ? 'Bạn đã có đủ 5 huy hiệu. Mở hộ chiếu để nhận giấy ghi nhận.' : `Dấu đã đóng vào hộ chiếu. Bạn có ${count} trên 5 huy hiệu.`}</p>
     <button type="button" class="btn btn-outline" data-action="passport">Mở Hộ chiếu ký ức</button></div></div>`;
 }

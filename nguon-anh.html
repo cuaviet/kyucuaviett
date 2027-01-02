@@ -2,58 +2,105 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bảng đối chiếu ảnh · Chạm Cửa Việt</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230a4bc0'/%3E%3Cpath d='M12 27Q22 15 32 27T52 27M12 39Q22 27 32 39T52 39' fill='none' stroke='%237de8ff' stroke-width='5'/%3E%3C/svg%3E">
-<style>
-@font-face{font-family:Be;src:url(assets/be-vietnam-400.woff)}@font-face{font-family:Be;src:url(assets/be-vietnam-700.woff);font-weight:700}@font-face{font-family:'Playfair Display';src:url(assets/playfair-600.woff2) format('woff2'),url(assets/playfair-600.woff) format('woff');font-weight:600;font-display:swap}
-*{box-sizing:border-box}body{margin:0;color:#163936;background:#f5f9f7;font:16px/1.65 Be,system-ui,sans-serif}main{max-width:960px;margin:auto;padding:32px 20px 64px}h1{line-height:1.15;margin:.7em 0 .3em;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(32px,5vw,50px)}a{color:#125e55;text-underline-offset:3px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}nav a{border:1px solid #aac6ba;border-radius:20px;padding:5px 12px;text-decoration:none;background:white}nav a[aria-current]{background:#164c43;color:white}ul{padding:0;list-style:none}li{display:grid;grid-template-columns:100px 1fr;gap:15px;padding:16px 0;border-top:1px solid #ccdad4}li img{display:block;width:100px;height:76px;object-fit:contain;border-radius:6px;background:#e8eeea}li p{margin:0 0 4px}li small{display:block;font-size:.83rem;color:#42665a}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:460px){li{grid-template-columns:74px 1fr;gap:10px}li img{width:74px;height:64px}}@media print{nav,.back{display:none}main{padding:0}li{break-inside:avoid}}
-</style>
-<script defer src="photo-catalog.js?v=20261231-nang-tam"></script>
-<link rel="stylesheet" href="liquid-glass.css?v=20270101-kinh-xanh">
+<meta name="theme-color" content="#0a55a5"><meta name="referrer" content="no-referrer">
+<link rel="preload" href="assets/playfair-600.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="photo-catalog.js?v=20270102-doc-cham"></script>
   <link rel="stylesheet" href="language.css?v=20270101-kinh-xanh">
-  <script defer src="language.js?v=4"></script>
+  <link rel="stylesheet" href="trang-phu.css?v=1">
+  <link rel="stylesheet" href="xem-anh.css?v=1">
+  <script defer src="language.js?v=5"></script>
+  <script defer src="xem-anh.js?v=1"></script>
 </head><body class="glass-reference"><main>
 <div id="language-picker" class="language-side"></div>
 <a class="back" href="./">← Về Chạm Cửa Việt</a>
 <h1>Bảng đối chiếu ảnh</h1>
 <p>Chọn một điểm chạm để xem từng ảnh, đọc chú thích và mở nguồn đối chiếu. Với tư liệu phỏng vấn, dòng nguồn ghi rõ ai cung cấp bản chụp.</p>
-<nav aria-label="Lọc theo điểm chạm"><a href="#tat-ca">Tất cả</a><a href="#trang-chu">Trang chủ</a><a href="#cham-1">Chạm 1</a><a href="#cham-2">Chạm 2</a><a href="#cham-3">Chạm 3</a><a href="#cham-4">Chạm 4</a><a href="#cham-5">Chạm 5</a></nav>
-<p id="count" role="status"></p><ul id="list"></ul>
+<div class="loc-anh"><nav aria-label="Lọc theo điểm chạm"><a href="#tat-ca">Tất cả</a><a href="#trang-chu">Trang chủ</a><a href="#cham-1">Chạm 1</a><a href="#cham-2">Chạm 2</a><a href="#cham-3">Chạm 3</a><a href="#cham-4">Chạm 4</a><a href="#cham-5">Chạm 5</a></nav><p id="count" role="status"></p></div>
+<ul id="list"></ul>
 <noscript>Hãy bật JavaScript để xem và lọc bảng đối chiếu.</noscript>
+</main>
+<dialog id="utility-dialog" aria-labelledby="utility-title"><div class="utility-header"><button class="icon-btn" type="button" data-action="close" aria-label="Đóng cửa sổ"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="utility-content"></div></dialog>
 <script>
+/* Khung xem ảnh (xem-anh.js) gọi hai hàm này, giống như ở trang chính */
+const icon = () => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function showUtility(title, html) {
+  const view = document.getElementById('utility-dialog');
+  document.getElementById('utility-content').innerHTML = `<h2 id="utility-title">${title}</h2>${html}`;
+  if (!view.open) view.showModal();
+  view.scrollTop = 0;
+}
+document.getElementById('utility-dialog').addEventListener('click', event => {
+  if (event.target === event.currentTarget || event.target.closest('[data-action="close"]')) event.currentTarget.close();
+});
+
 document.addEventListener('DOMContentLoaded', function () {
   const nav = [...document.querySelectorAll('nav a')];
+  let shown = [];
   function link(href, label) {
     const a = document.createElement('a');
     a.href = href; a.textContent = label; a.target = '_blank'; a.rel = 'noopener noreferrer';
     return a;
   }
+  function creditOf(meta, tag) {
+    const credit = document.createElement(tag);
+    credit.append(meta.url ? link(meta.url, meta.label) : meta.label);
+    if (meta.license) credit.append(' · ', link(meta.license, 'CC BY-SA 4.0'));
+    return credit;
+  }
   function row(path, meta) {
     const li = document.createElement('li');
     const imageURL = meta.previewSrc || path;
     const preview = link(imageURL, 'Mở ảnh');
+    preview.className = 'khung-anh';
     preview.setAttribute('aria-label', 'Mở ảnh: ' + meta.caption);
     if (!meta.locations.includes('Chạm 3 · ảnh dự phòng')) {
       const img = document.createElement('img');
-      img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
-      img.addEventListener('error', () => preview.replaceChildren('Mở ảnh'), {once:true});
+      img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      const item = { src: imageURL, alt: meta.caption, img, link: preview, note: () => [meta.caption, creditOf(meta, 'small')] };
+      shown.push(item);
+      img.addEventListener('load', () => {
+        item.width = img.naturalWidth; item.height = img.naturalHeight;
+        // Ảnh đứng: thấy trọn bức ảnh, hai bên là chính màu của nó làm nhoè
+        if (item.height > item.width) { preview.classList.add('dung'); preview.style.setProperty('--anh', `url("${img.currentSrc}")`); }
+      }, {once:true});
+      img.addEventListener('error', () => { preview.replaceChildren('Mở ảnh'); shown = shown.filter(other => other !== item); }, {once:true});
       img.src = imageURL; preview.replaceChildren(img);
+      // Bấm ảnh thì mở ngay trong trang; giữ Ctrl/⌘ hoặc bấm chuột giữa thì vẫn mở thẻ mới
+      preview.addEventListener('click', event => {
+        const index = shown.indexOf(item);
+        if (index < 0 || !window.moXemAnh || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.moXemAnh(shown, index, 'Bảng đối chiếu ảnh');
+      });
     }
     const text = document.createElement('div'), scope = document.createElement('small');
-    const desc = document.createElement('p'), credit = document.createElement('div');
+    const desc = document.createElement('p');
     scope.textContent = meta.locations.join(' · ');
     desc.textContent = meta.caption;
-    credit.append(meta.url ? link(meta.url, meta.label) : meta.label);
-    if (meta.license) credit.append(' · ', link(meta.license, 'CC BY-SA 4.0'));
-    text.append(scope, desc, credit); li.append(preview, text); return li;
+    text.append(scope, desc, creditOf(meta, 'div')); li.append(preview, text);
+    // Chú thích dài thì thẻ rộng gấp đôi, chữ nằm cạnh ảnh: các thẻ cùng hàng đỡ trống
+    if (meta.caption.length + meta.label.length * .8 > 165) li.className = 'dai';
+    return li;
   }
   function render() {
     const selected = nav.find(a => a.hash === location.hash) || nav[0];
     nav.forEach(a => { if(a===selected) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
+    const rail = selected.parentElement;
+    rail.scrollTo({ left: selected.offsetLeft - rail.offsetLeft - (rail.clientWidth - selected.offsetWidth) / 2, behavior: 'smooth' });
     const scope = selected.hash === '#trang-chu' ? 'Trang chủ' : 'Chạm ' + selected.hash.slice(-1);
     const entries = Object.entries(photoCatalog).filter(([,m]) => m.locations && (selected === nav[0] || m.locations.some(s => s === scope || s.startsWith(scope + ' ·'))));
     entries.sort((a,b) => a[1].locations[0].localeCompare(b[1].locations[0], 'vi') || a[1].caption.localeCompare(b[1].caption,'vi'));
+    shown = [];
     document.getElementById('count').textContent = entries.length + ' mục ảnh';
     document.getElementById('list').replaceChildren(...entries.map(([path,meta]) => row(path,meta)));
   }
-  window.addEventListener('hashchange',render); render();
+  window.addEventListener('hashchange', () => {
+    render();
+    // Đang đọc giữa danh sách mà đổi điểm chạm: về đầu danh sách mới
+    const list = document.getElementById('list'), bar = document.querySelector('.loc-anh nav').getBoundingClientRect();
+    const top = list.getBoundingClientRect().top + scrollY - bar.height - 44;
+    if (scrollY > top) scrollTo({ top, behavior: 'instant' });
+  });
+  render();
 });
-</script></main></body></html>
+</script></body></html>

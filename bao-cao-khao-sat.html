@@ -5,31 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Báo cáo khảo sát — CHẠM CỬA VIỆT</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230a4bc0'/%3E%3Cpath d='M12 27Q22 15 32 27T52 27M12 39Q22 27 32 39T52 39' fill='none' stroke='%237de8ff' stroke-width='5'/%3E%3C/svg%3E">
-<style>
-:root { color-scheme:light; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:#173e40; background:#f6f8f5; }
-* { box-sizing:border-box; } body { margin:0; } main { max-width:1120px; margin:0 auto; padding:28px 18px 76px; }
-h1 { font-size:clamp(24px,4vw,40px); line-height:1.2; margin:8px 0 12px; } h2 { font-size:21px;margin:0 0 12px; }
-p { line-height:1.65; } a { color:#12605b; } .eyebrow { font-size:12px; text-transform:uppercase; font-weight:800; letter-spacing:.12em; }
-.card { background:white; border:1px solid #dce8e4; border-radius:17px; padding:22px; margin:20px 0; box-shadow:0 2px 13px #103d4009; }
-.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-.metric { border:1px solid #e3ece8; background:#f8faf8; padding:16px;border-radius:12px; }
-.metric strong { display:block; font-size:30px; } .metric small { color:#556d6e; }
-label { display:block; font-weight:700; margin:8px 0; } input[type=file],select { width:100%;padding:12px;border:1px solid #b7cbc7;border-radius:8px;font:inherit;background:white; }
-button { padding:11px 17px;border-radius:10px;background:#124f50;color:white;border:1px solid #124f50;font:inherit;font-weight:700;cursor:pointer;margin:5px 8px 5px 0; }
-button.secondary { color:#124f50; background:white; } button:disabled { opacity:.5;cursor:not-allowed; }
-small,.muted { color:#607675; } .note { border-left:3px solid #bd9560;padding:8px 14px;background:#fff9ef;border-radius:4px; }
-.status { min-height:24px; } .question { margin-top:18px; padding:18px; border:1px solid #dce8e4; border-radius:12px;background:#fff; }
-.question h3 { margin:0 0 7px;font-size:18px;line-height:1.4; } table { border-collapse:collapse;width:100%;font-size:14px; }
-th,td { border-bottom:1px solid #e4eae6;padding:9px 7px;text-align:left;vertical-align:middle; } td:not(:first-child),th:not(:first-child){text-align:right;}
-td:first-child { overflow-wrap:anywhere; max-width:370px; } .barbox { display:block;width:110px;max-width:100%;padding-top:5px; } .bar { height:6px;border-radius:5px;margin:3px 0; }
-.bar.pre { background:#b8a17b; }.bar.post { background:#226c68; }
-.legend { display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0; } .dot { width:10px;height:10px;display:inline-block;border-radius:50%; }
-kbd {background:#e8efed;padding:1px 5px;border-radius:4px}
-footer { margin-top:36px;color:#607675;font-size:13px; }
-@media(max-width:640px){ .grid,.metrics{grid-template-columns:1fr;} .card{padding:14px;} table{font-size:12px;} td,th{padding:8px 4px;} .barbox{display:none;} }
-@media print { .controls,button,footer{display:none!important;} body{background:white;} .card,.question{break-inside:avoid;box-shadow:none;} }
-</style>
-<link rel="stylesheet" href="liquid-glass.css?v=20270101-kinh-xanh">
+<meta name="theme-color" content="#0a55a5">
+
+<link rel="stylesheet" href="trang-phu.css?v=1">
 </head>
 <body class="glass-report">
 <main>
@@ -64,7 +42,7 @@ footer { margin-top:36px;color:#607675;font-size:13px; }
 const $ = id => document.getElementById(id);
 let pre = null, post = null, reportRows = [], originalCounts = [];
 const skip = /^(timestamp|dau thoi gian|thoi gian|email|email address|ho va ten|ho ten|ten hoc sinh|full name|name|lop|class|so dien thoai|sdt|phone|student id|ma hoc sinh|dia chi|address)$/;
-const normalize = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const normalize = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const safeField = s => {const t=String(s==null?'':s);const value=/^[=+\-@\t\r]/.test(t)?"'"+t:t;return '"'+value.replace(/"/g,'""')+'"';};
 function parseCSV(source) {
   const text=source.replace(/^\uFEFF/,'');
@@ -128,6 +106,20 @@ function element(tag,text,cls){
  if(cls)el.className=cls;
  return el;
 }
+// Thang đo quen thuộc (1–5, "không đồng ý" tới "hoàn toàn đồng ý"…) hiện theo đúng thứ tự; phương án khác giữ thứ tự trong tệp
+const scales=[
+ ['hoan toan khong dong y','rat khong dong y','khong dong y','khong chac','phan van','trung lap','binh thuong','dong y mot phan','dong y','rat dong y','hoan toan dong y'],
+ ['hoan toan khong quan tam','khong quan tam','it quan tam','binh thuong','kha quan tam','quan tam','rat quan tam'],
+ ['chua bao gio','khong bao gio','hiem khi','thinh thoang','thuong xuyen','rat thuong xuyen','luon luon'],
+ ['hoan toan khong biet','khong biet','chua biet','biet rat it','biet it','biet mot chut','biet mot phan','biet','biet kha ro','biet ro','biet rat ro'],
+ ['rat thap','thap','trung binh','kha','cao','tot','rat cao','rat tot']
+];
+function inScaleOrder(keys){
+ const plain=keys.map(normalize);
+ if(plain.every(k=>/^\d+$/.test(k)))return [...keys].sort((x,y)=>Number(normalize(x))-Number(normalize(y)));
+ const scale=scales.find(list=>plain.every(k=>list.includes(k)));
+ return scale?[...keys].sort((x,y)=>scale.indexOf(normalize(x))-scale.indexOf(normalize(y))):keys;
+}
 function compare(question,i,j){
  const a=choices(pre,i),b=choices(post,j);
  const section=element('section',undefined,'question');
@@ -139,18 +131,24 @@ function compare(question,i,j){
    return section;
  }
  const table=element('table'),head=element('thead'),hr=element('tr');
- ['Phương án','Trước','Sau','Chênh lệch (điểm %)'].forEach(v=>hr.append(element('th',v)));
+ ['Phương án','','Trước','Sau','Chênh lệch (điểm %)'].forEach((v,i)=>{
+   const th=element('th',v,['','cot-thanh','truoc','sau',''][i]);th.scope='col';
+   // Cột biểu đồ không cần tên: hai cột số bên cạnh mang màu chú giải
+   if(i===1)th.setAttribute('aria-hidden','true');
+   hr.append(th);
+ });
  head.append(hr);table.append(head);
- const body=element('tbody'),keys=new Set([...a.map.keys(),...b.map.keys()]);
+ const body=element('tbody'),keys=inScaleOrder([...new Set([...a.map.keys(),...b.map.keys()])]);
  for(const key of keys) {
    const n1=a.map.get(key)||0,n2=b.map.get(key)||0;
    const p1=a.n?100*n1/a.n:0,p2=b.n?100*n2/b.n:0;
    const tr=element('tr');
-   const answerCell=element('td',key), bars=element('div',undefined,'barbox');
+   const answerCell=element('td',key), barCell=element('td',undefined,'cot-thanh'), bars=element('div',undefined,'barbox');
+   barCell.setAttribute('aria-hidden','true');
    const beforeBar=element('div',undefined,'bar pre'),afterBar=element('div',undefined,'bar post');
    beforeBar.style.width=p1.toFixed(1)+'%';afterBar.style.width=p2.toFixed(1)+'%';
-   bars.append(beforeBar,afterBar);answerCell.append(bars);
-   tr.append(answerCell,element('td',n1+' ('+p1.toFixed(1)+'%)'),element('td',n2+' ('+p2.toFixed(1)+'%)'),element('td',(p2-p1>0?'+':'')+(p2-p1).toFixed(1)));
+   bars.append(beforeBar,afterBar);barCell.append(bars);
+   tr.append(answerCell,barCell,element('td',n1+' ('+p1.toFixed(1)+'%)','truoc'),element('td',n2+' ('+p2.toFixed(1)+'%)','sau'),element('td',(p2-p1>0?'+':'')+(p2-p1).toFixed(1),'lech'));
    body.append(tr);
    reportRows.push({question,answer:key,before:n1,after:n2,prePct:p1.toFixed(1),postPct:p2.toFixed(1),delta:(p2-p1).toFixed(1)});
  }

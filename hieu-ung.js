@@ -524,6 +524,10 @@
       ], { duration: 340, delay: 2420 + i * 200, easing: 'ease-in', fill: 'backwards' }));
       const seal = $('.paper-stamp', art);
       seal?.animate([{ opacity: 0, scale: 2.4, rotate: '-50deg' }, { opacity: 1, scale: .9, rotate: '4deg', offset: .75 }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 4700, easing: 'ease-in', fill: 'backwards' });
+      // Sổ khép lại thì tấm giấy ghi nhận trượt ra từ phía sau
+      $('.giay-mau', art)?.animate([
+        { opacity: 0, translate: '52% -50%', rotate: '3deg' }, { opacity: 1, offset: .2 }, { translate: '-6% -51%', rotate: '-12deg', offset: .76 }, { translate: '0 -50%', rotate: '-9deg' },
+      ], { duration: 1150, delay: 4450, easing: 'cubic-bezier(.3, .6, .3, 1)', fill: 'backwards' });
       spin.finished.then(end, end);
     });
     $$('#mini-stamps > *').forEach((stamp, i) => enter(stamp, 'dong-dau', i));

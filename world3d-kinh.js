@@ -461,6 +461,11 @@ export function createGlass(renderer, look) {
       for (const style of pane.chain) shown *= +style.opacity;
       if (shown < .01) continue;
       const r = pane.el.getBoundingClientRect();
+      // Lật sang ảnh khác khuôn: cửa sổ đang co giãn, kính phải đi theo từng khung hình
+      if (pane.spec.cua) {
+        if (Math.abs(r.width - pane.rw) > .5 || Math.abs(r.height - pane.rh) > .5) busy = true;
+        pane.rw = r.width; pane.rh = r.height;
+      }
       if (r.width < 4 || r.bottom < -VIEN || r.top > vh + VIEN) continue;
       let cx = r.left + r.width / 2, cy = r.top + r.height / 2, hw = r.width / 2, hh = r.height / 2;
       let round = Math.min(pane.radius, hw, hh);

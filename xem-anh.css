@@ -1,0 +1,45 @@
+/* CHẠM CỬA VIỆT · Khung xem ảnh bằng kính (đi cùng xem-anh.js). Trang chính nạp sau cua-so.css, trang Bảng đối chiếu ảnh nạp sau trang-phu.css */
+
+dialog#utility-dialog:has(#utility-content > .anh-lon) { --le-anh: clamp(9px, .8vw, 17px); --ria: clamp(92px, 8vw, 190px); --chan: clamp(104px, 13dvh, 148px); inset: clamp(8px, 1.4dvh, 18px) 0 var(--chan); width: fit-content; min-width: min(480px, 100vw - 24px); max-width: none; height: fit-content; max-height: none; margin: auto; padding: var(--le-anh); overflow: hidden; }
+dialog#utility-dialog[open]:has(#utility-content > .anh-lon) { display: grid; place-content: center; }
+#utility-dialog:has(#utility-content > .anh-lon) .utility-header { position: absolute; inset: calc(var(--le-anh) + 12px) calc(var(--le-anh) + 12px) auto auto; z-index: 3; height: auto; }
+#utility-dialog:has(#utility-content > .anh-lon) .utility-header .icon-btn { translate: none; background: linear-gradient(168deg, rgb(220 249 255 / .34), rgb(130 210 255 / .08) 42%, rgb(110 215 255 / .2)), rgb(5 42 122 / .62); }
+#utility-dialog #utility-content:has(> .anh-lon) { padding: 0; }
+#utility-dialog #utility-content:has(> .anh-lon) > h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+#utility-dialog .anh-lon { display: grid; justify-items: center; margin: 0; }
+#utility-dialog .anh-lon > img { display: block; width: min(var(--rong) * 1.7px, 100vw - 2 * var(--ria), (100dvh - var(--chan) - 118px - 2 * var(--le-anh)) * var(--ti-le)); max-width: none; height: auto; aspect-ratio: var(--ti-le); border-radius: calc(var(--bo-to) - var(--le-anh)); background: rgb(3 24 84 / .46); box-shadow: 0 0 0 1px rgb(220 246 255 / .4); touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+#utility-dialog #utility-content .anh-lon > figcaption { box-sizing: border-box; width: 0; min-width: 100%; min-height: 3.6em; margin: 0; padding: 14px 96px 6px 14px; color: #fff; font-size: clamp(14.5px, 10px + .3vw, 18px) !important; line-height: 1.5; text-align: left; text-wrap: pretty; }
+#utility-dialog #utility-content .anh-lon > figcaption > :is(small, cite, .photo-reference) { display: block; margin-top: 2px; font-size: clamp(13px, 9.5px + .24vw, 15.5px) !important; }
+/* Ảnh đứng: chú thích nằm bên phải, sát chân ảnh, để ảnh được cao hết cỡ */
+@media (width > 800px) {
+  #utility-dialog .anh-lon.dung { grid-template-columns: auto clamp(230px, 17vw, 380px); align-items: end; }
+  #utility-dialog .anh-lon.dung > img { width: min(var(--rong) * 1.7px, 100vw - 2 * var(--ria) - clamp(230px, 17vw, 380px), (100dvh - var(--chan) - 34px - 2 * var(--le-anh)) * var(--ti-le)); }
+  #utility-dialog #utility-content .anh-lon.dung > figcaption { width: auto; min-width: 0; padding: 84px 18px 56px 26px; }
+}
+#utility-dialog .lat-anh button { position: fixed; top: calc((100dvh - var(--chan) + 14px) / 2); z-index: 4; display: grid; place-items: center; width: clamp(56px, 3.9vw, 88px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; translate: 0 -50%; background: var(--kinh-mat); -webkit-backdrop-filter: var(--kinh-mo); backdrop-filter: var(--kinh-mo); color: #fff; box-shadow: var(--kinh-vien), 0 18px 30px -14px rgb(2 18 64 / .9); cursor: pointer; transition: background .2s ease, color .2s ease, scale .35s var(--em); }
+#utility-dialog .lat-anh .lat-truoc { left: calc((var(--ria) - clamp(56px, 3.9vw, 88px)) / 2); }
+#utility-dialog .lat-anh .lat-sau { right: calc((var(--ria) - clamp(56px, 3.9vw, 88px)) / 2); }
+#utility-dialog .lat-anh .lat-truoc .icon { rotate: 180deg; }
+#utility-dialog .lat-anh .icon { width: 38%; height: 38%; stroke-width: 2.2; }
+#utility-dialog .lat-anh button:hover { background: var(--vien-mat); color: var(--muc); scale: 1.08; }
+#utility-dialog .lat-anh button:active { scale: .95; }
+#utility-dialog .lat-dem { position: absolute; right: calc(var(--le-anh) + 14px); bottom: calc(var(--le-anh) + 12px); color: #d6f4ff; font-size: clamp(14px, .84vw, 18px); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+#utility-dialog .dai-anh { position: fixed; left: 50%; bottom: clamp(10px, 1.8dvh, 22px); z-index: 4; display: flex; gap: 10px; max-width: min(1240px, 100vw - 48px); padding: 9px; border-radius: 26px; translate: -50% 0; background: var(--kinh-mat); -webkit-backdrop-filter: var(--kinh-mo); backdrop-filter: var(--kinh-mo); box-shadow: var(--kinh-vien), 0 18px 30px -14px rgb(2 18 64 / .9); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+#utility-dialog .dai-anh::-webkit-scrollbar { display: none; }
+#utility-dialog .dai-anh button { flex: none; width: calc((var(--chan) - 52px) * 1.42); height: calc(var(--chan) - 52px); padding: 0; border: 0; border-radius: 17px; overflow: hidden; background: rgb(3 24 84 / .5); opacity: .7; cursor: pointer; transition: opacity .25s ease, scale .35s var(--em), box-shadow .25s ease; }
+#utility-dialog .dai-anh button:hover { opacity: 1; scale: 1.05; }
+#utility-dialog .dai-anh button[aria-current] { opacity: 1; box-shadow: 0 0 0 3px var(--sang), 0 0 24px rgb(125 232 255 / .75); }
+#utility-dialog .dai-anh img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#utility-dialog :is(.lat-anh, .dai-anh)[hidden] { display: none; }
+/* Cảnh phía sau lắng xuống để bức ảnh nổi lên */
+html.kinh-that:not(:has(dialog.man-lon[open])) body dialog#utility-dialog:has(#utility-content > .anh-lon)::backdrop { background: radial-gradient(70% 84% at 50% 44%, rgb(4 30 104 / .46), rgb(2 15 62 / .78)); }
+@media (max-width: 800px) {
+  dialog#utility-dialog:has(#utility-content > .anh-lon) { --le-anh: 8px; inset: 0; width: calc(100vw - 16px); min-width: 0; max-height: calc(100dvh - 16px); overflow: hidden auto; }
+  dialog#utility-dialog[open]:has(#utility-content > .anh-lon) { display: block; }
+  #utility-dialog .anh-lon > img { width: min(100%, 64svh * var(--ti-le)); border-radius: 22px; }
+  #utility-dialog #utility-content .anh-lon > figcaption { padding: 14px 10px 4px; }
+  #utility-dialog .lat-anh { display: flex; align-items: center; justify-content: space-between; padding: 10px 6px 4px; }
+  #utility-dialog .lat-anh button { position: static; width: 54px; translate: none; background: var(--o-mat); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--o-vien); }
+  #utility-dialog .lat-dem { position: static; font-size: 16px; }
+  #utility-dialog .dai-anh { display: none; }
+}
