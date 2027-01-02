@@ -654,83 +654,6 @@ dialog::backdrop {
 }
 
 /* The standalone source and survey pages share the same materials. */
-:is(.glass-reference, .glass-report) {
-  min-height: 100vh;
-  color: var(--glass-ink);
-  background:
-    radial-gradient(ellipse at 0% 12%, #c4e8ff, transparent 57%),
-    radial-gradient(ellipse at 100% 54%, #d5e7ff, transparent 58%),
-    var(--glass-paper);
-}
-
-:is(.glass-reference, .glass-report) main {
-  padding-top: clamp(24px, 5vw, 58px);
-}
-
-:is(.glass-reference, .glass-report) a {
-  color: var(--glass-accent);
-}
-
-:is(.glass-reference, .glass-report) h1 {
-  color: var(--glass-ink);
-  letter-spacing: -.028em;
-}
-
-.glass-reference nav {
-  padding: 9px;
-}
-
-.glass-reference :is(.back, nav a),
-.glass-report :is(button, select, input[type="file"]) {
-  border: 1px solid #b9d7e9;
-  border-radius: 999px;
-  background: var(--glass-tint), #f8fcff55;
-  color: var(--glass-accent);
-  box-shadow: var(--glass-highlight);
-}
-
-.glass-reference .back {
-  display: inline-block;
-  padding: 7px 14px;
-}
-
-.glass-reference nav a[aria-current],
-.glass-report button:not(.secondary):not(:disabled) {
-  color: #0b4565;
-  border-color: #8ec2dc;
-  background: var(--glass-action);
-}
-
-.glass-reference #list > li {
-  margin-bottom: 12px;
-  padding-inline: clamp(9px, 2vw, 17px);
-}
-
-.glass-reference #list > li img {
-  border-radius: 13px;
-}
-
-:is(.glass-reference, .glass-report) :is(a, button, select, input):focus-visible {
-  outline: 2px solid var(--glass-blue);
-  outline-offset: 2px;
-}
-
-@media print {
-  .glass-report,
-  .glass-reference,
-  .glass-reference #list > li,
-  .glass-report :is(.card, .metric, .question, .note) {
-    background: #fff;
-    box-shadow: none;
-  }
-}
-
-
-
-
-
-
-
 .desktop-nav {
   position: relative;
 }
@@ -785,8 +708,7 @@ dialog::backdrop {
 
 /* Keep controls clear, including native file buttons and smaller actions. */
 :is(.btn, .icon-btn, .circle-btn, .filter, .step-tab, .community-edit-btn, .community-delete-btn,
-    .story-shortcuts a, .audio-card .audio-play, .station-chapters button,
-    .glass-report button, .glass-reference nav a):not(.community-delete-confirm) {
+    .story-shortcuts a, .audio-card .audio-play, .station-chapters button):not(.community-delete-confirm) {
   text-shadow: 0 1px 1px #ffffff6b;
 }
 
@@ -816,11 +738,6 @@ dialog::backdrop {
   background: var(--glass-panel), #f7fcff18;
 }
 
-:is(.glass-report, .glass-reference) {
-  background: var(--glass-liquid);
-  background-attachment: fixed;
-}
-
 ::file-selector-button {
   padding: .45em .8em;
   margin-inline-end: .55em;
@@ -832,68 +749,11 @@ dialog::backdrop {
   font-weight: 700;
 }
 
-/* Hai trang phụ (Bảng đối chiếu ảnh, Báo cáo khảo sát): cùng nền nước và tấm kính với trang chính */
-:is(.glass-report, .glass-reference) { position: relative; z-index: 0; min-height: 100vh; background: #0a4bb0; color: #eaf7ff; font-family: 'Be Vietnam Pro', Be, system-ui, sans-serif; }
-:is(.glass-report, .glass-reference)::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(54% 46% at 90% 2%, rgb(140 232 255 / .7), rgb(140 232 255 / 0)),
-    radial-gradient(60% 50% at 0 56%, rgb(46 150 255 / .5), rgb(46 150 255 / 0)),
-    radial-gradient(70% 50% at 100% 100%, rgb(22 206 224 / .46), rgb(22 206 224 / 0)),
-    linear-gradient(170deg, #1768da, #0a4bb0 46%, #062b76);
-}
-:is(.glass-report, .glass-reference) :is(h1, h2, h3, strong, th, label) { color: #fff; }
-:is(.glass-report, .glass-reference) main > :is(p, footer, noscript) { color: #e2f3ff; }
-.glass-reference main { max-width: 1240px; }
-:is(.glass-report, .glass-reference) a { color: #fff; text-decoration-color: rgb(125 232 255 / .8); text-underline-offset: .2em; }
-.glass-reference #list > li, .glass-reference nav, .glass-report :is(.card, .metric, .question, .note) {
-  border: 0;
-  border-radius: 26px;
-  background: linear-gradient(158deg, rgb(214 247 255 / .32), rgb(140 212 255 / .09) 30%, rgb(40 120 220 / .04) 60%, rgb(120 225 255 / .18)), rgb(7 56 142 / .5);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  color: #eaf7ff;
-  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .78), inset 1.5px 0 0 rgb(255 255 255 / .28), inset 0 -1.5px 0 rgb(190 240 255 / .36), 0 26px 40px -28px rgb(2 16 60 / .9);
-}
-.glass-report .card :is(.metric, .question) { background: linear-gradient(rgb(2 22 76 / .46), rgb(4 38 106 / .32)); box-shadow: inset 0 2px 8px rgb(2 14 54 / .5), inset 0 -1.5px 0 rgb(190 240 255 / .36), inset 0 0 0 1px rgb(150 215 255 / .2); }
-.glass-report .note { padding: 18px 26px; overflow: hidden; box-shadow: inset 6px 0 0 #7de8ff, inset 0 1.5px 0 rgb(255 255 255 / .6); }
-.glass-report :is(.muted, small, .metric small, footer), .glass-reference #list small { color: #cfe9fb; }
-.glass-report .metric strong { color: #7de8ff; }
-.glass-report :is(th, td) { border-color: rgb(190 235 255 / .26); }
-.glass-report .bar.pre { background: #a9cdf2; }
-.glass-report .bar.post { background: #7de8ff; }
-.glass-report kbd { background: rgb(2 22 76 / .5); color: #fff; }
-.glass-reference :is(.back, nav a), .glass-report :is(button, select, input[type="file"]) { border: 0; border-radius: 999px; background: linear-gradient(160deg, rgb(226 250 255 / .26), rgb(190 235 255 / .1) 46%, rgb(150 230 255 / .18)); color: #fff; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .62), inset 0 0 0 1px rgb(214 244 255 / .2); text-shadow: none; }
-.glass-report :is(select, input[type="file"]) { background: linear-gradient(rgb(2 22 76 / .5), rgb(4 38 106 / .36)); }
-.glass-report select option { background: #0b3f97; color: #fff; }
-.glass-reference .back { padding: 12px 22px; font-weight: 700; text-decoration: none; }
-.glass-reference nav { border-radius: 999px; }
-.glass-reference nav a { font-weight: 600; text-decoration: none; }
-:is(.glass-reference :is(nav a, .back), .glass-report button.secondary):hover:not(:disabled) { background: linear-gradient(160deg, rgb(236 252 255 / .46), rgb(190 235 255 / .26)); }
-.glass-reference nav a[aria-current], .glass-report button:not(.secondary):not(:disabled), .glass-report ::file-selector-button { background: linear-gradient(180deg, #e9fcff, #a9f0ff 26%, #5cd6fb 62%, #8cebff); color: #052b6b; box-shadow: inset 0 1.5px 0 #fff, inset 0 -4px 9px rgb(8 104 196 / .42), 0 14px 26px -12px rgb(10 130 226 / .95); font-weight: 700; }
-.glass-reference #list > li img { border-radius: 18px; background: rgb(3 24 84 / .46); }
-:is(.glass-reference, .glass-report) :is(a, button, select, input):focus-visible { outline: 3px solid #7de8ff; outline-offset: 3px; }
-.glass-reference #language-picker .lang-toggle { border: 0; background: linear-gradient(168deg, rgb(214 247 255 / .34), rgb(130 210 255 / .1) 38%, rgb(110 215 255 / .18)), rgb(6 52 132 / .46); color: #fff; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .78), inset 0 -1.5px 0 rgb(190 240 255 / .4); }
-@media (max-width: 760px) { .glass-reference nav { border-radius: 26px; } }
-
 @media (forced-colors: active) {
   .glass-nav-indicator,
   .hero .hero-content::before {
     display: none;
   }
-}
-
-@media print {
-  :is(.glass-report, .glass-reference)::before { display: none; }
-  :is(.glass-report, .glass-reference), :is(.glass-report, .glass-reference) :is(h1, h2, h3, strong, th, td, label, small, a, .muted, .card, .card .metric, .card .question, .note, #list > li, main > *) {
-    background: #fff;
-    color: #000 !important;
-    box-shadow: none;
-  }
-  .glass-report :is(.card, .metric, .question, .note), .glass-reference #list > li { border: .3mm solid #9dbfe0; }
 }
 
 :root {

@@ -15,7 +15,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { applyHour, bakeLight, cloudMaterial, cloudShadowMaterial, createLook, createNoise, groundMaterial, resinMaterial, seaMaterial, skyMaterial, solid, waterMaterial } from './world3d-mau.js?v=5';
 import { paintGround } from './world3d-dat.js?v=1';
-import { createGlass } from './world3d-kinh.js?v=2';
+import { createGlass } from './world3d-kinh.js?v=3';
 
 /* ------------------------------------------------------------------ Tiện ích */
 const PI = Math.PI;

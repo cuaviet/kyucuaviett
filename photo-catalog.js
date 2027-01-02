@@ -116,6 +116,7 @@ const photoCatalog = {
   "assets/cham-1-toan-canh-cua-viet.webp": {
     "caption": "Ảnh vệ tinh toàn cảnh cửa sông và khu vực cảng Cửa Việt (do nhóm dự án chụp màn hình).",
     "label": "Nguồn ảnh: Google Earth.",
+    "aliases": ["assets/hero/dong-song-mo.webp"],
     "locations": ["Trang chủ", "Chạm 1", "Chạm 3"]
   },
   "assets/cang-cua-viet.webp": {

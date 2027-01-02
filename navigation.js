@@ -351,7 +351,6 @@ function addHistoryWordTools(viewer, pdfUrl) {
   if (viewer.querySelector('.history-word-tools')) return;
   const tools = document.createElement('div');
   tools.className = 'history-word-tools';
-  tools.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px';
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn btn-outline';
@@ -364,7 +363,6 @@ function addHistoryWordTools(viewer, pdfUrl) {
   pdfLink.textContent = 'PDF gốc';
   const progress = document.createElement('p');
   progress.className = 'source-note';
-  progress.style.cssText = 'flex-basis:100%;margin:0';
   progress.setAttribute('role', 'status');
   progress.textContent = 'Word nhận dạng chữ tiếng Việt từ bản scan, có thể cần đối chiếu lại với PDF. Tài liệu dài sẽ xử lý lâu hơn.';
   tools.append(button, pdfLink, progress);
@@ -502,7 +500,7 @@ async function renderHistoryPdf(viewer) {
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
-      canvas.style.cssText = 'display:block;width:100%;height:auto;margin:0 0 16px;background:white';
+      canvas.className = 'trang-ho-so';
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', 'Trang ' + number + ' trên ' + pdf.numPages);
       await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
@@ -751,7 +749,10 @@ function initPlayer(container) {
     }
     if (key === 'cham-3-quyen') {
       const galleryId = `quyen-photo-heading-${key}`;
-      if (!document.getElementById(galleryId)) container.insertAdjacentHTML('afterend', quyenPhotoGallery(key));
+      if (!document.getElementById(galleryId)) {
+        container.insertAdjacentHTML('afterend', quyenPhotoGallery(key));
+        window.xepAnh?.(container.nextElementSibling);
+      }
     }
     const title = container.dataset.videoTitle;
     if (clips.length === 1 && /^[\w-]{10,100}$/.test(clips[0].driveId || '')) {
@@ -767,6 +768,7 @@ function initPlayer(container) {
     const video = $('video', container);
     const notice = $('.media-notice', container);
     const toggle = $('.video-toggle', container);
+    window.khungPhim?.(container);
     let currentIndex = 0;
     let playRequest = 0;
 
@@ -856,9 +858,8 @@ stepMarkup = function (point) {
   if (id === 3 && currentStep === 3) {
     return `<div class="station-body">
       <h3>Nghe người thật kể</h3>
-      <video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=che-mat-toan-bo" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng" style="display:block;width:100%;height:auto;aspect-ratio:16/9;background:#102526;border-radius:12px"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=che-mat-toan-bo" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video>
-      <p class="source-note">Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.</p>
-
+      <div class="station-video"><figure data-original-caption><video poster="media/posters/cham-3-nghe-nguoi-that-ke.webp?v=che-mat-toan-bo" controls playsinline preload="none" aria-label="Phỏng vấn ông Võ Văn Dũng"><source src="media/cham-3-nghe-nguoi-that-ke.mp4?v=che-mat-toan-bo" type="video/mp4">Trình duyệt không hỗ trợ phát video MP4.</video>
+      <figcaption>Lời kể của ông Võ Văn Dũng. Nhóm dự án CHẠM CỬA VIỆT thực hiện phỏng vấn.</figcaption></figure></div>
       <div class="station-quicklinks"><a class="btn btn-outline" href="${stationHash(2, 4)}">Đối chiếu tư liệu ở Chạm 02</a></div>
     </div>`;
   }
@@ -1010,17 +1011,17 @@ document.addEventListener('click', event => {
     <div class="station-table" style="overflow-x:auto"><table>
       <thead><tr><th scope="col">Thôn sau sắp xếp</th><th scope="col">Thôn cũ (số hộ)</th><th scope="col">Số hộ sau sắp xếp</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Trung Minh</th><td>Tân Minh (123), Nhĩ Trung (304)</td><td>427</td></tr>
-        <tr><th scope="row">Xuân Hoàng</th><td>Hoàng Hà (125), Tân Xuân (333)</td><td>458</td></tr>
-        <tr><th scope="row">Gio Việt</th><td>Xuân Ngọc (386), Xuân Lộc (335), Xuân Tiến (297)</td><td>1.018</td></tr>
-        <tr><th scope="row">Long Hà An</th><td>Long Hà 1 (181), Long Hà 2 (202), Long An (305)</td><td>688</td></tr>
-        <tr><th scope="row">Tân Lộc</th><td>Đại Lộc (150), Tân Lợi (247), Hải Lộc (197), Hà Lộc (219)</td><td>813</td></tr>
-        <tr><th scope="row">Gio Hải 1</th><td>Thôn 4 (244), Thôn 5 (188)</td><td>432</td></tr>
-        <tr><th scope="row">Gio Hải</th><td>Thôn 6 (287), Tân Hải (302)</td><td>589</td></tr>
-        <tr><th scope="row">Mai Xá</th><td>Giữ nguyên</td><td>732</td></tr>
-        <tr><th scope="row">Mai Đông</th><td>Giữ nguyên</td><td>435</td></tr>
-        <tr><th scope="row">Lâm Xuân</th><td>Giữ nguyên</td><td>468</td></tr>
-        <tr><th scope="row">Nhĩ Hạ</th><td>Giữ nguyên</td><td>447</td></tr>
+        <tr><th scope="row">Trung Minh</th><td>Tân&nbsp;Minh&nbsp;(123), Nhĩ&nbsp;Trung&nbsp;(304)</td><td class="so-ho" style="--so:0.419;--thu:0">427</td></tr>
+        <tr><th scope="row">Xuân Hoàng</th><td>Hoàng&nbsp;Hà&nbsp;(125), Tân&nbsp;Xuân&nbsp;(333)</td><td class="so-ho" style="--so:0.450;--thu:1">458</td></tr>
+        <tr><th scope="row">Gio Việt</th><td>Xuân&nbsp;Ngọc&nbsp;(386), Xuân&nbsp;Lộc&nbsp;(335), Xuân&nbsp;Tiến&nbsp;(297)</td><td class="so-ho" style="--so:1.000;--thu:2">1.018</td></tr>
+        <tr><th scope="row">Long Hà An</th><td>Long&nbsp;Hà&nbsp;1&nbsp;(181), Long&nbsp;Hà&nbsp;2&nbsp;(202), Long&nbsp;An&nbsp;(305)</td><td class="so-ho" style="--so:0.676;--thu:3">688</td></tr>
+        <tr><th scope="row">Tân Lộc</th><td>Đại&nbsp;Lộc&nbsp;(150), Tân&nbsp;Lợi&nbsp;(247), Hải&nbsp;Lộc&nbsp;(197), Hà&nbsp;Lộc&nbsp;(219)</td><td class="so-ho" style="--so:0.799;--thu:4">813</td></tr>
+        <tr><th scope="row">Gio Hải 1</th><td>Thôn&nbsp;4&nbsp;(244), Thôn&nbsp;5&nbsp;(188)</td><td class="so-ho" style="--so:0.424;--thu:5">432</td></tr>
+        <tr><th scope="row">Gio Hải</th><td>Thôn&nbsp;6&nbsp;(287), Tân&nbsp;Hải&nbsp;(302)</td><td class="so-ho" style="--so:0.579;--thu:6">589</td></tr>
+        <tr><th scope="row">Mai Xá</th><td>Giữ nguyên</td><td class="so-ho" style="--so:0.719;--thu:7">732</td></tr>
+        <tr><th scope="row">Mai Đông</th><td>Giữ nguyên</td><td class="so-ho" style="--so:0.427;--thu:8">435</td></tr>
+        <tr><th scope="row">Lâm Xuân</th><td>Giữ nguyên</td><td class="so-ho" style="--so:0.460;--thu:9">468</td></tr>
+        <tr><th scope="row">Nhĩ Hạ</th><td>Giữ nguyên</td><td class="so-ho" style="--so:0.439;--thu:10">447</td></tr>
       </tbody></table></div>
     <p class="source-note">Nguồn: Điều 1 trong ảnh chụp văn bản do nhóm dự án cung cấp, đăng trên trang CỬA VIỆT 24h. Số hộ tính theo văn bản.</p>`);
 });
