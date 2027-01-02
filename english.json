@@ -1104,7 +1104,7 @@
   "Thiết bị yêu cầu không theo dõi (DNT/GPC). Website tôn trọng lựa chọn này.": "This site respects your device’s Do Not Track or Global Privacy Control request.",
   "Chưa kích hoạt hệ thống thống kê từ xa. Hoạt động và phiếu khảo sát vẫn chỉ lưu trên thiết bị.": "Remote statistics are disabled. Activity and worksheets stay on this device.",
   "Xuất Word (.docx)": "Export to Word (.docx)",
-  "PDF gốc": "Original PDF",
+  "PDF công khai": "Public PDF",
   "Word nhận dạng chữ tiếng Việt từ bản scan, có thể cần đối chiếu lại với PDF. Tài liệu dài sẽ xử lý lâu hơn.": "The Word file uses Vietnamese text recognition. Check the result against the scanned PDF. Longer documents take more time.",
   "Đang chuẩn bị công cụ xuất Word…": "Preparing Word export…",
   "Đang tải bộ nhận dạng tiếng Việt…": "Loading Vietnamese text recognition…",

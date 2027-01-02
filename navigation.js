@@ -360,7 +360,7 @@ function addHistoryWordTools(viewer, pdfUrl) {
   pdfLink.href = pdfUrl;
   pdfLink.target = '_blank';
   pdfLink.rel = 'noopener noreferrer';
-  pdfLink.textContent = 'PDF gốc';
+  pdfLink.textContent = 'PDF công khai';
   const progress = document.createElement('p');
   progress.className = 'source-note';
   progress.setAttribute('role', 'status');
@@ -389,7 +389,7 @@ function addHistoryWordTools(viewer, pdfUrl) {
         spacing: { after: 80, line: 280 }, ...options
       });
       children.push(paragraph(title, { heading: word.HeadingLevel.HEADING_1 }));
-      children.push(paragraph('Bản văn bản trích xuất tự động; đối chiếu PDF gốc khi sử dụng làm tư liệu.'));
+      children.push(paragraph('Bản trích xuất tự động từ PDF công khai, không kèm chữ ký tay. Vui lòng đối chiếu với PDF khi sử dụng làm tư liệu.'));
       for (let number = 1; number <= pdf.numPages; number++) {
         if (!viewer.isConnected) return;
         progress.textContent = 'Đang xử lý trang ' + number + '/' + pdf.numPages + '…';
@@ -416,7 +416,7 @@ function addHistoryWordTools(viewer, pdfUrl) {
           text = recognized.data.text.trim();
           if (!text || recognized.data.confidence < 75) uncertain++;
         }
-        children.push(paragraph('Trang ' + number + ' (PDF gốc)', {
+        children.push(paragraph('Trang ' + number + ' (PDF)', {
           heading: word.HeadingLevel.HEADING_2,
           pageBreakBefore: number > 1
         }));
@@ -425,7 +425,7 @@ function addHistoryWordTools(viewer, pdfUrl) {
             if (line.trim()) children.push(paragraph(line.trim()));
           }
         } else {
-          children.push(paragraph('[Không nhận dạng được chữ; xem ảnh trang gốc bên dưới.]'));
+          children.push(paragraph('[Không nhận dạng được chữ. Xem ảnh trang PDF bên dưới.]'));
           if (canvas) {
             const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
             if (png) {
@@ -455,7 +455,7 @@ function addHistoryWordTools(viewer, pdfUrl) {
       link.textContent = 'Tải file Word';
       tools.insertBefore(link, progress);
       progress.textContent = 'Đã tạo Word từ ' + pdf.numPages + ' trang.' +
-        (uncertain ? ' Có ' + uncertain + ' trang nhận dạng không chắc chắn; cần đối chiếu bản gốc.' : ' Vui lòng đối chiếu nội dung với PDF gốc.');
+        (uncertain ? ' Có ' + uncertain + ' trang nhận dạng chưa chắc chắn. Vui lòng đối chiếu với PDF công khai.' : ' Vui lòng đối chiếu nội dung với PDF công khai.');
       const cleanup = () => URL.revokeObjectURL(link.href);
       utility.addEventListener('close', cleanup, { once: true });
     } catch (error) {
@@ -473,7 +473,7 @@ function addHistoryWordTools(viewer, pdfUrl) {
 async function renderHistoryPdf(viewer) {
   const status = viewer.querySelector('[role="status"]');
   const pages = document.createElement('div');
-  const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20261206-hoso-xoay-chuan-v3';
+  const pdfUrl = viewer.dataset.historyPdf.replace('assets/ho-so-di-tich/', 'assets/ho-so-di-tich/scan-chuan/') + '?v=20270102-hoso-cong-khai';
   addHistoryWordTools(viewer, pdfUrl);
   viewer.append(pages);
   try {

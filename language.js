@@ -4,7 +4,7 @@
   const picker = document.getElementById('language-picker');
   if (!picker) return;
   const storageKey = 'cham-cua-viet-language';
-  const dictionaryURL = new URL('english.json?v=5', document.currentScript.src);
+  const dictionaryURL = new URL('english.json?v=6', document.currentScript.src);
   const names = { vi: 'Tiếng Việt', en: 'English' };
   const pageURL = new URL(location.href);
   const query = pageURL.searchParams.get('lang');
@@ -84,7 +84,7 @@
     if (match) return (match[1] === 'xử lý' ? 'Processing page ' : 'Recognising text on page ') + match[2] + '…';
     match = key.match(/^Đã tạo Word từ (\d+) trang\. (?:Có (\d+) trang|Vui lòng)/);
     if (match) return 'Word file created from ' + match[1] + ' pages. ' +
-      (match[2] ? 'Pages with uncertain text: ' + match[2] + '. ' : '') + 'Check against the original PDF.';
+      (match[2] ? 'Pages with uncertain text: ' + match[2] + '. ' : '') + 'Check against the public PDF.';
     match = key.match(/^(Sang |Mở )?Chạm 0?([1-5])([:,]) (.+)$/);
     if (match) return ({ 'Sang ': 'Go to ', 'Mở ': 'Open ' }[match[1]] || '') + 'Stop ' + match[2] + match[3] + ' ' + english(match[4]);
     match = key.match(/^(.+)\. Trang dành cho giáo viên$/);
