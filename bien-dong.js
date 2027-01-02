@@ -164,7 +164,7 @@ void main() {
       size.observe(hero);
       size.observe(photo);                        // ảnh được đặt lại theo bề rộng tên trang
       new MutationObserver(measure).observe(photo, { attributes: true, attributeFilter: ['style', 'class'] });
-      new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; wake(); }).observe(hero);
+      new IntersectionObserver(entries => { seen = entries.at(-1).isIntersecting; wake(); }).observe(hero);
       for (const [target, type] of [[window, 'scroll'], [document, 'visibilitychange']]) target.addEventListener(type, wake, { passive: true });
       calm.addEventListener('change', wake);
       draw();

@@ -164,8 +164,8 @@ html.co-hieu-ung .dong-song > .dai-song { position: absolute; left: 0; right: 0;
 /* ---------- Hoa đăng ---------- */
 .hoa-dang { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
 html.co-hieu-ung .hoa-dang { display: block; }
-.den { position: absolute; left: var(--x); width: calc(26px + var(--gan) * 56px); aspect-ratio: 64 / 46; animation-play-state: paused; }
-.den svg { position: relative; display: block; width: 100%; height: 100%; }
+.den { position: absolute; left: var(--x); width: calc(30px + var(--gan) * 78px); aspect-ratio: 264 / 169; animation-play-state: paused; }
+.den i { position: relative; display: block; height: 100%; background: url(assets/hoa-dang-sen.webp) 50% / contain no-repeat; }
 .den::before { /* quầng sáng */
   content: '';
   position: absolute;
@@ -179,16 +179,17 @@ html.co-hieu-ung .hoa-dang { display: block; }
 .den-song .den::after { /* bóng trên mặt nước */
   content: '';
   position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 92%;
-  height: 120%;
-  background: radial-gradient(60% 50% at 50% 0, rgb(255 168 96 / .55), transparent);
+  inset: 84% 4% -62%;
+  background: url(assets/hoa-dang-sen.webp) 50% 100% / 100% auto no-repeat;
+  opacity: .42;
+  transform: scaleY(-1);
+  -webkit-mask: linear-gradient(transparent 12%, #000);
+  mask: linear-gradient(transparent 12%, #000);
 }
-.den-song .den svg { animation: den-lac var(--lac) ease-in-out infinite; }
+.den-song .den i { animation: den-lac var(--lac) ease-in-out infinite; }
 .den-bay { z-index: 0; }
 .den-bay .den { bottom: -90px; animation: den-bay var(--lau) linear var(--tre) infinite; }
-.den-bay .den svg { animation: den-lac var(--lac) ease-in-out infinite; }
+.den-bay .den i { animation: den-lac var(--lac) ease-in-out infinite; }
 .hoa-dang:not(.dang-xem) *, .ds-san-khau:not(.co-hoa-dang) .den-song * { animation-play-state: paused; }
 @keyframes den-troi { from { transform: translateX(-34vw); } to { transform: translateX(104vw); } }
 @keyframes den-bay { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translate3d(var(--lech), calc(-150px - 105vh), 0); opacity: 0; } }

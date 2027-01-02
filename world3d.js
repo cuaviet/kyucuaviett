@@ -162,7 +162,8 @@ window.moSaBan3D = async () => {
 if (supported && map) {
   root.classList.add('w3d-supported');
   const ahead = Math.max(560, innerHeight);
-  approach = new IntersectionObserver(([entry]) => {
+  approach = new IntersectionObserver(entries => {
+    const entry = entries.at(-1);
     // Kể cả khi mở liên kết thẳng tới một mục sau bản đồ.
     if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
     approach.disconnect();

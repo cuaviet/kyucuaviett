@@ -17,7 +17,7 @@ const doors = {
     show.open({ opener: button, cham: button?.dataset.cham });
   },
   async 'bien-den'(button) {
-    const [sea] = await Promise.all([import('./bien-den.js?v=6'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]);
+    const [sea] = await Promise.all([import('./bien-den.js?v=7'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]);
     sea.open({ opener: button, cham: button?.dataset.cham });
   },
   async phim(button) {
@@ -115,7 +115,7 @@ if (board) {
 if (board) new IntersectionObserver((entries, watcher) => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   watcher.disconnect();
-  Promise.all([import('./bien-den.js?v=6'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]).then(([sea]) => sea.band(board)).catch(() => {});
+  Promise.all([import('./bien-den.js?v=7'), style('man-lon.css?v=3'), style('bien-den.css?v=3')]).then(([sea]) => sea.band(board)).catch(() => {});
 }, { rootMargin: '700px 0px' }).observe(board);
 
 // Bấm tới một phần, hoặc mở thẳng địa chỉ có #: bảng ký ức tải xong giữa chừng sẽ dài ra và đẩy phần đó đi.

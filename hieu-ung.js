@@ -271,7 +271,6 @@
   waveBand($('#lop-hoc'), 'after', 'mep-noi nguoc');
 
   /* ================================================================ Hoa đăng: thả trên dòng sông từ mốc 1972, và bay lên ở phần kết */
-  const LANTERN = '<svg viewBox="0 0 64 46"><path d="M32 3c-9 10-9 24 0 34 9-10 9-24 0-34z" fill="#f0478c"/><path d="M16 8c-3 13 3 25 15 30 1-13-5-24-15-30zm32 0c3 13-3 25-15 30-1-13 5-24 15-30z" fill="#ff5a9a"/><path d="M32 9c-3.4 5-3.4 9.6 0 13 3.4-3.4 3.4-8 0-13z" fill="#fff6d2"/><path d="M1 21c4 13 16 20 31 19C27 29 15 21 1 21zm62 0c-4 13-16 20-31 19 5-11 17-19 31-19z" fill="#ff6a9c"/><path d="M10 15c-1 13 8 23 22 25-1-12-9-22-22-25zm44 0c1 13-8 23-22 25 1-12 9-22 22-25z" fill="#ff8490"/><path d="M32 18c-9 7-9 17 0 23 9-6 9-16 0-23z" fill="#ff9f78"/><path d="M32 26c-5.5 5-5.5 10.5 0 15 5.5-4.5 5.5-10 0-15z" fill="#ffd684"/></svg>';
   const random = (from, to) => from + Math.random() * (to - from);
   function lanterns(host, count, kind) {
     if (!host) return null;
@@ -279,7 +278,7 @@
     field.className = `hoa-dang ${kind}`;
     field.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < count; i++) {
-      const near = (i + 1) / count, light = make('den', field, LANTERN);
+      const near = (i + 1) / count, light = make('den', field, '<i></i>');         // hoa sen dựng 3D: assets/hoa-dang-sen.webp
       const side = kind === 'den-bay' ? (i % 2 ? random(74, 95) : random(1, 22)) : random(-6, 96); // phần kết: chừa giữa cho sa bàn và chữ
       light.style.cssText = `--x:${side.toFixed(1)}%;--gan:${near.toFixed(2)};--lau:${random(26, 44).toFixed(1)}s;--tre:${random(-40, 0).toFixed(1)}s;--lac:${random(3.4, 5.6).toFixed(1)}s;--lech:${random(-60, 60).toFixed(0)}px`;
     }
@@ -348,7 +347,12 @@
     says.className = 'ds-doc';
     says.textContent = year;
     label.replaceChildren(wheel, says);
-    const back = () => { if (wheel.isConnected) label.replaceChildren(...text); };
+    const back = () => {
+      if (!wheel.isConnected) return;
+      label.replaceChildren(...text);
+      label.classList.add('loang');                                // lăn xong, một vệt nắng lướt ngang con số
+      label.addEventListener('animationend', () => label.classList.remove('loang'), { once: true });
+    };
     requestAnimationFrame(() => requestAnimationFrame(() => {      // chờ dải số vẽ xong rồi mới lăn
       const moves = strips.map(([strip, turns], i) => strip.animate([{ transform: 'none' }, { transform: `translateY(${-100 * turns / (turns + 1)}%)` }],
         { duration: 1150 + i * 170, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' }));

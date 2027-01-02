@@ -206,9 +206,9 @@ function init() {
   const dialogs = new MutationObserver(syncActive);
   for (const dialog of document.querySelectorAll('dialog')) dialogs.observe(dialog, { attributes: true, attributeFilter: ['open'] });
   document.addEventListener('visibilitychange', syncActive);
-  new IntersectionObserver(entries => { seen = entries.some(e => e.isIntersecting); report(); }).observe(card);
+  new IntersectionObserver(entries => { seen = entries.at(-1).isIntersecting; report(); }).observe(card);
   new IntersectionObserver(entries => {
-    near = entries.some(e => e.isIntersecting);
+    near = entries.at(-1).isIntersecting;
     if (near && mode === 'thuc' && !failed) ensureMap();
     if (!near) view?.relax?.();
   }, { rootMargin: '150px 0px' }).observe(card);
