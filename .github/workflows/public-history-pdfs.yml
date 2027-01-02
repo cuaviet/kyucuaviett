@@ -1,0 +1,160 @@
+name: Remove handwritten signatures from public historical records
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/public-history-pdfs.yml']
+permissions:
+  contents: write
+jobs:
+  redact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            assets/ho-so-di-tich
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pymupdf==1.26.6
+      - name: Redact the inspected scans and verify their pixel data
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import fitz, hashlib, tempfile
+          # Only the 19 reviewed PDFs and the inspected regions of handwriting.
+          root = Path('assets/ho-so-di-tich')
+          items=['dinh-lang-mai-xa','ben-thuyen-lang-mai-xa','lang-tan-minh','nha-tho-ho-le','mieu-moc-bai','loi-thi','ru-hoang-ha','don-nhi-ha','tran-chong-can-diem-ha','tran-dia-xom-phuong','tran-danh-tau-xom-vung','trai-tap-trung-cua-viet']
+          affected={1:11,5:25,6:24,7:22,8:20,9:20,10:30,11:20,12:35}
+          combined='ho-so-di-tich-cua-viet-tong-hop.pdf'
+          inputs = {
+            "dinh-lang-mai-xa.pdf": "f01523a3c0a4c36a405ecbcb36e60776d9d1309a2b35e849dbe4785e5cc29c75",
+            "don-nhi-ha.pdf": "06d33397b82e00b3dcc3eb6714a956807c1c8bf6e59078fbf315a8346596f78a",
+            "ho-so-di-tich-cua-viet-tong-hop.pdf": "0e829275ecc05e9155307ed809286ec0f71692ebca0b1c0291180bf2b257497e",
+            "loi-thi.pdf": "3e4ff2b5447fe15ec1506fbfac98106d7ef73d2a39881dbba326e9002814caa5",
+            "mieu-moc-bai.pdf": "768158b026ff243fc8061957d305859567715c859e73822eb96745844b0f50af",
+            "ru-hoang-ha.pdf": "d3f84ca98fd8ec739041af9c5e047f84f36a9e5d856c31631fc4f87394e05155",
+            "scan-chuan/dinh-lang-mai-xa.pdf": "be5b8bbdca84b6fa7050e55c5987417221d4f77c18d6717fda448ec738de2693",
+            "scan-chuan/don-nhi-ha.pdf": "d4e200f6f35c6566e5bc5cdf4d4f90d0eef3918b2c38ea14979a39bb692fe807",
+            "scan-chuan/loi-thi.pdf": "4fba8542147f3089c93f91544d154dfe393aa04c7e3763294fbe574c057a8a23",
+            "scan-chuan/mieu-moc-bai.pdf": "37d1814a3b1191560ca1afaabf1f950d2ce26e5d7493c45a59dc2802f47324df",
+            "scan-chuan/ru-hoang-ha.pdf": "7474794a5462ac2188d9029f252cd72c39464b5ff0666f4a0568729c0441026d",
+            "scan-chuan/trai-tap-trung-cua-viet.pdf": "abae18b08c4d6d0cf41b74a637c5aa10f8ae4a682ff6d3f3ba8280c9b491f8d4",
+            "scan-chuan/tran-chong-can-diem-ha.pdf": "87dc0e0d2b9eda02e880037b6845c1418647efed3bfa8b095df5ceecbfc7667c",
+            "scan-chuan/tran-danh-tau-xom-vung.pdf": "04b4a89dd3f0ed9f9f76a65bd4ffdd39a180777c83a1ce6832d40662aa19175e",
+            "scan-chuan/tran-dia-xom-phuong.pdf": "81e53389915f9b913b62eaad7b9211333636aed918982205497c4867887e9f94",
+            "trai-tap-trung-cua-viet.pdf": "d9cf179d8867c506f3a14adb24407f8877f67a1e0e8179847e96f6b44b09301c",
+            "tran-chong-can-diem-ha.pdf": "c7f39f19f768ccc84f628c5223a74b6870d92564db7b712db97dc5a9a5e2b438",
+            "tran-danh-tau-xom-vung.pdf": "4d0d602f6dddb64d7e640ba31f57a76ce4ad4c77c67418ce61f70ffa73df1a46",
+            "tran-dia-xom-phuong.pdf": "aed95d9b656b636d06fe03c436fa90dc81920a08f98ff5cae5f221241eb64489"
+          }
+          pixels = {
+            "base1": "f26bf1c8e522cae8b5b52e4163d172669e7e17832a8b5b45de78d523a857eab6",
+            "base8": "8809508dacb9c0d4a41d2cbefdd41d8bcd542243777e86b8aaeb2a6b3dcfd578",
+            "reader1": "7a4da904f9f5de0ead7671b0fdfc0b57b0c177076f1eb63a3409449907a97bab",
+            "reader5": "1f2b95bdac1be7d063e547b0a141d34f2cf92da7e3880b75443b60c1eb788100",
+            "reader6": "c6b7f28105442c7c4563989aa81027bcc61f16f25194fb161642e998a8d1d60e",
+            "reader7": "13b44981e8460899429e1f6305de0281dba5c17a50fef56e763bdcf02d7d7fe3",
+            "reader8": "f949b926951f72d97a20f05ea55c4dbdd53bc6738d68e84ee8106a2ec27ed060",
+            "reader9": "51340e731fae745ae402a6952a31b9e669e417666fb59c5efaeb561f4e9d16f0",
+            "reader10": "4e6748d4a1348bd2909482fe3e7c940b08c4c651daadb8ad8c19245003611ed6",
+            "reader11": "eff5be774cc895ec3a59f949cd736b2fb506f6190c822a7260809375f4daf0a5",
+            "reader12": "d37c46c9329c0ea2e4f8bca788fe8817edee9b8f6f73891b14c2ba0b5678b830",
+            "base6": "e08092c7244860a0d18a6490ef2112414da9db685e2bc35de0c8fc142b0e02e0",
+            "base5": "109443fdae0afd916f23e3a54986c253b609aceef98b850cb50f2ac451162fbb",
+            "base7": "7b327fd1d38934239f61133fe16c30738b914b645f77d176f4ee9826a4858dd1",
+            "base12": "fc0654d3bed7355ccf0e4762997e9c34f7a1b32b946b71fe59a6fef058711bdc",
+            "base9": "75f827905f56b39a4ac5af8bcd2b734767fd2f6d949a82741764a8a49c78e886",
+            "base11": "941d5e6e6f4674df4448bc96b6cb87e0630c51a1e7b242aeed300dc156e716f1",
+            "base10": "ed357ae5c8e0eaee5fb6083328d498abc80f049228c59130d2f6c42c16798ade"
+          }
+          # Each list describes the full region of ink including swashes and crossing strokes.
+          # Coordinates in unrotated PDF points. Use smaller redactions beside type and seals.
+          cuts={
+          1: [(136,497,142,540),(136,534,146,552),(141,547,149,558),(144,554,163,567),(158,542,183,564),(168,511,183,550),(179,490,378,570),(176,565,222,580.5),
+              (410,503,589,566)],
+          5: [(193,141,324,206),(215,136.7,219.2,143),(226,138.2,227.8,142),(369,144,595,208),
+              (300,281,317,329),(308,293,485,334),(326,332,378,345)],
+          6: [(187,129,279,175),(375,129,562,181),(560,174,580,180),
+              (267,249,310,292),(282,271,452,299),(278,295,319,306)],
+          7: [(231,108.7,322,164),(246.5,162,256,168),(441,118,542,162),
+              (301,240,332,286),(328,246,554,287),(316,283,380,295)],
+          8: [(186,207,297,258),(378,210,518,271),
+              (282,333,295,375),(287,343,444,382),(303,380,338,390)],
+          9: [(201,114.5,291,166.5),(232.6,107.8,237.8,116),(231.4,113.6,233.9,116.8),(240.6,109.5,241.9,115.8),(385,116,540,166),
+              (320,231.7,333,277),(323,246,480,285),(337,283,408,295)],
+          10:[(136,252,242,296),(409,249.9,514,295),(413,246,435,251),(441.6,245.9,452,251),(447.4,242.6,450.4,247),(441,249,443,251),
+              (307,388,321,434),(313,399,492,441),(315,437,372,449)],
+          11:[(175,108,320,187),(367,113,562,197),
+              (282,284,296,323),(287,290,318,327),(306,305,410,337)],
+          12:[(188,103,335,163),(203.7,160,211,179.5),(411,116,506,163),
+              (279,256,295,297),(284,267,317,304),(303,279,492,309),(310,306,400,317),(282,316,331,326)]
+          }
+          def one(p,n):
+              assert not p.rotation and len(p.get_images())==1 and not p.get_text().strip()
+              for box in cuts[n]:
+                  p.add_redact_annot(fitz.Rect(box),fill=False,cross_out=False)
+              assert p.apply_redactions(images=fitz.PDF_REDACT_IMAGE_PIXELS,graphics=fitz.PDF_REDACT_LINE_ART_NONE,text=fitz.PDF_REDACT_TEXT_NONE)
+              assert not list(p.annots())
+
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+
+          for rel, fingerprint in inputs.items():
+              assert sha((root/rel).read_bytes()) == fingerprint, rel
+
+          for rel in inputs:
+              path = root/rel
+              is_book = path.name == combined
+              with fitz.open(path) as doc:
+                  count = len(doc)
+                  toc = doc.get_toc()
+                  if is_book:
+                      assert count == 255 and len(toc) == 13
+                      changes = {i:toc[i][2]+n-2 for i,n in affected.items()}
+                  else:
+                      i = items.index(path.stem)+1
+                      changes = {i:affected[i]-1}
+                  old_streams = set()
+                  for i,n in changes.items():
+                      page = doc[n]
+                      old_streams.add(sha(doc.xref_stream_raw(page.get_images()[0][0])))
+                      one(page,i)
+                  if is_book:
+                      cover = doc[0]
+                      area = cover.search_for('Bản chỉnh lý hình thức, không thay đổi nội dung tài liệu gốc.')
+                      assert len(area)==1
+                      cover.add_redact_annot(area[0],fill=False,cross_out=False)
+                      cover.apply_redactions(images=0,graphics=0)
+                      cover.insert_text((44,725),'Bản công khai đã lược chữ ký tay. Nội dung thuyết minh được giữ nguyên.',fontname='Viet',fontsize=9,color=(.25,.35,.4))
+                  meta=doc.metadata
+                  meta['subject']='Bản công khai đã lược chữ ký tay'
+                  doc.set_metadata(meta)
+                  target=path.with_suffix('.new.pdf')
+                  doc.save(target,garbage=4,deflate=True,deflate_images=True,clean=False,no_new_id=True)
+              with fitz.open(target) as result:
+                  assert len(result)==count and result.get_toc()==toc
+                  assert result.version_count==1 and not result.is_repaired and not result.embfile_count()
+                  if is_book:
+                      assert len(result[0].get_links())==12
+                  for ref in range(1,result.xref_length()):
+                      if result.xref_is_image(ref):
+                          assert sha(result.xref_stream_raw(ref)) not in old_streams
+                  for i,n in changes.items():
+                      page = result[n]
+                      assert len(page.get_images())==1 and not list(page.annots()) and not page.get_drawings()
+                      key=('reader' if is_book or '/' in rel else 'base')+str(i)
+                      assert sha(fitz.Pixmap(result,page.get_images()[0][0]).samples)==pixels[key], (rel,n)
+              target.replace(path)
+              print('Verified', path, count, sha(path.read_bytes()), flush=True)
+          PY
+      - name: Commit only the reviewed PDFs
+        run: |
+          git add -u -- assets/ho-so-di-tich/
+          test "$(git diff --cached --name-only | wc -l)" -eq 19
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Remove handwritten signatures from public scans and the combined PDF"
+          git push origin HEAD:main
