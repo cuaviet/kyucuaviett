@@ -1,7 +1,7 @@
 /* CHẠM CỬA VIỆT · Dòng sông ký ức (xem dong-song.css)
  * Dời ảnh của từng mốc vào một sân khấu đứng yên, kéo ảnh mới lên đè ảnh cũ khi chữ của mốc đó tới giữa màn hình,
  * đưa nền chữ (bờ sóng) vào khi bắt đầu đọc các mốc, và vẽ khúc sông bên lề: sông rộng dần ra biển,
- * thuyền đứng ở chỗ người xem đang đọc.
+ * thuyền đứng ở chỗ người xem đang đọc. Nền chữ là mặt sông có nước chảy (mat-song.js, chỉ tải khi sắp tới phần này).
  */
 (() => {
   'use strict';
@@ -81,6 +81,7 @@
       brush.imageSmoothingQuality = 'high';
       brush.drawImage(small, 0, 0, pane.width, pane.height);
       scene.glass = pane;
+      water?.photo(frames.indexOf(scene), pane);
       pane.classList.toggle('dang-hien', frames.indexOf(scene) === active);
       shore.before(pane);
       if (scene.frame.classList.contains('ds-nho-anh')) scene.frame.querySelector('.ds-trong').prepend(backdrop(img));
@@ -110,16 +111,22 @@
     return big;
   }
   panel.append(shore);
-  const canvas = document.createElement('canvas');
-  stage.append(panel, canvas);
+  const canvas = document.createElement('canvas'), boatMark = document.createElement('span');
+  boatMark.className = 'ds-thuyen';
+  boatMark.innerHTML = '<span><b></b><i></i></span>';           // vệt nước rẽ sau lái, rồi tới thuyền
+  // Mốc 2010: cây cầu bắc ngang luồng lạch, thuyền chui qua dưới gầm
+  const bridgeMark = document.createElement('span');
+  bridgeMark.className = 'ds-cau-nho';
+  stage.append(panel, canvas, boatMark, bridgeMark);
   section.prepend(stage);
   section.classList.add('co-san-khau');
 
   const since1972 = scenes.findIndex(scene => /1972/.test(scene.querySelector('.ds-nam')?.textContent || ''));
-  let active = -1;
+  let active = -1, water = null;
   function show(index) {
     if (index === active) return;
     active = index;
+    water?.show(index);
     frames.forEach(({ frame, glass }, i) => {
       glass?.classList.toggle('dang-hien', i === index);
       frame.classList.toggle('dang-hien', i === index);
@@ -151,11 +158,35 @@
     };
     slider.addEventListener('input', split);
     split();
+    // Kéo thẳng trên ảnh cũng được: vạch giữa hai ảnh đi theo chuột hay ngón tay
+    const handle = document.createElement('b');
+    handle.className = 'ds-tay-keo';
+    splitFrame.querySelector('.ds-trong').append(handle);
+    const follow = event => {
+      const box = splitFrame.getBoundingClientRect();
+      slider.value = Math.round((event.clientX - box.left) / box.width * 100);
+      split();
+    };
+    let grip = null;                                                // ngón tay phải đi ngang mới là kéo, đi dọc là cuộn trang
+    splitFrame.addEventListener('pointerdown', event => {
+      if (event.button) return;
+      splitFrame.setPointerCapture(event.pointerId);
+      grip = { x: event.clientX, y: event.clientY, on: event.pointerType === 'mouse' };
+      if (grip.on) follow(event);
+    });
+    splitFrame.addEventListener('pointermove', event => {
+      if (!grip || !splitFrame.hasPointerCapture(event.pointerId)) return;
+      const across = Math.abs(event.clientX - grip.x);
+      grip.on ||= across > 8 && across > Math.abs(event.clientY - grip.y);
+      if (grip.on) follow(event);
+    });
+    splitFrame.addEventListener('click', follow);                   // chạm một cái vào ảnh: vạch nhảy tới đó
   }
 
   /* ---------- Dòng sông ---------- */
   const pen = canvas.getContext('2d', { willReadFrequently: true });
   let width = 0, height = 0, ratio = 1, total = 0, start = 0, end = 0, nodes = [], near = false, queued = false, upright = true;
+  let heading = 1, seenTop = 0, back = 0, resting = 0;            // thuyền đang xuôi (1) hay ngược (-1)
   const mouthAt = y => Math.max(0, Math.min(1, (y - end + 620) / 620));
   const bankX = y => width * (.5 + (1 - mouthAt(y)) * (.27 * Math.sin(y / 330) + .11 * Math.sin(y / 141 + 1.3)));
   const riverWidth = y => {
@@ -176,17 +207,21 @@
     start = middle(section.querySelector('h2')) - 60;
     end = total + 40;
     nodes = [...section.querySelectorAll('.ds-nam')].map(el => ({ y: middle(el), bridge: !!el.closest('.ds-cau') }));
+    water?.measure();
     draw();
   }
 
-  function shape(from, to) {
+  function shape(from, to, grow = 0) {                            // grow: nới hai bờ ra để vẽ quầng sáng, gần biển thì thôi nới
+    const half = y => riverWidth(y) / 2 + grow * (1 - mouthAt(y));
     pen.beginPath();
-    for (let y = from; y <= to; y += 9) pen.lineTo(bankX(y) - riverWidth(y) / 2, y);
-    for (let y = to; y >= from; y -= 9) pen.lineTo(bankX(y) + riverWidth(y) / 2, y);
+    for (let y = from; y <= to; y += 9) pen.lineTo(bankX(y) - half(y), y);
+    for (let y = to; y >= from; y -= 9) pen.lineTo(bankX(y) + half(y), y);
     pen.closePath();
   }
+  const fade = (x0, y0, x1, y1, ...stops) => { const fill = pen.createLinearGradient(x0, y0, x1, y1); stops.forEach((color, i) => fill.addColorStop(i / (stops.length - 1), color)); return fill; };
+  const ball = (x, y, r, ...stops) => { const fill = pen.createRadialGradient(x - r * .34, y - r * .4, r * .08, x, y, r); stops.forEach((color, i) => fill.addColorStop(i / (stops.length - 1), color)); return fill; };
 
-  function draw() {
+  function draw(now = performance.now()) {
     queued = false;
     if (!width || !height) return;
     const top = -section.getBoundingClientRect().top;         // toạ độ của mép trên màn hình trong phần này
@@ -199,62 +234,98 @@
     const drift = view * .3 % (upright ? 480 : 360);
     shore.style.transform = upright ? `translate3d(0, ${drift.toFixed(1)}px, 0)` : `translate3d(${drift.toFixed(1)}px, 0, 0)`;
     const boat = Math.min(end - 30, Math.max(start + 8, view + height * .54));
+    // Cuộn ngược lên một quãng thì thuyền quay đầu
+    const step = top - seenTop;
+    seenTop = top;
+    back = step * heading < 0 ? back + Math.abs(step) : 0;
+    if (back > 70) { heading = -heading; back = 0; boatMark.classList.toggle('di-nguoc', heading < 0); }
+    water?.sail(now, view + panel.offsetTop, canvas.offsetLeft, width, end, boat, heading);
 
-    shape(from, to);
-    pen.fillStyle = 'rgb(190 232 255 / .34)';
+    // Luồng lạch là một ống kính: quãng đã đi đầy ánh sáng, quãng chưa tới còn trong
+    shape(from, to, 1.5);
+    pen.fillStyle = 'rgb(190 236 255 / .24)';
     pen.fill();
+    pen.strokeStyle = 'rgb(214 245 255 / .5)';
+    pen.lineWidth = 1;
+    pen.stroke();
     if (boat > from) {
-      shape(from, Math.min(to, boat));
-      const water = pen.createLinearGradient(0, boat - height * .5, 0, boat);
-      water.addColorStop(0, '#2aa4f4');
-      water.addColorStop(1, '#8df3ff');
-      pen.fillStyle = water;
+      const low = Math.min(to, boat);
+      for (const [grow, glow] of [[13, .07], [8, .11], [4, .2]]) { shape(from, low, grow); pen.fillStyle = `rgb(96 220 255 / ${glow})`; pen.fill(); }
+      shape(from, low);
+      pen.fillStyle = fade(0, boat - height * .55, 0, boat, '#1f9bf2', '#56d2ff', '#d2fcff');
       pen.fill();
     }
 
-    for (const { y, bridge } of nodes) {
-      if (y < view - 40 || y > view + height + 40) continue;
-      const x = bankX(y), passed = y <= boat + 4, half = riverWidth(y) / 2;
+    for (const node of nodes) {
+      const { y, bridge } = node, x = bankX(y), passed = y <= boat + 4, half = riverWidth(y) / 2;
+      if (passed && node.passed === false) water?.ripple(canvas.offsetLeft + x, y - view - panel.offsetTop);      // thuyền vừa tới mốc: một vòng sóng lan ra
+      node.passed = passed;
+      if (bridge) bridgeMark.hidden = y < view - 60 || y > view + height + 60;
+      if (y < view - 60 || y > view + height + 60) continue;
       pen.strokeStyle = passed ? '#e9fcff' : '#9cc8f2';
       pen.lineWidth = 2;
       if (bridge) {
-        // Mốc 2010: một nhịp cầu bắc ngang sông, thuyền chui qua phía dưới
-        const left = Math.max(1, x - half - width * .16);
-        pen.lineWidth = 4;
-        pen.beginPath(); pen.moveTo(left, y); pen.lineTo(width, y); pen.stroke();
-        pen.lineWidth = 2;
-        for (let px = left + 5; px < width; px += Math.max(9, width * .12)) { pen.beginPath(); pen.moveTo(px, y); pen.lineTo(px, y + 9); pen.stroke(); }
+        const left = Math.max(1, x - half - width * .2);
+        bridgeMark.style.width = `${(width - left).toFixed(0)}px`;
+        bridgeMark.style.transform = `translate3d(${(canvas.offsetLeft + left).toFixed(1)}px, ${(y - view).toFixed(1)}px, 0)`;
         continue;
       }
-      pen.beginPath(); pen.moveTo(x, y); pen.lineTo(width, y); pen.stroke();
-      pen.beginPath(); pen.arc(x, y, width > 60 ? 8 : 5.5, 0, 7);
-      pen.fillStyle = passed ? '#e9fcff' : '#0c4ba8';
-      pen.fill(); pen.stroke();
+      // Mỗi mốc là một giọt kính bên luồng lạch; thuyền đi qua thì giọt sáng lên
+      const r = width > 60 ? 10 : 6.5;
+      pen.strokeStyle = fade(x, 0, width, 0, passed ? 'rgb(233 252 255 / .95)' : 'rgb(200 232 255 / .75)', passed ? 'rgb(170 240 255 / .25)' : 'rgb(200 232 255 / .1)');
+      pen.beginPath(); pen.moveTo(x + r, y); pen.lineTo(width, y); pen.stroke();
+      if (passed) {
+        const halo = pen.createRadialGradient(x, y, r * .6, x, y, r * 3);
+        halo.addColorStop(0, 'rgb(120 232 255 / .6)'); halo.addColorStop(1, 'rgb(120 232 255 / 0)');
+        pen.fillStyle = halo;
+        pen.beginPath(); pen.arc(x, y, r * 3, 0, 7); pen.fill();
+      }
+      pen.beginPath(); pen.arc(x, y, r, 0, 7);
+      pen.fillStyle = passed ? ball(x, y, r, '#ffffff', '#c8f7ff', '#4cc4f6', '#1683df') : ball(x, y, r, 'rgb(255 255 255 / .95)', 'rgb(128 196 250 / .75)', '#1a62c4', '#0c4ba8');
+      pen.fill();
+      pen.strokeStyle = 'rgb(240 253 255 / .9)';
+      pen.lineWidth = 1.5;
+      pen.stroke();
     }
 
     // Con thuyền nhìn từ trên xuống, mũi hướng ra biển
-    const x = bankX(boat), angle = Math.atan2(bankX(boat + 6) - bankX(boat - 6), 12), size = width > 60 ? 1.25 : .78;
-    pen.save();
-    pen.translate(x, boat);
-    pen.rotate(-angle);
-    pen.scale(size, size);
-    pen.strokeStyle = 'rgb(255 255 255 / .75)';
-    pen.lineWidth = 1.2;
-    for (const side of [-1, 1]) { pen.beginPath(); pen.moveTo(side * 3, -8); pen.quadraticCurveTo(side * 9, -26, side * 15, -40); pen.stroke(); }
-    pen.beginPath();
-    pen.moveTo(0, 24); pen.quadraticCurveTo(11, 4, 6, -17); pen.lineTo(-6, -17); pen.quadraticCurveTo(-11, 4, 0, 24);
-    pen.fillStyle = '#ffffff'; pen.fill();
-    pen.lineWidth = 2; pen.strokeStyle = '#0b5fd6'; pen.stroke();
-    pen.beginPath(); pen.moveTo(-6.5, -4); pen.lineTo(6.5, -4); pen.moveTo(-5.6, 6); pen.lineTo(5.6, 6); pen.stroke();
-    pen.restore();
+    const x = bankX(boat), angle = Math.atan2(bankX(boat + 6) - bankX(boat - 6), 12);
+    boatMark.style.transform = `translate3d(${(canvas.offsetLeft + x).toFixed(1)}px, ${(boat - view).toFixed(1)}px, 0) rotate(${(-angle).toFixed(3)}rad)`;
   }
 
-  const queue = () => { if (near && !queued) { queued = true; requestAnimationFrame(draw); } };
-  new IntersectionObserver(([entry]) => {
-    near = entry.isIntersecting;
+  /* Mặt sông có nước chảy. Máy yếu, giảm chuyển động, tiết kiệm dữ liệu: nền chữ giữ nguyên tấm kính tĩnh. */
+  let poured = false;
+  async function pour() {
+    if (poured || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('nhe-may') || navigator.connection?.saveData) return;
+    poured = true;
+    try {
+      const { createRiver } = await import('./mat-song.js?v=1');
+      water = createRiver({ panel, under: shore, touch: section, columns() {
+        if (innerWidth <= 760) return [1e5, 1e5];       // điện thoại: chữ nằm trong thẻ riêng
+        const words = section.querySelector('.ds-canh .ds-chu').getBoundingClientRect(), from = stage.getBoundingClientRect().left;
+        return [words.left - from, words.right - from];
+      } });
+      if (!water) return;
+      frames.forEach((scene, i) => { if (scene.glass) water.photo(i, scene.glass); });
+      if (active >= 0) water.show(active);
+      new IntersectionObserver(entries => water.run(entries.at(-1).isIntersecting)).observe(panel);      // có khi hai tin tới cùng lúc: chỉ tin cuối là đúng
+      draw();
+    } catch (error) { console.warn('Mặt nước dòng sông:', error?.message || error); }
+  }
+
+  const queue = () => {
+    if (!near) return;
+    if (!resting) boatMark.classList.add('dang-chay');
+    clearTimeout(resting);
+    resting = setTimeout(() => { resting = 0; boatMark.classList.remove('dang-chay'); }, 190);
+    if (!queued) { queued = true; requestAnimationFrame(draw); }
+  };
+  new IntersectionObserver(entries => {
+    near = entries.at(-1).isIntersecting;
     if (!near) return;
     if (active < 0) show(0);
     measure();
+    pour();
   }, { rootMargin: '90% 0px' }).observe(section);
   addEventListener('scroll', queue, { passive: true });
   let resizing = 0;

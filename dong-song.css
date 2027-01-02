@@ -79,6 +79,16 @@
   letter-spacing: -.035em;
   color: #7de8ff;
 }
+/* Con số năm như được rót đầy nước: trắng ở mặt, xanh dần xuống đáy. Dải số đang lăn (hieu-ung.js) cũng vậy. */
+.ds-nam:not(.ds-nho), .nam-dai {
+  background: linear-gradient(180deg, #fff 22%, #cdf6ff 44%, #7de8ff 62%, #35b4fa 83%, #b9f5ff 97%) 0 0 / 100% .92em;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.ds-nam:not(.ds-nho) { filter: drop-shadow(0 .028em .03em rgb(0 34 116 / .72)); }
+.ds-nam.loang { background-image: linear-gradient(104deg, transparent 43%, #fff 50%, transparent 57%), linear-gradient(180deg, #fff 22%, #cdf6ff 44%, #7de8ff 62%, #35b4fa 83%, #b9f5ff 97%); background-size: 280% 100%, 100% .92em; animation: ds-nam-loang 1.5s cubic-bezier(.3, .2, .3, 1) both; }
+@keyframes ds-nam-loang { from { background-position: 120% 0, 0 0; } to { background-position: -20% 0, 0 0; } }
 .ds-nam.ds-nho { font-size: clamp(28px, 2.5vw, 60px); line-height: 1.15; letter-spacing: -.02em; }
 .dong-song h3 {
   max-width: 17ch;
@@ -105,25 +115,35 @@
 /* Thanh kéo so hai cách qua sông */
 .ds-keo { display: none; gap: 10px; font-size: clamp(15px, .84vw, 18px); font-weight: 600; color: #ffffff; }
 .co-san-khau .ds-keo { display: grid; }
-.ds-keo input {
-  appearance: none;
-  width: 100%;
-  height: 46px;
-  margin: 0;
-  background: linear-gradient(#7de8ff, #7de8ff) 0 50% / calc((var(--cat, 42) - 8) / 84 * 100%) 5px no-repeat,
-    linear-gradient(#4f8fdc, #4f8fdc) 0 50% / 100% 5px no-repeat;
-  cursor: ew-resize;
+/* Ống kính có nước bên trong, tay nắm là một giọt nước; giọt y hệt nằm trên vạch giữa hai ảnh */
+.ds-keo input { appearance: none; width: 100%; height: 58px; margin: 0; background: none; cursor: ew-resize; }
+.ds-keo input::-webkit-slider-runnable-track {
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e6fdff, #6fdcff 34%, #1f9df2 82%, #8cebff) 0 0 / calc((var(--cat, 42) - 8) / 84 * (100% - 54px) + 27px) 100% no-repeat, rgb(3 34 116 / .5);
+  box-shadow: inset 0 0 0 1.5px rgb(206 246 255 / .62), inset 0 3px 6px rgb(2 20 78 / .5), 0 1px 0 rgb(255 255 255 / .3);
 }
+.ds-keo input::-moz-range-track { height: 16px; border-radius: 999px; background: rgb(3 34 116 / .5); box-shadow: inset 0 0 0 1.5px rgb(206 246 255 / .62); }
+.ds-keo input::-moz-range-progress { height: 16px; border-radius: 999px; background: linear-gradient(180deg, #e6fdff, #6fdcff 34%, #1f9df2 82%, #8cebff); }
 .ds-keo input::-webkit-slider-thumb {
   appearance: none;
-  width: 50px;
-  height: 30px;
+  width: 54px;
+  height: 54px;
+  margin-top: -19px;
   border: 0;
-  border-radius: 50% / 62%;
-  background: #7de8ff radial-gradient(circle at 50% 50%, #0b2238 0 3.5px, transparent 4.1px);
-  box-shadow: 0 4px 0 #158fd2;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 6.5 3 12l5.500 5.500M15.500 6.500 21 12l-5.500 5.500'/%3E%3C/svg%3E") 50% / 46% no-repeat, radial-gradient(ellipse 46% 30% at 50% 17%, rgb(255 255 255 / .95), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 108%, #a5f5ff, #3cbcf8 42%, #1573e0 82%);
+  box-shadow: inset 0 0 0 1.5px rgb(236 253 255 / .85), inset 0 -6px 12px rgb(190 250 255 / .5), 0 12px 18px -8px rgb(2 18 74 / .9), 0 0 22px rgb(80 206 255 / .5);
+  transition: scale .25s ease;
 }
-.ds-keo input::-moz-range-thumb { width: 50px; height: 30px; border: 0; border-radius: 50%; background: #7de8ff; }
+.ds-keo input:is(:hover, :active)::-webkit-slider-thumb { scale: 1.09; }
+.ds-keo input::-moz-range-thumb { width: 54px; height: 54px; border: 0; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 6.5 3 12l5.500 5.500M15.500 6.500 21 12l-5.500 5.500'/%3E%3C/svg%3E") 50% / 46% no-repeat, radial-gradient(ellipse 46% 30% at 50% 17%, rgb(255 255 255 / .95), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 108%, #a5f5ff, #3cbcf8 42%, #1573e0 82%); box-shadow: inset 0 0 0 1.5px rgb(236 253 255 / .85), 0 12px 18px -8px rgb(2 18 74 / .9); }
+.ds-tay-keo { position: absolute; left: calc(var(--cat, 42) * 1%); top: 50%; width: clamp(52px, 3.6vw, 84px); aspect-ratio: 1; translate: -50% -50%; }
+.ds-tay-keo::before { content: ''; position: absolute; left: calc(50% - 2px); top: -100vh; bottom: -100vh; width: 4px; background: #effcff; box-shadow: 0 0 16px 2px rgb(96 214 255 / .85); }
+.ds-tay-keo::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 6.5 3 12l5.500 5.500M15.500 6.500 21 12l-5.500 5.500'/%3E%3C/svg%3E") 50% / 46% no-repeat, radial-gradient(ellipse 46% 30% at 50% 17%, rgb(255 255 255 / .95), rgb(255 255 255 / 0)), radial-gradient(circle at 50% 108%, #a5f5ff, #3cbcf8 42%, #1573e0 82%); box-shadow: inset 0 0 0 2px rgb(236 253 255 / .9), inset 0 -8px 16px rgb(190 250 255 / .5), 0 16px 26px -10px rgb(2 18 74 / .9), 0 0 30px rgb(80 206 255 / .55); transition: scale .25s ease; }
+.ds-so:hover .ds-tay-keo::after { scale: 1.08; }
+.ds-so { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ds-so img { -webkit-user-drag: none; }
 
 /* ---------- Sân khấu ảnh ---------- */
 .ds-san-khau {
@@ -176,13 +196,14 @@
 .ds-anh img { display: block; width: 100%; height: 100%; object-fit: cover; translate: 0 -46%; transition: translate var(--ds-nhip); }
 .ds-anh.dang-hien img { translate: none; }
 .ds-anh.da-qua img { translate: 0 -10%; }
-.ds-anh:is(.dang-hien, .cho-san) img { will-change: translate; }
+.ds-anh:is(.dang-hien, .cho-san) img { will-change: transform; }
 /* Góc dưới bên trái tối đi để đọc được lời mở và lời kết; cả tấm ảnh phủ một lớp xanh trời, xanh nước rất mỏng */
 .ds-san-khau::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
+  pointer-events: none;      /* để kéo được thẳng trên ảnh ở mốc 2010 */
   background:
     radial-gradient(ellipse 66% 122% at 0% 104%, rgb(3 46 150 / .95), rgb(4 56 172 / .84) 44%, rgb(6 80 206 / .42) 72%, rgb(8 96 226 / 0) 100%),
     linear-gradient(180deg, rgb(20 134 244 / .62), rgb(20 134 244 / .28) 20%, rgb(0 140 214 / .1) 44%, rgb(0 140 214 / .2) 70%, rgb(0 120 214 / .26));
@@ -204,6 +225,9 @@
 .ds-nen > canvas, .ds-nho-anh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .ds-nen > canvas { opacity: 0; transition: opacity 1.1s ease; }
 .ds-nen > canvas.dang-hien { opacity: 1; }
+/* Mặt sông có nước chảy (mat-song.js) phủ lên tấm kính tĩnh; hiện đủ rồi thì tấm tĩnh nghỉ */
+.ds-nen.co-nuoc > .ds-nuoc { opacity: 1; }
+.ds-nen.co-nuoc > canvas:not(.ds-nuoc) { visibility: hidden; transition: visibility 0s linear 1.2s; }
 /* Ánh sáng trên mặt kính: loé ở góc trên, đậm lại sát bờ để liền màu với bờ sóng */
 .ds-nen::after {
   content: '';
@@ -217,13 +241,42 @@
 .ds-nen > i {
   position: absolute;
   left: calc(100% - 1px);
-  top: -480px;
+  top: -960px;
   bottom: 0;
   width: 64px;
+  transform-origin: 0 50%;
   will-change: transform;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 480' preserveAspectRatio='none'%3E%3Cdefs%3E%3CclipPath id='c0'%3E%3Cpath d='M57.3 0C55.4 26.7 52.2 53.3 49.1 80C45.9 106.7 43.1 133.3 41.8 160C40.5 186.7 40.9 213.3 42.7 240C44.6 266.7 47.8 293.3 50.9 320C54.1 346.7 56.9 373.3 58.2 400C59.5 426.7 59.1 453.3 57.3 480L0 480L0 0Z'/%3E%3C/clipPath%3E%3CclipPath id='c1'%3E%3Cpath d='M41.6 0C43.3 26.7 43.4 53.3 42 80C40.6 106.7 37.6 133.3 34.4 160C31.3 186.7 28.1 213.3 26.4 240C24.7 266.7 24.6 293.3 26 320C27.4 346.7 30.4 373.3 33.6 400C36.7 426.7 39.9 453.3 41.6 480L0 480L0 0Z'/%3E%3C/clipPath%3E%3CclipPath id='c2'%3E%3Cpath d='M17 0C20.5 26.7 23.9 53.3 25.7 80C27.4 106.7 27.4 133.3 25.7 160C23.9 186.7 20.5 213.3 17 240C13.5 266.7 10.1 293.3 8.3 320C6.6 346.7 6.6 373.3 8.3 400C10.1 426.7 13.5 453.3 17 480L0 480L0 0Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M57.3 0C55.4 26.7 52.2 53.3 49.1 80C45.9 106.7 43.1 133.3 41.8 160C40.5 186.7 40.9 213.3 42.7 240C44.6 266.7 47.8 293.3 50.9 320C54.1 346.7 56.9 373.3 58.2 400C59.5 426.7 59.1 453.3 57.3 480L0 480L0 0Z' fill='%23dff7ff' fill-opacity='0.5'/%3E%3Cg clip-path='url(%23c0)' stroke-linecap='square' fill='none' stroke='%23ffffff'%3E%3Cpath d='M57.3 0C55.4 26.7 52.2 53.3 49.1 80C45.9 106.7 43.1 133.3 41.8 160C40.5 186.7 40.9 213.3 42.7 240C44.6 266.7 47.8 293.3 50.9 320C54.1 346.7 56.9 373.3 58.2 400C59.5 426.7 59.1 453.3 57.3 480' stroke-width='14' stroke-opacity='0.35'/%3E%3Cpath d='M57.3 0C55.4 26.7 52.2 53.3 49.1 80C45.9 106.7 43.1 133.3 41.8 160C40.5 186.7 40.9 213.3 42.7 240C44.6 266.7 47.8 293.3 50.9 320C54.1 346.7 56.9 373.3 58.2 400C59.5 426.7 59.1 453.3 57.3 480' stroke-width='4' stroke-opacity='1'/%3E%3C/g%3E%3Cpath d='M41.6 0C43.3 26.7 43.4 53.3 42 80C40.6 106.7 37.6 133.3 34.4 160C31.3 186.7 28.1 213.3 26.4 240C24.7 266.7 24.6 293.3 26 320C27.4 346.7 30.4 373.3 33.6 400C36.7 426.7 39.9 453.3 41.6 480L0 480L0 0Z' fill='%234cc0f8' fill-opacity='0.9'/%3E%3Cg clip-path='url(%23c1)' stroke-linecap='square' fill='none' stroke='%23e6fcff'%3E%3Cpath d='M41.6 0C43.3 26.7 43.4 53.3 42 80C40.6 106.7 37.6 133.3 34.4 160C31.3 186.7 28.1 213.3 26.4 240C24.7 266.7 24.6 293.3 26 320C27.4 346.7 30.4 373.3 33.6 400C36.7 426.7 39.9 453.3 41.6 480' stroke-width='16' stroke-opacity='0.3'/%3E%3Cpath d='M41.6 0C43.3 26.7 43.4 53.3 42 80C40.6 106.7 37.6 133.3 34.4 160C31.3 186.7 28.1 213.3 26.4 240C24.7 266.7 24.6 293.3 26 320C27.4 346.7 30.4 373.3 33.6 400C36.7 426.7 39.9 453.3 41.6 480' stroke-width='4' stroke-opacity='0.95'/%3E%3C/g%3E%3Cpath d='M17 0C20.5 26.7 23.9 53.3 25.7 80C27.4 106.7 27.4 133.3 25.7 160C23.9 186.7 20.5 213.3 17 240C13.5 266.7 10.1 293.3 8.3 320C6.6 346.7 6.6 373.3 8.3 400C10.1 426.7 13.5 453.3 17 480L0 480L0 0Z' fill='%230c4ba8'/%3E%3Cg clip-path='url(%23c2)' stroke-linecap='square' fill='none' stroke='%238feaff'%3E%3Cpath d='M17 0C20.5 26.7 23.9 53.3 25.7 80C27.4 106.7 27.4 133.3 25.7 160C23.9 186.7 20.5 213.3 17 240C13.5 266.7 10.1 293.3 8.3 320C6.6 346.7 6.6 373.3 8.3 400C10.1 426.7 13.5 453.3 17 480' stroke-width='16' stroke-opacity='0.22'/%3E%3Cpath d='M17 0C20.5 26.7 23.9 53.3 25.7 80C27.4 106.7 27.4 133.3 25.7 160C23.9 186.7 20.5 213.3 17 240C13.5 266.7 10.1 293.3 8.3 320C6.6 346.7 6.6 373.3 8.3 400C10.1 426.7 13.5 453.3 17 480' stroke-width='3.5' stroke-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 480px repeat-y;
 }
+/* Đứng đọc thì bờ sóng vẫn tự trôi và vỗ nhẹ vào ảnh; ảnh thì lại gần rất chậm */
+@media (prefers-reduced-motion: no-preference) {
+  .ds-nen > i { animation: ds-bo-troi 32s linear infinite paused, ds-bo-vo 4.6s ease-in-out infinite alternate paused; }
+  .dang-doc .ds-nen > i { animation-play-state: running; }
+  /* Phóng thẳng trên ảnh chứ không phóng khung: phóng khung bắt máy vẽ lại ảnh ở từng khung hình */
+  .ds-anh:not(.ds-nho-anh, .ds-so) img { --toi-gan: 1.06; transition: translate var(--ds-nhip), scale 1.2s ease; }
+  .ds-anh.ds-khung-giay img { --toi-gan: 1.35; }
+  .ds-anh:not(.ds-nho-anh, .ds-so):is(.dang-hien, .da-qua) img { scale: var(--toi-gan); transition: translate var(--ds-nhip), scale 14s cubic-bezier(.15, .5, .4, 1); }
+}
+@keyframes ds-bo-troi { to { translate: 0 480px; } }
+@keyframes ds-bo-vo { from { scale: .94 1; } to { scale: 1.2 1; } }
+@keyframes ds-bo-troi-ngang { to { translate: 360px 0; } }
+@keyframes ds-bo-vo-len { from { scale: 1 .94; } to { scale: 1 1.18; } }
+/* Cầu Cửa Việt nhìn từ trên xuống: mặt cầu, vạch đường, trụ thò ra hai bên và bóng đổ xuống nước */
+.ds-cau-nho { position: absolute; left: 0; top: -9px; z-index: 6; height: 18px; transform: translate3d(-400px, -400px, 0); pointer-events: none; }
+.ds-cau-nho[hidden] { display: none; }
+.ds-cau-nho::before { content: ''; position: absolute; inset: -5px 0; background: repeating-linear-gradient(90deg, transparent 0 12px, #9dcdea 12px 19px, transparent 19px 31px); filter: drop-shadow(5px 9px 4px rgb(2 20 74 / .5)); }
+.ds-cau-nho::after { content: ''; position: absolute; inset: 0; border-radius: 2px; background: repeating-linear-gradient(90deg, #5aa9e2 0 8px, transparent 8px 17px) 0 50% / 100% 1.5px no-repeat, linear-gradient(180deg, #fff 0 2px, #9fd0ee 2px 3px, #e6f7ff 3px calc(100% - 3px), #9fd0ee calc(100% - 3px) calc(100% - 2px), #fff calc(100% - 2px)); box-shadow: 7px 14px 9px -2px rgb(2 20 74 / .6); }
 .ds-san-khau > canvas { position: absolute; left: var(--ds-le); top: 0; z-index: 4; width: var(--ds-song); height: 100%; }
+/* Thuyền đánh cá dựng 3D, nhìn từ trên xuống; điểm đặt là giữa thân thuyền */
+.ds-thuyen { position: absolute; left: 0; top: 0; z-index: 5; width: clamp(26px, 1.75vw, 42px); aspect-ratio: 114 / 300; margin: calc(clamp(26px, 1.75vw, 42px) * -1.316) 0 0 calc(clamp(26px, 1.75vw, 42px) * -.5); will-change: transform; pointer-events: none; }
+.ds-thuyen > span { position: relative; display: block; height: 100%; transition: rotate .9s cubic-bezier(.45, .05, .25, 1); }
+.ds-thuyen.di-nguoc > span { rotate: 180deg; }
+.ds-thuyen i { position: absolute; inset: 0; background: url(assets/thuyen-song.webp) 50% / contain no-repeat; filter: drop-shadow(6px 8px 5px rgb(2 20 74 / .55)); }
+/* Vệt nước rẽ: dài và trắng khi đang cuộn, co lại và nhạt đi khi dừng đọc */
+.ds-thuyen b { position: absolute; left: -250%; bottom: 67%; width: 600%; aspect-ratio: 210 / 294; background: url(assets/vet-nuoc.webp) 50% / 100% 100% no-repeat; opacity: .42; scale: .62; transform-origin: 50% 100%; transition: opacity 2.2s ease, scale 2.2s cubic-bezier(.2, .7, .3, 1); }
+.ds-thuyen.dang-chay b { opacity: 1; scale: 1; transition-duration: .4s, .6s; }
+@media (prefers-reduced-motion: no-preference) { .ds-thuyen i { animation: ds-bap-benh 5.2s ease-in-out infinite; } }
+@keyframes ds-bap-benh { 0%, 100% { transform: rotate(-2.6deg) scale(1); } 50% { transform: rotate(2.6deg) scale(1.045); } }
 
 .ds-anh.ds-cuoi-anh img { filter: url(#nuoc-xanh); }   /* bộ lọc nằm trong index.html; tệp ảnh báo chí giữ nguyên */
 .ds-anh.ds-doc-anh img { object-position: 50% 22%; }
@@ -239,7 +292,7 @@
 .ds-ban-in img, .ds-anh:is(.dang-hien, .da-qua) .ds-ban-in img { height: auto; aspect-ratio: 1.92; object-position: 50% 9%; transform: scale(1.12); transform-origin: 54% 46%; translate: none; }
 .ds-so > .ds-trong { display: grid; grid-template-columns: calc(var(--cat, 42) * 1%) minmax(0, 1fr); background: #dff7ff; }
 .ds-anh.ds-so img { min-width: 0; }
-.ds-anh.ds-so img:first-child { object-position: 79% 30%; border-right: 7px solid #dff7ff; }
+.ds-anh.ds-so img:first-child { object-position: 79% 30%; }
 .ds-anh.ds-so img:last-child { object-position: 40% 62%; }
 
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -249,6 +302,8 @@
 }
 @media (max-width: 760px) {
   .dong-song { --ds-le: 12px; --ds-song: 34px; }
+  .ds-thuyen { width: 20px; margin: -26.3px 0 0 -10px; }
+  .ds-cau-nho { top: -7px; height: 14px; }
   .ds-mo { position: relative; padding: 110px 20px calc(104px + env(safe-area-inset-bottom)) 58px; gap: 18px; }
   /* Khối chữ đi lên qua phần trời sáng: nền tối đi theo chữ */
   .co-san-khau .ds-mo::before { content: ''; position: absolute; z-index: -1; inset: 24% 0 0 42px; background: linear-gradient(90deg, rgb(4 36 108 / 0), rgb(4 36 108 / .7) 24px); -webkit-mask: linear-gradient(transparent, #000 22%, #000 58%, transparent 92%); mask: linear-gradient(transparent, #000 22%, #000 58%, transparent 92%); }
@@ -268,7 +323,10 @@
   .ds-san-khau .ds-anh:is(:first-child, .ds-cuoi-anh) { inset: 0; }
   .ds-san-khau::after { background: linear-gradient(0deg, rgb(3 46 150 / .95) 8%, rgb(4 56 172 / .76) 42%, rgb(6 80 206 / 0) 74%), linear-gradient(180deg, rgb(20 134 244 / .5), rgb(20 134 244 / .16) 26%, rgb(0 140 214 / .1)); }
   .ds-nen { inset: 62% 0 0 0; width: auto; translate: 0 calc(100% + 44px); }
-  .ds-nen > i { left: -360px; right: 0; top: -38px; bottom: auto; width: auto; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3CclipPath id='c0'%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12L360 40L0 40Z'/%3E%3C/clipPath%3E%3CclipPath id='c1'%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2L360 40L0 40Z'/%3E%3C/clipPath%3E%3CclipPath id='c2'%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29L360 40L0 40Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12L360 40L0 40Z' fill='%23dff7ff' fill-opacity='0.5'/%3E%3Cg clip-path='url(%23c0)' stroke-linecap='square' fill='none' stroke='%23ffffff'%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12' stroke-width='14' stroke-opacity='0.35'/%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12' stroke-width='4' stroke-opacity='1'/%3E%3C/g%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2L360 40L0 40Z' fill='%234cc0f8' fill-opacity='0.9'/%3E%3Cg clip-path='url(%23c1)' stroke-linecap='square' fill='none' stroke='%23e6fcff'%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2' stroke-width='16' stroke-opacity='0.3'/%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2' stroke-width='4' stroke-opacity='0.95'/%3E%3C/g%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29L360 40L0 40Z' fill='%230c4ba8'/%3E%3Cg clip-path='url(%23c2)' stroke-linecap='square' fill='none' stroke='%238feaff'%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29' stroke-width='16' stroke-opacity='0.22'/%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29' stroke-width='3.5' stroke-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 360px 40px repeat-x; }
+  /* Mặt nước lấn lên dưới chân bờ sóng, chân bờ tan dần nên không còn đường cắt ngang */
+  .ds-nen > canvas { top: -16px; height: calc(100% + 16px); }
+  .ds-nen::after { top: -16px; background: linear-gradient(180deg, var(--ds-bo), rgb(12 75 168 / .62) 34px, rgb(12 75 168 / 0) 120px), linear-gradient(118deg, rgb(196 240 255 / .16), rgb(150 220 255 / 0) 34%); }
+  .ds-nen > i { z-index: 1; -webkit-mask: linear-gradient(#000 calc(100% - 15px), transparent); mask: linear-gradient(#000 calc(100% - 15px), transparent); animation-name: ds-bo-troi-ngang, ds-bo-vo-len; transform-origin: 50% 100%; left: -720px; right: 0; top: -38px; bottom: auto; width: auto; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3CclipPath id='c0'%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12L360 40L0 40Z'/%3E%3C/clipPath%3E%3CclipPath id='c1'%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2L360 40L0 40Z'/%3E%3C/clipPath%3E%3CclipPath id='c2'%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29L360 40L0 40Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12L360 40L0 40Z' fill='%23dff7ff' fill-opacity='0.5'/%3E%3Cg clip-path='url(%23c0)' stroke-linecap='square' fill='none' stroke='%23ffffff'%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12' stroke-width='14' stroke-opacity='0.35'/%3E%3Cpath d='M0 12C20 11 40 9.2 60 7.5C80 5.7 100 4.1 120 3.4C140 2.7 160 2.9 180 4C200 5 220 6.8 240 8.5C260 10.3 280 11.9 300 12.6C320 13.3 340 13.1 360 12' stroke-width='4' stroke-opacity='1'/%3E%3C/g%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2L360 40L0 40Z' fill='%234cc0f8' fill-opacity='0.9'/%3E%3Cg clip-path='url(%23c1)' stroke-linecap='square' fill='none' stroke='%23e6fcff'%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2' stroke-width='16' stroke-opacity='0.3'/%3E%3Cpath d='M0 22.2C20 23.2 40 23.2 60 22.4C80 21.6 100 20 120 18.2C140 16.5 160 14.7 180 13.8C200 12.8 220 12.8 240 13.6C260 14.4 280 16 300 17.8C320 19.5 340 21.3 360 22.2' stroke-width='4' stroke-opacity='0.95'/%3E%3C/g%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29L360 40L0 40Z' fill='%230c4ba8'/%3E%3Cg clip-path='url(%23c2)' stroke-linecap='square' fill='none' stroke='%238feaff'%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29' stroke-width='16' stroke-opacity='0.22'/%3E%3Cpath d='M0 29C20 31.1 40 33.1 60 34.2C80 35.2 100 35.2 120 34.2C140 33.1 160 31.1 180 29C200 26.9 220 24.9 240 23.8C260 22.8 280 22.8 300 23.8C320 24.9 340 26.9 360 29' stroke-width='3.5' stroke-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 360px 40px repeat-x; }
   .dang-doc .ds-san-khau .ds-anh:first-child img { height: 64%; }
   .ds-anh.ds-doc-anh img { object-position: 50% 16%; }
   .ds-anh[data-tam="phai"] img { object-position: 84% 40%; }
@@ -288,4 +346,5 @@
   .ds-san-khau { display: none; }
   .co-san-khau .ds-noi { margin-top: 0; }
   .ds-mo, .ds-canh { min-height: 0; padding-block: 18px; break-inside: avoid; }
+  .ds-nam:not(.ds-nho) { background: none; -webkit-text-fill-color: currentColor; filter: none; }
 }

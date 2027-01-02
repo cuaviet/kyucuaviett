@@ -158,8 +158,8 @@
         firebaseReady = false;
         viewerUid = null;
         sendButton.disabled = true;
-        statusText(status, 'Chưa thể đăng bài. Hãy bật Anonymous trong Firebase Authentication rồi thử tải lại trang.', true);
-        console.warn('Anonymous Firebase sign-in failed:', error.code || error.message);
+        statusText(status, 'Chưa đăng bài được lúc này. Hãy kiểm tra kết nối mạng rồi tải lại trang.', true);
+        console.warn('Chưa đăng nhập ẩn danh được (kiểm tra mạng, hoặc Anonymous trong Firebase Authentication):', error.code || error.message);
       }
       updateTouchStatus();
     }
@@ -280,7 +280,7 @@
         return;
       }
       deleteConfirm.disabled = true;
-      statusText(deleteStatus, 'Đang xóa bài viết trên Firebase…', false);
+      statusText(deleteStatus, 'Đang xóa bài viết…', false);
       try {
         await firebaseStore.deleteDoc(firebaseStore.doc(db, 'public_memories', docId));
         newest = newest.filter(item => item.id !== docId);
@@ -290,7 +290,7 @@
         paintFeed();
         statusText(feedStatus, 'Đã xóa bài viết thành công khỏi Bảng ký ức chung.', false);
       } catch (error) {
-        statusText(deleteStatus, 'Chưa xóa được bài. Hãy kiểm tra kết nối hoặc Publish Firestore Rules mới rồi thử lại.', true);
+        statusText(deleteStatus, 'Chưa xóa được bài. Hãy kiểm tra kết nối mạng rồi thử lại.', true);
         console.warn('Shared memory delete failed:', error.code || error.message);
       } finally {
         deleteConfirm.disabled = false;
@@ -334,7 +334,7 @@
         editDialog.close();
         statusText(feedStatus, 'Đã chỉnh sửa cảm nhận thành công. Nội dung mới sẽ hiển thị cho mọi người.', false);
       } catch (error) {
-        statusText(editStatus, 'Chưa sửa được bài. Hãy kiểm tra kết nối và bảo đảm Firebase Rules mới đã được Publish.', true);
+        statusText(editStatus, 'Chưa sửa được bài. Hãy kiểm tra kết nối mạng rồi thử lại.', true);
         console.warn('Shared memory edit failed:', error.code || error.message);
       } finally {
         editSave.disabled = false;
@@ -399,8 +399,8 @@
       const el = touchForm.querySelector('#community-touch-status');
       if (el && !el.dataset.hasFeedback) {
         statusText(el, firebaseReady
-          ? 'Bài bạn đăng sẽ được lưu trên Firebase và mọi người có thể đọc.'
-          : 'Chưa kết nối quyền đăng bài. Hãy kiểm tra Firebase Authentication → Anonymous.', !firebaseReady);
+          ? 'Bài bạn đăng sẽ được lưu lại và mọi người đều đọc được.'
+          : 'Chưa đăng bài được lúc này. Hãy kiểm tra kết nối mạng rồi tải lại trang.', !firebaseReady);
       }
     }
 
@@ -466,7 +466,7 @@
         paintFeed();
       },
       error => {
-        statusText(feedStatus, 'Chưa thể tải lời nhắn từ máy chủ. Kiểm tra kết nối và quyền đọc dữ liệu.', true);
+        statusText(feedStatus, 'Chưa tải được lời nhắn. Hãy kiểm tra kết nối mạng rồi tải lại trang.', true);
         console.warn('Shared memories read failed:', error.code || error.message);
       }
     );
@@ -504,7 +504,7 @@
 
       if (honeyInput?.value) return;
       if (!firebaseReady) {
-        statusText(statusTarget, 'Chưa thể gửi bài: cần bật Anonymous trong Firebase Authentication.', true);
+        statusText(statusTarget, 'Chưa đăng bài được lúc này. Hãy kiểm tra kết nối mạng rồi tải lại trang.', true);
         return;
       }
 
@@ -548,7 +548,7 @@
       submitButton.disabled = true;
       submitButton.dataset.sending = 'true';
       delete statusTarget.dataset.hasFeedback;
-      statusText(statusTarget, 'Đang lưu ký ức lên Firebase…', false);
+      statusText(statusTarget, 'Đang gửi ký ức lên bảng chung…', false);
       try {
         const user = auth.currentUser || (await firebaseAuth.signInAnonymously(auth)).user;
         await firebaseStore.addDoc(collectionRef, {
@@ -565,7 +565,7 @@
         statusText(statusTarget, 'Đã lưu thành công! Lời nhắn của bạn được chia sẻ với mọi người.', false);
       } catch (error) {
         statusTarget.dataset.hasFeedback = 'true';
-        statusText(statusTarget, 'Chưa lưu được bài. Hãy kiểm tra kết nối, quyền Firestore và thử lại.', true);
+        statusText(statusTarget, 'Chưa lưu được bài. Hãy kiểm tra kết nối mạng rồi thử lại.', true);
         console.warn('Shared memories write failed:', error.code || error.message);
       } finally {
         delete submitButton.dataset.sending;

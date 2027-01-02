@@ -258,7 +258,7 @@ export function band(section) {
     run();
   };
   new MutationObserver(refresh).observe(feed, { childList: true });
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(button);
+  new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; run(); }).observe(button);
   new ResizeObserver(() => { if (visible) paint(); }).observe(button);
   document.addEventListener('visibilitychange', run);
   refresh();

@@ -90,7 +90,7 @@
       if (el && !el.dataset.result) {
         setStatus(form, canPost
           ? 'Sau khi lưu, bài sẽ được giữ an toàn để giáo viên xem và duyệt trước khi công khai.'
-          : 'Chưa thể gửi ảnh: kiểm tra Firebase Authentication → Anonymous.', !canPost);
+          : 'Chưa gửi ảnh được lúc này. Hãy kiểm tra kết nối mạng rồi tải lại trang.', !canPost);
       }
     });
   }
@@ -295,7 +295,7 @@
     const status = form.querySelector('.creative-photo-status');
     if (form.elements.website.value) return;
     if (!canPost || !store || !db || !auth || !auth.currentUser) {
-      setStatus(form, 'Chưa có quyền lưu trực tuyến. Kiểm tra Firebase Authentication → Anonymous.', true);
+      setStatus(form, 'Chưa gửi được lúc này. Hãy kiểm tra kết nối mạng rồi tải lại trang.', true);
       return;
     }
     if (!Number.isInteger(category) || category < 0 || category > 3 ||
@@ -316,7 +316,7 @@
     try {
       setStatus(form, 'Đang nén ảnh để lưu trực tuyến…', false);
       const imageData = await compressImage(file);
-      setStatus(form, 'Đang lưu ảnh và ghi chú lên Firebase…', false);
+      setStatus(form, 'Đang gửi ảnh và ghi chú…', false);
       await store.addDoc(store.collection(db, 'community_photos'), {
         category: category,
         name: name,
@@ -334,13 +334,13 @@
       form.reset();
       form.querySelector('.creative-photo-preview').replaceChildren();
       status.dataset.result = 'true';
-      setStatus(form, 'Đã lưu ảnh và ghi chú trên Firebase! Giáo viên sẽ duyệt trước khi ảnh hiện cho mọi người.', false);
+      setStatus(form, 'Đã gửi ảnh và ghi chú. Giáo viên sẽ duyệt trước khi ảnh hiện cho mọi người.', false);
       await fetchMine();
     } catch (error) {
       status.dataset.result = 'true';
       setStatus(form, error instanceof Error && !error.code
         ? error.message
-        : 'Chưa lưu được. Kiểm tra Firestore Rules và thử lại.', true);
+        : 'Chưa lưu được. Hãy kiểm tra kết nối mạng rồi thử lại.', true);
       console.warn('Lỗi lưu ảnh:', error.code || error.message);
     } finally {
       delete button.dataset.sending;
